@@ -1,0 +1,15 @@
+/proj
+/rel
+
+/pgd/img/
+/include/lexca/src/defs/
+
+/include/blibc/test/testo
+
+/pgd/Program
+/gui/haed
+
+*.o
+*.so*
+*.gen.h
+*.a

@@ -1,0 +1,25 @@
+This directory contains all globally used images in the Haed GUI.
+
+COPYRIGHT AND LICENSE INFORMATION FOR IMAGE FILES
+
+Files: copy.png copy.xcf cut.png cut.xcf event_editor.png event_editor.xcf level_editor.png level_editor.xcf load_file.png load_file.xcf new_file.png new_file.xcf new_object.png new_object.xcf paste.png paste.xcf pref.png pref.xcf redo.png redo.xcf run_game.png run_game.xcf run_level.png run_level.xcf save_file.png save_file.xcf sound_manager2.png sound_manager2.xcf sound_manager.png sound_manager.xcf storyboard.png storyboard.xcf undo.png undo.xcf
+Author: Florian Evaldsson
+Copyright (C): Florian Evaldsson
+License: GPLv3
+	Haed a free program maker and generator
+	Copyright (C) 2018  Florian Evaldsson
+
+	This program is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 3 of the License, or
+	(at your option) any later version.
+
+	This program is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
+
+	You should have received a copy of the GNU General Public License
+	along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+

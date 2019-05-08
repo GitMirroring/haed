@@ -1,0 +1,24 @@
+This directory contains all images used in the event editor in the Haed GUI.
+
+COPYRIGHT AND LICENSE INFORMATION FOR IMAGE FILES
+
+Files: create_new_objects.png create_new_objects.xcf input.png input.xcf player.png player.xcf sound.png sound.xcf special_conditions.png special_conditions.xcf storyboard_controls.png storyboard_controls.xcf
+Author: Florian Evaldsson
+Copyright (C): Florian Evaldsson
+License: GPLv3
+	Haed a free program maker and generator
+	Copyright (C) 2018  Florian Evaldsson
+
+	This program is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 3 of the License, or
+	(at your option) any later version.
+
+	This program is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
+
+	You should have received a copy of the GNU General Public License
+	along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
