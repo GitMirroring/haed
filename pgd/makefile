@@ -93,14 +93,17 @@ $(OUTDIR)/%.o: %.c
 	mkdir -p $(@D)
 	$(CC) $(CFLAGS) -c -o $@ $< $(EXTRAS)
 
-$(INCGEN_DEST_DIR)/%.h: $(SRC_DIR)/%.c $(INCGEN_DIR)/%.gen.h
+$(INCGEN_DEST_DIR):
+	mkdir -p $@
+
+$(INCGEN_DEST_DIR)/%.h: $(SRC_DIR)/%.c $(INCGEN_DIR)/%.gen.h | $(INCGEN_DEST_DIR)
 	@$(call GENERATE_HEADER,$@,$(word 1,$^),$(word 2,$^))
 	
-$(INCGEN_DEST_DIR)/%.h: $(SRC_DIR)/%.c
+$(INCGEN_DEST_DIR)/%.h: $(SRC_DIR)/%.c | $(INCGEN_DEST_DIR)
 	@$(call GENERATE_HEADER,$@,$(word 1,$^),)
 
 #program.c
-$(INCGEN_DEST_DIR)/%.h: %.c
+$(INCGEN_DEST_DIR)/%.h: %.c | $(INCGEN_DEST_DIR)
 	@$(call GENERATE_HEADER,$@,$(word 1,$^),)
 
 test:
