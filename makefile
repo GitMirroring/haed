@@ -33,9 +33,20 @@ all: $(HAED)
 
 $(HAED): $(DEPENDENCIES_F)
 	make -C $@
-	
+
+.PHONY: $(DEPENDENCIES_F)
 $(DEPENDENCIES_F):
 	make -C $@
+
+%.install:
+	make -C $* install
+
+%.uninstall:
+	make -C $* uninstall
+
+install_deps: $(DEPENDENCIES_F:=.install)
+
+uninstall_deps: $(DEPENDENCIES_F:=.uninstall)
 	
 run: all
 	cd gui && ./haed

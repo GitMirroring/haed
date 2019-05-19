@@ -174,7 +174,8 @@ void haed_triggers_insert_row(GtkWidget *triggerGrid,EksParent *conditionIn)
 	
 	thisRow->ActionButtons=malloc(sizeof(GtkWidget*)*(handler->columnAmount));
 	
-	thisRow->conditionInf=gtk_label_new(concat("⚫ ",conditionIn->name,NULL));
+	///@TODO
+	thisRow->conditionInf=gtk_label_new(conditionIn->name);
 	//gtk_label_set_justify(GTK_LABEL(thisRow->conditionInf), GTK_JUSTIFY_LEFT);
 	gtk_grid_attach(GTK_GRID(triggerGrid),thisRow->conditionInf,2,2+currentRow,1,1);
 	gtk_widget_show(thisRow->conditionInf);

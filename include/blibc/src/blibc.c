@@ -202,7 +202,7 @@ int log10s(int num)
 	@return NEW
 		returns pointer to the new string
 */
-char* b_int_to_string(int num)
+char *b_int_to_string(int num)
 {
 	int isNegative=0;
 	if(num<0)
@@ -271,7 +271,7 @@ int b_string_to_int(char *String, size_t StringLength)
 	@return NEW
 		returns pointer to the new string
 */
-char* b_float_to_string(float num)
+char *b_float_to_string(float num)
 {
 	/*
 	float decimals=num-(int)num;
@@ -385,7 +385,6 @@ void **sortdalloc(void **pointer, int amount_without_removed)
 	
 	if(amount_without_removed>0)
 	{
-	
 		int WHERE=0;
 		for(int i=0;i<amount_without_removed;i++)
 		{
@@ -749,7 +748,7 @@ char **b_explode_char_vector_tl(char *text,int textLength,int *returnLength,cons
 int b_is_dir(char *fileName)
 {
 	//b_tm("Filename %s",fileName);
-	DIR *dir= opendir(fileName);
+	DIR *dir=opendir(fileName);
 
 	if(dir) 
 	{
@@ -860,15 +859,28 @@ char *get_file_contents(char *filename,long *contentsLength)
 		the filetype eg .txt, .bin etc
 	
 */
-char *get_file_type(char *filename)
+char *get_file_type(const char *filename)
 {
 	int len;
-	char **returnstr=b_explode(filename,&len,".");
-	for(int i=0;i<len-1;i++)
+	char *tmp=(char*)filename;
+	char *tmp_last_dot=NULL;
+	
+	while(*tmp)
 	{
-		free(returnstr[i]);
+		if(*tmp=='.')
+		{
+			tmp_last_dot=tmp;
+		}
+	
+		tmp++;
 	}
-	return returnstr[len-1];
+	
+	if(*(tmp_last_dot+1)!='\0')
+	{
+		return strdup(tmp_last_dot+1);
+	}
+	
+	return NULL;
 }
 
 /**

@@ -40,8 +40,6 @@ char *zip_get_file_contents(char *filename,struct zip *z,struct zip_stat *st,int
 
 char *get_file_contents(char *filename,long *contentsLength);
 
-char *get_file_type(char *filename);
-
 EksParent *haed_eks_generate_program_parent(int compress);
 
 void haed_eks_set_triggers_from_parent(EksParent *program);

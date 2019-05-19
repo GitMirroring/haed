@@ -64,16 +64,17 @@ clean:
 	rm -f ./*.o
 	rm -f ./*.so
 	rm -f ./*.so.$(VERSION)
+	rm -f ./*.a
 
 install: all
 	cp $(NAME).h /usr/include/$(NAME).h
-	cp $(LIBNAME) /usr/lib/$(LIBNAME)
-	ln -s /usr/lib/$(LIBNAME) /usr/lib/$(LIBNAME:.so.$(VERSION)=.so)
+	cp $(SHARED_LIBNAME) /usr/lib/$(SHARED_LIBNAME)
+	ln -s /usr/lib/$(SHARED_LIBNAME) /usr/lib/$(SHARED_LIBNAME:.so.$(VERSION)=.so)
 	
 uninstall: clean
 	rm /usr/include/$(NAME).h
-	rm /usr/lib/$(LIBNAME)
-	rm /usr/lib/$(LIBNAME:.so.$(VERSION)=.so)
+	rm /usr/lib/$(SHARED_LIBNAME)
+	rm /usr/lib/$(SHARED_LIBNAME:.so.$(VERSION)=.so)
 	
 doc:
 	doxygen ./../doc/doxygen_conf

@@ -52,14 +52,14 @@ void haed_trigger_conditions_add(GtkWidget *widget,gpointer data)
 	b_debug_message("condition type: %s\n",ConditionType);
 	
 	//collision
-	if(ConditionType==_AO_COLLISION_)
+	if(strcmp(ConditionType,_AO_COLLISION_)==0)
 	{
 		otherObject=GetObjectFromSelection();
 		
 		ConditionString=g_strdup_printf("%s(%s,%s)",ConditionType,tempObject->name,otherObject->name);
 	}
 	//pick count
-	else if(ConditionType==_AO_COUNT_)
+	else if(strcmp(ConditionType,_AO_COUNT_)==0)
 	{
 		char *operator;
 	

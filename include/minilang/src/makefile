@@ -28,8 +28,10 @@ VERSION = 0.1
 
 #GENERAL STUFF
 CC = gcc
-STD = -std=c99
-PKG_CONF = -lm -lblibc
+
+CFLAGS = -fPIC -std=gnu11 -g -D_GNU_SOURCE -DCC_COMPILING_EKS -I../../blibc/src
+
+LDFLAGS = -lm ../../blibc/src/libblibc.a
 
 SRCS=$(wildcard *.c)
 
@@ -41,25 +43,26 @@ STATIC_LIBNAME=lib$(NAME).a
 all: $(SHARED_LIBNAME) $(STATIC_LIBNAME)
 
 $(SHARED_LIBNAME): $(OBJS) 
-	$(CC) -shared -o $@ $^
+	$(CC) $(LDFLAGS) -shared -o $@ $^
 	
 $(STATIC_LIBNAME): $(OBJS) 
 	ar rcs $@ $^
 	
 .c.o:
-	$(CC) -c -fPIC $(PKG_CONF) $(STD) -DCC_COMPILING_EKS $< -o $@ -g -Wall
+	$(CC) -c $(CFLAGS) $< -o $@ -g -Wall
 	
 clean:
 	rm -f ./*.o
 	rm -f ./*.so
 	rm -f ./*.so.$(VERSION)
+	rm -f ./*.a
 
 install: all
 	cp $(NAME).h /usr/include/$(NAME).h
-	cp $(LIBNAME) /usr/lib/$(LIBNAME)
-	ln -s /usr/lib/$(LIBNAME) /usr/lib/$(LIBNAME:.so.$(VERSION)=.so)
+	cp $(SHARED_LIBNAME) /usr/lib/$(SHARED_LIBNAME)
+	ln -s /usr/lib/$(SHARED_LIBNAME) /usr/lib/$(SHARED_LIBNAME:.so.$(VERSION)=.so)
 	
 uninstall: clean
 	rm /usr/include/$(NAME).h
-	rm /usr/lib/$(LIBNAME)
-	rm /usr/lib/$(LIBNAME:.so.$(VERSION)=.so)
+	rm /usr/lib/$(SHARED_LIBNAME)
+	rm /usr/lib/$(SHARED_LIBNAME:.so.$(VERSION)=.so)

@@ -102,7 +102,7 @@ int b_is_file(char *fileName);
 
 void SaveFile_tl(char *Name, char *Text,size_t textlen);
 char *get_file_contents(char *filename,long *contentsLength);
-char *get_file_type(char *filename);
+char *get_file_type(const char *filename);
 
 int *GetIntVector(char* text,int *returnL);
 

@@ -728,27 +728,26 @@ void haed_run(GtkWidget *widget,gpointer data)
 					
 					if(eks_parent_compare_type(animationParent,EKS_PARENT_TYPE_VALUE) && haed_animations_is_animation(animationstr))
 					{
-						char *buffer=NULL;
+						g_autofree char *buffer=NULL;
 						gsize buflength=0;
 
 						b_tm("RUNLEVEL GENERATE IMG");
 				
 						b_tm("ANIMATIONSTR %s",animationstr);
-				
+						
 						gdk_pixbuf_save_to_buffer(eks_parent_custom_get(animationParent,0),&buffer,&buflength,"png",NULL,NULL);
 				
-						char *imgfilename=concat("./../pgd/img/",object->name,"/",animationstr,".png",NULL);
-						//printf("name:%s,%s\n",imgfilename,buffer);
-				
-						char *mkdir=concat("cd ./../pgd/img && mkdir ",object->name,NULL);
-						printf("%s %s\n",mkdir,imgfilename);
-						system(mkdir);
-						free(mkdir);
-				
+						g_autofree char *mkdir;
+						asprintf(&mkdir,"./../pgd/img/%s",object->name);
+						
+						g_mkdir_with_parents(mkdir,0777);
+						
+						g_autofree char *imgfilename;
+						asprintf(&imgfilename,"./../pgd/img/%s/%s.png",object->name,animationstr);
+						
+						b_tm("mkdir:: %s, filename:: %s",mkdir,imgfilename);
+						
 						SaveFile_tl(imgfilename,buffer,buflength);
-				
-						free(imgfilename);
-						free(buffer);
 					}
 					
 					free(animationstr);
