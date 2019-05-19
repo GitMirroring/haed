@@ -86,11 +86,14 @@ $(STATIC_LIBNAME): $(OBJS)
 	$(CC) $(CFLAGS) $^ -c -o $@
 
 lib: lexer parser
-	
-$(LEXER):
+
+defs:
+	mkdir -p $@
+
+$(LEXER): | defs
 	flex --outfile="$(LEXER)" --header-file="$(LEXER_H)" $(LEXER_SRC)
  
-$(PARSER): $(LEXER)
+$(PARSER): $(LEXER) | defs
 	bison -o "$(PARSER)" --defines="$(PARSER_H)" $(PARSER_SRC) -d
 
 clean:

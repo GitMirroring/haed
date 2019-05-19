@@ -7,6 +7,12 @@ this program should allow you to create you own programs with ease.
 
 ##GNU/Linux:
 
+Dependencies:
+
+```
+eksparent libzip glib2 GTK3+ SDL2 bison yacc
+```
+
 Build everything with:
  
 ```

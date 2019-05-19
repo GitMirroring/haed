@@ -50,6 +50,8 @@ INCLUDES += ./../include/sacm/
 INCLUDES += ./../include/gtk_menu_list/
 
 INCLUDES += ./../include/lexca/src/
+INCLUDES += ./../include/blibc/src/
+INCLUDES += ./../include/gtk_menu_list
 
 #### SRC ####
 
@@ -66,7 +68,6 @@ SRCS += $(wildcard ./src/storyboard_editor/*.c)
 #######################################################
 
 CFLAGS = -std=gnu11 -g -fPIC -Wall -D_GNU_SOURCE
-#CFLAGS += -Wall
 CFLAGS += $(addprefix -I,$(INCLUDES))
 CFLAGS +=$(shell pkg-config --cflags gtk+-3.0)
 
