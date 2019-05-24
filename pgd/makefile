@@ -72,19 +72,19 @@ LDFLAGS += $(shell pkg-config --libs glib-2.0)
 #######################################################
 
 OBJS := $(addprefix $(OUTDIR)/,$(patsubst %.s,%.o,$(patsubst %.c,%.o,$(SRCS))))
-HEADERS := $(addprefix $(INCGEN_DEST_DIR)/,$(notdir $(SRCS:.c=.h)))
+#HEADERS := $(addprefix $(INCGEN_DEST_DIR)/,$(notdir $(SRCS:.c=.h)))
 
 #######################################################
 #USER FUNCTIONS
 #######################################################
 
-GENERATE_HEADER = echo -e "//This file was generated! Dont touch!\n\#pragma once\n\n"> $1; $(if $3,echo "$$(cat $3)">>$1;,) echo -e "\n\n$$(makeheaders -h $2)" | sed -n '/\#define INTERFACE 0/q;p' >> $1; echo "generating $1 ..."
+#GENERATE_HEADER = echo -e "//This file was generated! Dont touch!\n\#pragma once\n\n"> $1; $(if $3,echo "$$(cat $3)">>$1;,) echo -e "\n\n$$(makeheaders -h $2)" | sed -n '/\#define INTERFACE 0/q;p' >> $1; echo "generating $1 ..."
 
 #######################################################
 #COMPILING SELECTIONS
 #######################################################
 
-all: $(HEADERS) $(NAME)
+all: $(NAME)
 
 $(NAME): $(OBJS) 
 	$(CC) $(LDFLAGS) -o $(NAME) $^
@@ -93,18 +93,18 @@ $(OUTDIR)/%.o: %.c
 	mkdir -p $(@D)
 	$(CC) $(CFLAGS) -c -o $@ $< $(EXTRAS)
 
-$(INCGEN_DEST_DIR):
-	mkdir -p $@
+#$(INCGEN_DEST_DIR):
+#	mkdir -p $@
 
-$(INCGEN_DEST_DIR)/%.h: $(SRC_DIR)/%.c $(INCGEN_DIR)/%.gen.h | $(INCGEN_DEST_DIR)
-	@$(call GENERATE_HEADER,$@,$(word 1,$^),$(word 2,$^))
-	
-$(INCGEN_DEST_DIR)/%.h: $(SRC_DIR)/%.c | $(INCGEN_DEST_DIR)
-	@$(call GENERATE_HEADER,$@,$(word 1,$^),)
+#$(INCGEN_DEST_DIR)/%.h: $(SRC_DIR)/%.c $(INCGEN_DIR)/%.gen.h | $(INCGEN_DEST_DIR)
+#	@$(call GENERATE_HEADER,$@,$(word 1,$^),$(word 2,$^))
+#	
+#$(INCGEN_DEST_DIR)/%.h: $(SRC_DIR)/%.c | $(INCGEN_DEST_DIR)
+#	@$(call GENERATE_HEADER,$@,$(word 1,$^),)
 
-#program.c
-$(INCGEN_DEST_DIR)/%.h: %.c | $(INCGEN_DEST_DIR)
-	@$(call GENERATE_HEADER,$@,$(word 1,$^),)
+##program.c
+#$(INCGEN_DEST_DIR)/%.h: %.c | $(INCGEN_DEST_DIR)
+#	@$(call GENERATE_HEADER,$@,$(word 1,$^),)
 
 test:
 	$(MAKE) -C . run PROGRAM_LOCATION=./ttftest/program.c
