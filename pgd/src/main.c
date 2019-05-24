@@ -57,6 +57,7 @@ int init()
 	//Initialize all SDL subsystems
 	if( SDL_Init( SDL_INIT_EVERYTHING ) == -1 )
 	{
+		fprintf(stderr,"Could not initiate SDL\n");
 		return 0;
 	}
 	
@@ -69,16 +70,19 @@ int init()
 	//If there was an error in setting up the screen
 	if( screen == NULL )
 	{
+		fprintf(stderr,"Could not initiate SDL-screen\n");
 		return 0;
 	}
 	
 	if(TTF_Init() != 0)
 	{
+		fprintf(stderr,"Could not initiate SDL-TTF\n");
 		return 0;
 	}
 	
 	if( Mix_OpenAudio( 22050, MIX_DEFAULT_FORMAT, 2, 4096 ) == -1 )
 	{
+		fprintf(stderr,"Could not initiate SDL-mixer\n");
 		return 0;
 	}
 
@@ -106,6 +110,7 @@ int main(void)
 	//Initialize
 	if( init() == 0 )
 	{
+		fprintf(stderr,"Could not initiate the pgd program!\n");
 		return 1;
 	}
 	
