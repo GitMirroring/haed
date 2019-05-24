@@ -69,12 +69,15 @@ SRCS += $(wildcard ./src/storyboard_editor/*.c)
 
 CFLAGS = -std=gnu11 -g -fPIC -Wall -D_GNU_SOURCE
 CFLAGS += $(addprefix -I,$(INCLUDES))
-CFLAGS +=$(shell pkg-config --cflags gtk+-3.0)
+CFLAGS += $(shell pkg-config --cflags gtk+-3.0)
 
 LDFALGS = -L../include/lexca/src -L../include/gtk_menu_list -L../include/blibc/src
 LDFLAGS += -lm -lzip -leksparent
 LDFLAGS += $(shell pkg-config --libs gtk+-3.0)
 LDFLAGS += -Wl,-Bstatic -L../include/lexca/src -L../include/gtk_menu_list -L../include/blibc/src -lblibc -lGtkMenuList -llexca -Wl,-Bdynamic
+
+#CFLAGS += -I/path/to/eksparent
+#LDFLAGS += -L/path/to/eksparent
 
 QUICKTEST:= 0
 

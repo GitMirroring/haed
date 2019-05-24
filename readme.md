@@ -10,7 +10,7 @@ this program should allow you to create you own programs with ease.
 Dependencies:
 
 ```
-eksparent libzip glib2 GTK3+ SDL2 bison yacc
+eksparent libzip glib2 GTK3+ SDL2 bison yacc makeheaders
 ```
 
 Build everything with:
