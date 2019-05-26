@@ -203,9 +203,8 @@ void haed_eks_set_objects_from_parent(EksParent *rootParent)
 	
 	TriggerHandler *thandler=calloc(1,sizeof(TriggerHandler));
 	eks_parent_custom_set(currLevelParent,thandler,0);
-	
-	g_message("erp");
 
+	//set linkage for all position objects
 	eks_parent_foreach_child_start(levelsParent,thisLevel)
 	{
 		if(eks_parent_compare_type(thisLevel,EKS_PARENT_TYPE_VALUE))
@@ -214,12 +213,10 @@ void haed_eks_set_objects_from_parent(EksParent *rootParent)
 		
 			eks_parent_foreach_child_start(positionsParent,loopUnit)
 			{
-				b_tm("erp2");
 				if(eks_parent_compare_type(loopUnit,EKS_PARENT_TYPE_VALUE))
 				{
 					eks_parent_foreach_child_start(AOEksParent,loopObject)
 					{
-						b_tm("erp3");
 						if(eks_parent_compare_type(loopObject,EKS_PARENT_TYPE_VALUE))
 						{
 							b_tm("obj1 %s obj2 %s",loopUnit->name,loopObject->name);
@@ -233,7 +230,26 @@ void haed_eks_set_objects_from_parent(EksParent *rootParent)
 				}
 			}eks_parent_foreach_child_end(positionsParent,loopUnit);
 		}
-	}	eks_parent_foreach_child_end(levelsParent,thisLevel);
+	}eks_parent_foreach_child_end(levelsParent,thisLevel);
+	
+	printf("TEEEST1:: %s\n",eks_parent_dump_text(rootParent));
+	
+	//fix active objects
+	eks_parent_foreach_child_start(AOEksParent,this_active)
+	{
+		if(eks_parent_compare_type(this_active,EKS_PARENT_TYPE_VALUE))
+		{
+			EksParent *mov_type=eks_parent_get_child_from_name(this_active,"mov");
+			
+			if(!mov_type)
+			{
+				EksParent *new_mov_type=eks_parent_add_child(this_active,"mov",EKS_PARENT_TYPE_VALUE,NULL);
+				eks_parent_add_child(new_mov_type,"none",EKS_PARENT_TYPE_VALUE,NULL);
+			}
+		}
+	}eks_parent_foreach_child_end(AOEksParent,this_active);
+	
+	printf("TEEEST2:: %s\n",eks_parent_dump_text(rootParent));
 }
 
 /**
@@ -310,7 +326,7 @@ int haed_open_filetype_hft(char *filename)
 				if(explode_ln==3 && strcmp(explodedName[0],"img")==0 && strcmp("inf.eks",explodedName[2])==0)
 				{
 					//=====image file======
-					b_tm("filnamn: %s",name);
+					b_tm("filename: %s",name);
 
 					//======eks file====
 					char *eksfilename=concat(explodedName[0],"/",explodedName[1],"/inf.eks",NULL);
@@ -469,17 +485,18 @@ void haed_clean_everything(GtkWidget *widget,gpointer data)
 
 	if(gtk_dialog_run (GTK_DIALOG (dialog)) == GTK_RESPONSE_ACCEPT)
 	{
-		GLOBAL_CURRENT_FILE_NAME = gtk_file_chooser_get_filename(GTK_FILE_CHOOSER(dialog));
+		g_autofree char *tmp_filename=gtk_file_chooser_get_filename(GTK_FILE_CHOOSER(dialog));
+		haed_global_filename_set(tmp_filename);
 		
-		char *extension=get_file_type(GLOBAL_CURRENT_FILE_NAME);
+		g_autofree char *extension=get_file_type(GLOBAL_CURRENT_FILE_NAME);
 		
 		b_tm("FileExtension=%s\n",extension);
 
-		if(strcmp(extension,"hft")==0)
+		if(g_strcmp0(extension,"hft")==0)
 		{
 			haed_open_filetype_hft(GLOBAL_CURRENT_FILE_NAME);
 		}
-		else if(strcmp(extension,"eks")==0)
+		else if(g_strcmp0(extension,"eks")==0)
 		{
 			haed_open_filetype_eks_program(GLOBAL_CURRENT_FILE_NAME);
 		}
@@ -505,17 +522,18 @@ void haed_load_program(GtkWidget *widget,gpointer data)
 
 	if(gtk_dialog_run (GTK_DIALOG (dialog)) == GTK_RESPONSE_ACCEPT)
 	{
-		GLOBAL_CURRENT_FILE_NAME = gtk_file_chooser_get_filename(GTK_FILE_CHOOSER(dialog));
+		g_autofree char *tmp_filename=gtk_file_chooser_get_filename(GTK_FILE_CHOOSER(dialog));
+		haed_global_filename_set(tmp_filename);
 		
-		char *extension=get_file_type(GLOBAL_CURRENT_FILE_NAME);
+		g_autofree char *extension=get_file_type(GLOBAL_CURRENT_FILE_NAME);
 		
 		b_tm("FileExtension=%s\n",extension);
 
-		if(strcmp(extension,"hft")==0)
+		if(g_strcmp0(extension,"hft")==0)
 		{
 			haed_open_filetype_hft(GLOBAL_CURRENT_FILE_NAME);
 		}
-		else if(strcmp(extension,"eks")==0)
+		else if(g_strcmp0(extension,"eks")==0)
 		{
 			haed_open_filetype_eks_program(GLOBAL_CURRENT_FILE_NAME);
 		}
@@ -614,7 +632,7 @@ void haed_save_program(char *fileName)
 	
 	zip_close(z);
 
-	b_tm("KLART!");
+	b_tm("DONE!");
 	/*
 	if(textHaedTextFile!=NULL)
 	{
@@ -646,7 +664,22 @@ void haed_gui_save_as(GtkWidget *widget,gpointer data)
 
 	if(gtk_dialog_run (GTK_DIALOG (dialog)) == GTK_RESPONSE_ACCEPT)
 	{
-		GLOBAL_CURRENT_FILE_NAME = gtk_file_chooser_get_filename (GTK_FILE_CHOOSER (dialog));
+		g_autofree char *tmp_filename = gtk_file_chooser_get_filename (GTK_FILE_CHOOSER (dialog));
+		
+		g_autofree char *extension=get_file_type(tmp_filename);
+		
+		g_autofree char *filename=NULL;
+		
+		if(g_strcmp0(extension,"hft")==0)
+		{
+			filename=g_steal_pointer(&tmp_filename);
+		}
+		else
+		{
+			asprintf(&filename,"%s.hft",tmp_filename);
+		}
+		
+		haed_global_filename_set(filename);
 		
 		b_tm("WILL SAVE TO: %s\n",GLOBAL_CURRENT_FILE_NAME);
 		

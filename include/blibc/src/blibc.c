@@ -875,7 +875,7 @@ char *get_file_type(const char *filename)
 		tmp++;
 	}
 	
-	if(*(tmp_last_dot+1)!='\0')
+	if(tmp_last_dot && *(tmp_last_dot+1)!='\0')
 	{
 		return strdup(tmp_last_dot+1);
 	}

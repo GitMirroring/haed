@@ -146,3 +146,17 @@ HaedProgramInfo *haed_globalinfo_get_program_from_name(HaedGlobalinfo *thisInfo,
 	
 	return NULL;
 }
+
+////
+
+int haed_global_filename_set(const char *filename)
+{
+	if(GLOBAL_CURRENT_FILE_NAME)
+	{
+		free(GLOBAL_CURRENT_FILE_NAME);
+	}
+	
+	GLOBAL_CURRENT_FILE_NAME=strdup(filename);
+	
+	return 0;
+}

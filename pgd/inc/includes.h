@@ -23,6 +23,8 @@
 */
 
 #pragma once
+#ifndef PGD_INCLUDES
+#define PGD_INCLUDES
 
 #include <stdio.h>
 #include <limits.h>
@@ -39,3 +41,5 @@
 #include "main.h"
 #include "unit.h"
 #include "program.h"
+
+#endif

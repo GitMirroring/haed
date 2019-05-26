@@ -250,3 +250,5 @@ void haed_globalinfo_add_program(HaedGlobalinfo *thisinfo,const char *programnam
 HaedProgramInfo *haed_globalinfo_get_program_from_position(HaedGlobalinfo *thisinfo,int position);
 
 HaedProgramInfo *haed_globalinfo_get_program_from_name(HaedGlobalinfo *thisinfo,char *findname);
+
+int haed_global_filename_set(const char *filename);
