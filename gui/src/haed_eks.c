@@ -720,7 +720,7 @@ void haed_gui_save(GtkWidget *widget,gpointer data)
 */
 void haed_run(GtkWidget *widget,gpointer data)
 {
-	char *makecommand;
+	g_autofree char *makecommand=NULL;
 	EksParent *GameEksParent;
 	
 	b_debug_message("Will now generate the game...\n");
@@ -734,12 +734,12 @@ void haed_run(GtkWidget *widget,gpointer data)
 	if(data==NULL)
 	{
 		runProgramOrLevel=NULL;
-		makecommand="cd ./../pgd/ && make run";
+		asprintf(&makecommand,"make run -C %s",HAED_GLOBAL_PGD_PATH);
 	}
 	else
 	{
 		runProgramOrLevel=haed_programinfo_get_current_level(GameEksParent);
-		makecommand="cd ./../pgd/ && make run RUN_LEVEL=-DRUN_LEVEL";
+		asprintf(&makecommand,"make run -C %s RUN_LEVEL=-DRUN_LEVEL",HAED_GLOBAL_PGD_PATH);
 	}
 	
 	char *GeneratedFile=generateCProgramFile(GameEksParent,runProgramOrLevel);
@@ -771,12 +771,12 @@ void haed_run(GtkWidget *widget,gpointer data)
 						gdk_pixbuf_save_to_buffer(eks_parent_custom_get(animationParent,0),&buffer,&buflength,"png",NULL,NULL);
 				
 						g_autofree char *mkdir;
-						asprintf(&mkdir,"./../pgd/img/%s",object->name);
+						asprintf(&mkdir,"%s/img/%s",HAED_GLOBAL_PGD_PATH,object->name);
 						
 						g_mkdir_with_parents(mkdir,0777);
 						
 						g_autofree char *imgfilename;
-						asprintf(&imgfilename,"./../pgd/img/%s/%s.png",object->name,animationstr);
+						asprintf(&imgfilename,"%s/img/%s/%s.png",HAED_GLOBAL_PGD_PATH,object->name,animationstr);
 						
 						b_tm("mkdir:: %s, filename:: %s",mkdir,imgfilename);
 						
@@ -788,8 +788,11 @@ void haed_run(GtkWidget *widget,gpointer data)
 			}
 		}eks_parent_foreach_child_end(activeP,object);
 		
+		g_autofree char *generated_filename=NULL;
 		
-		SaveFile("./../pgd/program.c",GeneratedFile);
+		asprintf(&generated_filename,"%s/program.c",HAED_GLOBAL_PGD_PATH);
+		
+		SaveFile(generated_filename,GeneratedFile);
 		
 		system(makecommand);
 	}

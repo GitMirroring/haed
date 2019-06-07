@@ -38,10 +38,13 @@ typedef struct _HaedGlobalinfo
 }HaedGlobalinfo;
 
 #ifdef  MAIN_FILE
-
 HaedGlobalinfo HAED_GLOBAL_INFORMATION={0};
+
+char *HAED_GLOBAL_PGD_PATH=NULL;
 #else
 extern HaedGlobalinfo HAED_GLOBAL_INFORMATION;
+
+extern char *HAED_GLOBAL_PGD_PATH;
 #endif
 
 //======================RELATING TO TRIGGERS======================

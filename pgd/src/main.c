@@ -55,7 +55,7 @@ SDL_Event event;
 int init()
 {
 	//Initialize all SDL subsystems
-	if( SDL_Init( SDL_INIT_EVERYTHING ) == -1 )
+	if( SDL_Init( SDL_INIT_VIDEO ) == -1 )
 	{
 		fprintf(stderr,"Could not initiate SDL\n");
 		return 0;

@@ -17,6 +17,7 @@
 */
 #define MAIN_FILE
 #include "includes.h"
+#include <getopt.h>
 
 /**
 	THE MAIN FUNCTION!
@@ -31,13 +32,82 @@
 */
 int main(int argc, char *argv[])
 {	
+	int c;
+	int digit_optind = 0;
+
+	char *tmp_pgd=NULL;
+
+	while (1)
+	{
+		int this_option_optind = optind ? optind : 1;
+		int option_index = 0;
+		static struct option long_options[] = {
+			{"pgd-path", required_argument, 0,  'p' },
+			{"help",     no_argument,       0,  'h' },
+			{0,          0,                 0,  0 }
+		};
+
+		c = getopt_long(argc, argv, "p:h", long_options, &option_index);
+		if (c == -1)
+			break;
+
+		switch (c)
+		{
+		case 0:
+			printf("option %s", long_options[option_index].name);
+			if (optarg)
+				printf(" with arg %s", optarg);
+			printf("\n");
+			break;
+			
+		case 'h':
+			printf("Haed GUI\n");
+			printf("Usage:\n");
+			printf("-h --help       Print this information\n");
+			printf("-p --pgd-path   Path to pgd, default \"./../pgd\"\n");
+			return 0;
+			
+		case 'p':
+/*			printf("option c with value '%s'\n", optarg);*/
+			tmp_pgd=strdup(optarg);
+			break;
+
+		case '?':
+			break;
+
+		default:
+			printf("?? getopt returned character code 0%o ??\n", c);
+		}
+	}
+
+	if (optind < argc)
+	{
+		printf("non-option ARGV-elements: ");
+		while (optind < argc)
+		{
+			printf("%s ", argv[optind++]);
+		}
+		printf("\n");
+	}
+	
+	/////////
+	
+	if(tmp_pgd)
+	{
+		HAED_GLOBAL_PGD_PATH=tmp_pgd;
+	}
+	else
+	{
+		HAED_GLOBAL_PGD_PATH=strdup("./../pgd");
+	}
+	
 	//init the global information
 	haed_globalinfo_add_program(&HAED_GLOBAL_INFORMATION,"untitled");
-	
+			
 	//icons for defining which type of oject you are trying to place
 	MAIN_LevelEditor_ListObjectsIconsImage=(GtkWidget**)malloc(sizeof(GtkWidget*)*(1+1));
-
-
+	
+	
 	gtk_init(&argc, &argv);
 
 	MAIN_WINDOW = gtk_window_new(GTK_WINDOW_TOPLEVEL);
