@@ -202,7 +202,7 @@ int main(int argc, char *argv[])
 					
 					testtt=gtk_button_new();
 						gtk_button_set_image(GTK_BUTTON(testtt),gtk_image_new_from_file("./images/main/new_object.png"));
-						g_signal_connect (testtt, "clicked",G_CALLBACK (haed_draw_main_dialog), 0);
+						g_signal_connect (testtt, "clicked",G_CALLBACK (haed_dialog_level_editor_create), 0);
 					gtk_box_pack_start(GTK_BOX(LEVEL_EDITOR_NB_LABEL_BOX),testtt,0,0,0);
 					
 					testtt=gtk_button_new();

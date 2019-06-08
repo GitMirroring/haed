@@ -128,10 +128,59 @@ void hai_add_animation(EksParent *tempEksParent,char *animationtype,int animatio
 }
 
 
-void haed_draw_move_slider (GtkRange *range, GtkScrollType step, gpointer user_data)
+void haed_draw_move_slider(GtkRange *range, GtkScrollType step, gpointer user_data)
 {
 	printf("Moved slider...\n");
 	haed_draw_change_move_type(animationDropDown,NULL);
+}
+
+
+/*static void drag_motion(GtkWidget *widget, GdkDragContext *context, gint x, gint y, guint time, gpointer user_data)*/
+/*{*/
+/*	printf("GOT DND DATA!\n");*/
+/*	return;*/
+/*}*/
+
+void drag_data_received (GtkWidget *widget, GdkDragContext *context, gint x, gint y, GtkSelectionData *data, guint info, guint time, gpointer user_data)
+{
+	guint *tdata=gtk_selection_data_get_data(data);
+	
+	printf("GOT DND DATA! %ld\n",*tdata);
+	
+	guint inputWindow=*tdata;
+	
+	int a=0;
+	while(HAED_DRAW_PIXBUF[HAED_DRAW_PIXBUF_ANIMATION][a]!=NULL)
+		a++;
+	
+	//if you pressed a frame way beyod the next.
+	if(inputWindow>a)
+	{
+		inputWindow=a;
+	}
+	
+	guint output_window=(guint)(intptr_t)user_data;
+	
+	GdkPixbuf *move_pixbuf=HAED_DRAW_PIXBUF[HAED_DRAW_PIXBUF_ANIMATION][inputWindow];
+	
+	GtkWidget *tempImage=gtk_image_new();
+	gtk_image_set_from_pixbuf(GTK_IMAGE(tempImage),gdk_pixbuf_scale_simple(move_pixbuf,100,100,GDK_INTERP_NEAREST));
+	
+	if(frameButtons[inputWindow])
+	{
+		gtk_button_set_image(GTK_BUTTON(frameButtons[output_window]),tempImage);
+		HAED_DRAW_PIXBUF[HAED_DRAW_PIXBUF_ANIMATION][output_window]=gdk_pixbuf_copy(move_pixbuf);
+	}
+	
+	return;
+}
+
+void on_drag_data_get(GtkWidget *widget, GdkDragContext *drag_context, GtkSelectionData *sdata, guint info, guint time, gpointer user_data)
+{
+	printf("SEND DND DATA! %d\n",(int)(intptr_t)user_data);
+	guint *tdata=&user_data;
+	gtk_selection_data_set(sdata,GDK_SELECTION_TYPE_INTEGER,sizeof (guint32)*8,tdata,sizeof (guint32));
+	return;
 }
 
 /**
@@ -162,6 +211,8 @@ void haed_draw_active_object_frame_editor(GtkWidget *widget,gpointer data)
 	
 	//define the window
 	GtkWidget *newobjectdialog=gtk_dialog_new();
+/*	printf("TOPLEVEL:: %p %p\n",GTK_WINDOW(gtk_widget_get_toplevel(newobjectdialog)),GTK_WINDOW(gtk_widget_get_toplevel(widget)));*/
+	gtk_window_set_transient_for(GTK_WINDOW(gtk_widget_get_toplevel(newobjectdialog)),GTK_WINDOW(gtk_widget_get_toplevel(widget)));
 	g_signal_connect (newobjectdialog, "destroy",G_CALLBACK (gtk_widget_destroy), NULL); //will destroy when its box is destroyed
 	gtk_dialog_add_button(GTK_DIALOG(newobjectdialog),"_Ok",GTK_RESPONSE_OK);
 	gtk_dialog_add_button(GTK_DIALOG(newobjectdialog),"_Cancel",GTK_RESPONSE_NO);
@@ -172,11 +223,19 @@ void haed_draw_active_object_frame_editor(GtkWidget *widget,gpointer data)
 	//containments
 	innerDialogBox=gtk_box_new(GTK_ORIENTATION_HORIZONTAL,2);
 	
+	GtkTargetEntry *dnd_entry=gtk_target_entry_new("STRING",GTK_TARGET_SAME_APP,0);
+	
 	for(int i=0;i<8;i++)
 	{
 		frameButtons[i]=gtk_button_new();
 		g_signal_connect (frameButtons[i], "clicked",G_CALLBACK (haed_object_drawing_edit_image), (void*)(intptr_t)i);
 		gtk_widget_set_size_request (frameButtons[i],100,100);
+		
+		gtk_drag_dest_set(frameButtons[i],GTK_DEST_DEFAULT_ALL,dnd_entry,1,GDK_ACTION_COPY);
+		gtk_drag_source_set(frameButtons[i],GDK_BUTTON1_MASK,dnd_entry,1,GDK_ACTION_COPY);
+		g_signal_connect (frameButtons[i], "drag-data-received",G_CALLBACK (drag_data_received), (void*)(intptr_t)i);
+		g_signal_connect (frameButtons[i], "drag-data-get",G_CALLBACK (on_drag_data_get), (void*)(intptr_t)i);
+		
 		gtk_box_pack_start(GTK_BOX(innerDialogBox),frameButtons[i],0,0,0);
 	}
 		
@@ -291,7 +350,7 @@ void haed_draw_active_object_frame_editor(GtkWidget *widget,gpointer data)
 				
 				EksParent *frames=eks_parent_add_child(directioninfo,"FRAMES",EKS_PARENT_TYPE_VALUE,NULL);
 				
-				//loop through all frame
+				//loop through all frames
 				while(HAED_DRAW_PIXBUF[a][frame]!=NULL)
 				{
 					//info regarding the frame positions

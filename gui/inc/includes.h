@@ -65,7 +65,7 @@
 #include "haed_dialog_level_settings.h"
 #include "haed_dialog_pick_level.h"
 #include "haed_dialog_animation_editor.h"
-#include "haed_dialog_create_level_editor.h"
+#include "haed_dialog_level_editor_create.h"
 #include "haed_dialog_sound_manager.h"
 //#include "haed_marker_t.h"
 

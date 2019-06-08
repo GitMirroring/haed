@@ -19,4 +19,4 @@
 
 #include "includes.h"
 
-void haed_draw_main_dialog(GtkWidget *widget,gpointer data);
+void haed_dialog_level_editor_create(GtkWidget *widget,gpointer data);
