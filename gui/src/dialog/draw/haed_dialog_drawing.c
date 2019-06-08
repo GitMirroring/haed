@@ -46,6 +46,8 @@ static double DRAW_ZOOM_Y=1.0;
 
 static GtkWidget *da;
 
+static GtkWidget *alpha_button;
+
 /**
 	Drawback from the DA. Shows the pixbuf drawback
 	
@@ -161,12 +163,27 @@ static void haed_draw_set_brush_size(GtkWidget *widget,gpointer data)
 
 static void haed_draw_set_alpha_level(GtkWidget *widget,gpointer data)
 {
-	BRUSH_COLOR.alpha=gtk_spin_button_get_value(GTK_SPIN_BUTTON(widget));
+	if(BRUSH_TYPE==0)
+	{
+		BRUSH_COLOR.alpha=gtk_spin_button_get_value(GTK_SPIN_BUTTON(widget));
+	}
 }
 
 static void haed_draw_set_eraser(GtkWidget *widget,gpointer data)
 {
 	BRUSH_TYPE^=1;
+	
+/*	gdouble cur_value=gtk_spin_button_get_value(GTK_SPIN_BUTTON(alpha_button));*/
+/*	gtk_spin_button_set_value(GTK_SPIN_BUTTON(alpha_button),1.0-cur_value);*/
+
+	if(BRUSH_TYPE==1)
+	{
+		BRUSH_COLOR.alpha=0.0;
+	}
+	else
+	{
+		BRUSH_COLOR.alpha=gtk_spin_button_get_value(GTK_SPIN_BUTTON(alpha_button));
+	}
 }
 
 /**
@@ -307,10 +324,10 @@ int haed_dialog_drawing(GdkPixbuf **editingObject,GtkWidget *optionalDrawbackIma
 		label=gtk_label_new("set alpha");
 		gtk_grid_attach(GTK_GRID(editingBox),label,1,2,1,1);
 	
-		button = gtk_spin_button_new_with_range(0,1,0.01);
-			gtk_spin_button_set_value(GTK_SPIN_BUTTON(button),BRUSH_COLOR.alpha);
-			g_signal_connect (button, "value-changed",G_CALLBACK (haed_draw_set_alpha_level),NULL);
-		gtk_grid_attach(GTK_GRID(editingBox),button,2,2,1,1);
+		alpha_button = gtk_spin_button_new_with_range(0,1,0.01);
+			gtk_spin_button_set_value(GTK_SPIN_BUTTON(alpha_button),BRUSH_COLOR.alpha);
+			g_signal_connect (alpha_button, "value-changed",G_CALLBACK (haed_draw_set_alpha_level),NULL);
+		gtk_grid_attach(GTK_GRID(editingBox),alpha_button,2,2,1,1);
 	
 		button = gtk_toggle_button_new_with_label("ERASE");
 			gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(button),BRUSH_TYPE&1);

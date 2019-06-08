@@ -143,23 +143,23 @@ void haed_draw_move_slider(GtkRange *range, GtkScrollType step, gpointer user_da
 
 void drag_data_received (GtkWidget *widget, GdkDragContext *context, gint x, gint y, GtkSelectionData *data, guint info, guint time, gpointer user_data)
 {
-	guint *tdata=gtk_selection_data_get_data(data);
+	guint *tdata=(guint*)gtk_selection_data_get_data(data);
 	
-	printf("GOT DND DATA! %ld\n",*tdata);
+	printf("GOT DND DATA! %u\n",*tdata);
 	
-	guint inputWindow=*tdata;
+	guint output_window=(guint)(intptr_t)user_data;
 	
 	int a=0;
 	while(HAED_DRAW_PIXBUF[HAED_DRAW_PIXBUF_ANIMATION][a]!=NULL)
 		a++;
 	
 	//if you pressed a frame way beyod the next.
-	if(inputWindow>a)
+	if(output_window>a)
 	{
-		inputWindow=a;
+		output_window=a;
 	}
 	
-	guint output_window=(guint)(intptr_t)user_data;
+	guint inputWindow=*tdata;
 	
 	GdkPixbuf *move_pixbuf=HAED_DRAW_PIXBUF[HAED_DRAW_PIXBUF_ANIMATION][inputWindow];
 	
@@ -168,6 +168,11 @@ void drag_data_received (GtkWidget *widget, GdkDragContext *context, gint x, gin
 	
 	if(frameButtons[inputWindow])
 	{
+		if(HAED_DRAW_PIXBUF[HAED_DRAW_PIXBUF_ANIMATION][output_window])
+		{
+			 g_object_unref(HAED_DRAW_PIXBUF[HAED_DRAW_PIXBUF_ANIMATION][output_window]);
+		}
+	
 		gtk_button_set_image(GTK_BUTTON(frameButtons[output_window]),tempImage);
 		HAED_DRAW_PIXBUF[HAED_DRAW_PIXBUF_ANIMATION][output_window]=gdk_pixbuf_copy(move_pixbuf);
 	}
@@ -178,8 +183,9 @@ void drag_data_received (GtkWidget *widget, GdkDragContext *context, gint x, gin
 void on_drag_data_get(GtkWidget *widget, GdkDragContext *drag_context, GtkSelectionData *sdata, guint info, guint time, gpointer user_data)
 {
 	printf("SEND DND DATA! %d\n",(int)(intptr_t)user_data);
-	guint *tdata=&user_data;
-	gtk_selection_data_set(sdata,GDK_SELECTION_TYPE_INTEGER,sizeof (guint32)*8,tdata,sizeof (guint32));
+	guint cur_index=(guint)(intptr_t)user_data;
+	guint *tdata=&cur_index;
+	gtk_selection_data_set(sdata,GDK_SELECTION_TYPE_INTEGER,sizeof (guint32)*8,(void*)tdata,sizeof (guint32));
 	return;
 }
 
@@ -420,7 +426,7 @@ void haed_draw_active_object_frame_editor(GtkWidget *widget,gpointer data)
 			//Convert to local time format. 
 			struct tm *theTime = gmtime(&current_time);
 			
-			char *objectName=g_strdup_printf("ao_%d_%d_%d_%d_%d_%d",theTime->tm_year-100,theTime->tm_mon,theTime->tm_mday,theTime->tm_hour,theTime->tm_min,theTime->tm_sec,NULL);
+			char *objectName=g_strdup_printf("ao_%d_%d_%d_%d_%d_%d",theTime->tm_year-100,theTime->tm_mon,theTime->tm_mday,theTime->tm_hour,theTime->tm_min,theTime->tm_sec);
 			
 			AddEksParentGUI(objectName,bufholder,ACTIVE_OBJECT_S);
 			
