@@ -26,9 +26,9 @@ static GtkAdjustment *HAED_ADJ_POS=NULL;
 static GtkWidget *animationDropDown;
 static GtkWidget *frameButtons[8];
 
-void haed_object_drawing_edit_image(GtkWidget *widget,gpointer data)
+void haed_object_drawing_edit_image(GtkWidget *widget,gpointer user_data)
 {
-	int inputWindow=(int)(intptr_t)data;
+	int inputWindow=(int)(intptr_t)user_data;
 	
 	int a=0;
 	while(HAED_DRAW_PIXBUF[HAED_DRAW_PIXBUF_ANIMATION][a]!=NULL)
@@ -41,6 +41,87 @@ void haed_object_drawing_edit_image(GtkWidget *widget,gpointer data)
 	b_tm("editing frame: %d\n",inputWindow);
 		
 	haed_dialog_drawing(&HAED_DRAW_PIXBUF[HAED_DRAW_PIXBUF_ANIMATION][inputWindow],frameButtons[inputWindow]);
+}
+
+static int copy_paste_var=-1;
+static int copy_paste_animation=-1;
+
+void haed_object_drawing_image_options_copy(GtkWidget *widget,gpointer user_data)
+{
+	guint current_image=(guint)(intptr_t)user_data;
+	
+	printf("COPY:: %u\n",current_image);
+	
+	copy_paste_var=current_image;
+	copy_paste_animation=HAED_DRAW_PIXBUF_ANIMATION;
+}
+
+void haed_object_drawing_image_options_paste(GtkWidget *widget,gpointer user_data)
+{
+	if(copy_paste_var!=-1)
+	{
+		guint current_image=(guint)(intptr_t)user_data;
+		
+		printf("PASTE:: %u -> %u\n",copy_paste_var,current_image);
+	
+		int a=0;
+		while(HAED_DRAW_PIXBUF[HAED_DRAW_PIXBUF_ANIMATION][a]!=NULL)
+			a++;
+		
+		//if you pressed a frame way beyod the next.
+		if(current_image>a)
+		{
+			current_image=a;
+		}
+		
+		GdkPixbuf *move_pixbuf=HAED_DRAW_PIXBUF[copy_paste_animation][copy_paste_var];
+		
+		GtkWidget *tempImage=gtk_image_new();
+		gtk_image_set_from_pixbuf(GTK_IMAGE(tempImage),gdk_pixbuf_scale_simple(move_pixbuf,100,100,GDK_INTERP_NEAREST));
+		
+		if(frameButtons[current_image])
+		{
+			if(HAED_DRAW_PIXBUF[HAED_DRAW_PIXBUF_ANIMATION][current_image])
+			{
+				 g_object_unref(HAED_DRAW_PIXBUF[HAED_DRAW_PIXBUF_ANIMATION][current_image]);
+			}
+		
+			gtk_button_set_image(GTK_BUTTON(frameButtons[current_image]),tempImage);
+			HAED_DRAW_PIXBUF[HAED_DRAW_PIXBUF_ANIMATION][current_image]=gdk_pixbuf_copy(move_pixbuf);
+		}
+		
+		////
+		
+		copy_paste_var=-1;
+		copy_paste_animation=-1;
+	}
+}
+
+gboolean haed_object_drawing_image_options(GtkWidget *widget, GdkEventButton *event, gpointer user_data)
+{
+	if (event->type == GDK_BUTTON_PRESS && event->button == 3)
+	{
+		GtkMenuListInner image_options_arr[]=
+		{
+			{"Cut",NULL,NULL},
+			{"Copy",haed_object_drawing_image_options_copy,user_data},
+			{"Paste",haed_object_drawing_image_options_paste,user_data},
+			{"Import image",NULL,NULL}
+		};
+		
+		GtkWidget *image_options=gtk_menu_new_from_list(image_options_arr,sizeof(image_options_arr)/sizeof(image_options_arr[0]));
+		
+/*		gtk_menu_popup_at_widget(GTK_MENU(menu), widget, GDK_GRAVITY_CENTER, GDK_GRAVITY_CENTER, NULL);*/
+		gtk_menu_popup(GTK_MENU(image_options), NULL, NULL, NULL, NULL, event->button, event->time);
+/*		gtk_menu_popup_at_pointer(GTK_MENU(image_options),(GdkEvent*)event);*/
+		gtk_widget_show_all(image_options);
+	}
+	else if (event->type == GDK_BUTTON_PRESS && event->button == 1)
+	{
+		
+	}
+	
+	return false;
 }
 
 /**
@@ -235,6 +316,7 @@ void haed_draw_active_object_frame_editor(GtkWidget *widget,gpointer data)
 	{
 		frameButtons[i]=gtk_button_new();
 		g_signal_connect (frameButtons[i], "clicked",G_CALLBACK (haed_object_drawing_edit_image), (void*)(intptr_t)i);
+		g_signal_connect (frameButtons[i], "button-press-event", G_CALLBACK (haed_object_drawing_image_options), (void*)(intptr_t)i);
 		gtk_widget_set_size_request (frameButtons[i],100,100);
 		
 		gtk_drag_dest_set(frameButtons[i],GTK_DEST_DEFAULT_ALL,dnd_entry,1,GDK_ACTION_COPY);
