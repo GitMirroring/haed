@@ -43,8 +43,7 @@ void haed_object_drawing_edit_image(GtkWidget *widget,gpointer user_data)
 	haed_dialog_drawing(&HAED_DRAW_PIXBUF[HAED_DRAW_PIXBUF_ANIMATION][inputWindow],frameButtons[inputWindow]);
 }
 
-static int copy_paste_var=-1;
-static int copy_paste_animation=-1;
+static GdkPixbuf *copy_paste_pixbuf=NULL;
 
 void haed_object_drawing_image_options_copy(GtkWidget *widget,gpointer user_data)
 {
@@ -52,17 +51,21 @@ void haed_object_drawing_image_options_copy(GtkWidget *widget,gpointer user_data
 	
 	printf("COPY:: %u\n",current_image);
 	
-	copy_paste_var=current_image;
-	copy_paste_animation=HAED_DRAW_PIXBUF_ANIMATION;
+	if(copy_paste_pixbuf)
+	{
+		 g_object_unref(copy_paste_pixbuf);
+	}
+	
+	copy_paste_pixbuf=gdk_pixbuf_copy(HAED_DRAW_PIXBUF[HAED_DRAW_PIXBUF_ANIMATION][current_image]);
 }
 
 void haed_object_drawing_image_options_paste(GtkWidget *widget,gpointer user_data)
 {
-	if(copy_paste_var!=-1)
+	if(copy_paste_pixbuf)
 	{
 		guint current_image=(guint)(intptr_t)user_data;
 		
-		printf("PASTE:: %u -> %u\n",copy_paste_var,current_image);
+		printf("PASTE:: -> %u\n",current_image);
 	
 		int a=0;
 		while(HAED_DRAW_PIXBUF[HAED_DRAW_PIXBUF_ANIMATION][a]!=NULL)
@@ -74,10 +77,8 @@ void haed_object_drawing_image_options_paste(GtkWidget *widget,gpointer user_dat
 			current_image=a;
 		}
 		
-		GdkPixbuf *move_pixbuf=HAED_DRAW_PIXBUF[copy_paste_animation][copy_paste_var];
-		
 		GtkWidget *tempImage=gtk_image_new();
-		gtk_image_set_from_pixbuf(GTK_IMAGE(tempImage),gdk_pixbuf_scale_simple(move_pixbuf,100,100,GDK_INTERP_NEAREST));
+		gtk_image_set_from_pixbuf(GTK_IMAGE(tempImage),gdk_pixbuf_scale_simple(copy_paste_pixbuf,100,100,GDK_INTERP_NEAREST));
 		
 		if(frameButtons[current_image])
 		{
@@ -87,13 +88,9 @@ void haed_object_drawing_image_options_paste(GtkWidget *widget,gpointer user_dat
 			}
 		
 			gtk_button_set_image(GTK_BUTTON(frameButtons[current_image]),tempImage);
-			HAED_DRAW_PIXBUF[HAED_DRAW_PIXBUF_ANIMATION][current_image]=gdk_pixbuf_copy(move_pixbuf);
+			HAED_DRAW_PIXBUF[HAED_DRAW_PIXBUF_ANIMATION][current_image]=gdk_pixbuf_copy(copy_paste_pixbuf);
 		}
 		
-		////
-		
-		copy_paste_var=-1;
-		copy_paste_animation=-1;
 	}
 }
 
