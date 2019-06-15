@@ -136,6 +136,56 @@ void haed_triggers_insert_button_press(GtkWidget *widget,GdkEvent *event, gpoint
 	CreatePopupMenu(MAIN_ActiveObjectMenu,event);
 }
 
+void haed_triggers_draw_trigger(const char *str_in, LexcaStrType type, void *user_data)
+{
+	void **data_in=user_data;
+	EksParent *condition_in=data_in[0];
+	UITriggRow *this_row=data_in[1];
+	
+	printf("STR IN %s\n",str_in);
+	
+	EksParent *objects_parent=eks_parent_get_child_from_name(HAED_GLOBAL_INFORMATION.firstProgram->program,"objects");
+	
+	EksParent *found_parent=NULL;
+	
+	eks_parent_foreach_child_start(objects_parent,loopobject)
+	{
+		eks_parent_foreach_child_start(loopobject,loopobjtype)
+		{
+			g_autofree char *loopobjtype_name=eks_parent_get_string(loopobjtype);
+			
+			if(g_strcmp0(loopobjtype_name,str_in)==0)
+			{
+				found_parent=loopobjtype;
+				goto match_found;
+			}
+			
+		}eks_parent_foreach_child_end(loopobject,loopobjtype);
+		
+	}eks_parent_foreach_child_end(objects_parent,loopobject);
+	
+match_found: ;
+	
+	GtkWidget *widget=NULL;
+	
+	if(found_parent)
+	{
+		GdkPixbuf *objimagebuff=eks_parent_custom_get(found_parent,HAED_OBJECT_IMAGEBUFF);
+		
+		//should save the forloop spot if changing object
+		GtkWidget *image=gtk_image_new();
+		widget=gtk_button_new();
+		gtk_image_set_from_pixbuf(GTK_IMAGE(image),gdk_pixbuf_scale_simple(objimagebuff,32,32,GDK_INTERP_NEAREST));
+		gtk_button_set_image(GTK_BUTTON(widget), image);
+	}
+	else
+	{
+		widget=gtk_label_new(str_in);
+	}
+	
+	gtk_box_pack_start(GTK_BOX(this_row->conditionInf),widget,0,0,0);
+}
+
 /**
 	Insert the condition into the graphical layout.
 
@@ -175,10 +225,14 @@ void haed_triggers_insert_row(GtkWidget *triggerGrid,EksParent *conditionIn)
 	thisRow->ActionButtons=malloc(sizeof(GtkWidget*)*(handler->columnAmount));
 	
 	///@TODO
-	thisRow->conditionInf=gtk_label_new(conditionIn->name);
+/*	thisRow->conditionInf=gtk_label_new(conditionIn->name);*/
+	thisRow->conditionInf=gtk_box_new(GTK_ORIENTATION_HORIZONTAL,0);
+	void *compdata[2]={conditionIn,thisRow};
+	printf("TTSTR IN %s\n",conditionIn->name);
+	lexca_for_each(conditionIn->name,haed_triggers_draw_trigger,compdata);
 	//gtk_label_set_justify(GTK_LABEL(thisRow->conditionInf), GTK_JUSTIFY_LEFT);
 	gtk_grid_attach(GTK_GRID(triggerGrid),thisRow->conditionInf,2,2+currentRow,1,1);
-	gtk_widget_show(thisRow->conditionInf);
+	gtk_widget_show_all(thisRow->conditionInf);
 	
 	thisRow->numberInf=gtk_button_new_with_label(b_int_to_string(handler->rowAmount));
 	gtk_grid_attach(GTK_GRID(HAED_GLOBAL_TRIGGER_GRID),thisRow->numberInf,1,2+currentRow,1,1);
