@@ -38,6 +38,56 @@ static void haed_object_settings_edit_object_image(GtkWidget *widget,gpointer da
 	gtk_button_set_image(GTK_BUTTON(eks_parent_custom_get(thisObj,HAED_OBJECT_DRAW_MENU_WIDGET)),gtk_image_new_from_pixbuf(tempImage));
 }
 
+static void haed_object_change_in_name_entry(GtkWidget *widget, gpointer user_data)
+{
+	EksParent *this_obj=user_data;
+	char *old_value=eks_parent_get_string(this_obj);
+	char *new_value=gtk_entry_get_text(GTK_ENTRY(widget));
+	
+	if(new_value && strlen(new_value))
+	{
+		printf("Pressed key %s -> %s\n%p\n",old_value,new_value,HAED_GLOBAL_INFORMATION.firstProgram->program);
+		
+		EksParent *levelsparent=eks_parent_get_child_from_name(HAED_GLOBAL_INFORMATION.firstProgram->program,"levels");
+		
+		eks_parent_foreach_child_start(levelsparent,looplevel)
+		{
+			EksParent *triggersparent=eks_parent_get_child_from_name(looplevel,"triggers");
+			
+			eks_parent_foreach_child_start(triggersparent,looptriggers)
+			{
+				g_autofree char *triggerstring=eks_parent_get_string(looptriggers);
+				g_autofree char *new_triggerstring=lexca_replace_value(triggerstring,old_value,new_value);
+				
+				printf("LOOPTRIGGERS:: %s -> %s\n",triggerstring,new_triggerstring);
+				
+				eks_parent_set_string(looptriggers,new_triggerstring);
+				
+				eks_parent_foreach_child_start(looptriggers,loopactions)
+				{
+					g_autofree char *actionstring=eks_parent_get_string(loopactions);
+					g_autofree char *new_actionstring=lexca_replace_value(actionstring,old_value,new_value);
+					
+					printf("LOOPACTION:: %s -> %s\n",actionstring,new_actionstring);
+					
+					eks_parent_set_string(loopactions,new_actionstring);
+				}eks_parent_foreach_child_end(looptriggers,loopactions);
+				
+			}eks_parent_foreach_child_end(triggersparent,looptriggers);
+			
+		}eks_parent_foreach_child_end(levelsparent,looplevel);
+		
+		eks_parent_set_string(this_obj,new_value);
+	/*	printf("GAME:: %s\n",eks_parent_dump_text(HAED_GLOBAL_INFORMATION.firstProgram->program));*/
+	}
+	return;
+}
+
+/*static void haed_object_change_in_name_entry_test(GtkEntry *entry, gchar *preedit, gpointer user_data)*/
+/*{*/
+/*	printf("Pressed akey %s\n",preedit);*/
+/*}*/
+
 void haed_object_settings_window(GtkWidget *widget,gpointer data)
 {
 	GtkWidget *thisNotebook;
@@ -65,7 +115,8 @@ void haed_object_settings_window(GtkWidget *widget,gpointer data)
 	
 			GtkWidget *setNameEntryField = gtk_entry_new();
 				//gtk_entry_set_max_length(GTK_ENTRY(setNameEntryField),50);
-				//g_signal_connect (setNameEntryField, "value-changed", G_CALLBACK (haed_object_change_in_name_entry), data);
+				g_signal_connect (setNameEntryField, "changed", G_CALLBACK (haed_object_change_in_name_entry), data);
+/*				g_signal_connect (setNameEntryField, "preedit-changed", G_CALLBACK (haed_object_change_in_name_entry_test), data);*/
 				gtk_entry_set_text(GTK_ENTRY(setNameEntryField),thisObj->name);
 			
 			gtk_box_pack_start(GTK_BOX(setImageAndName),setNameEntryField,0,0,0);
