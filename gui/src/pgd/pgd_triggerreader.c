@@ -74,8 +74,9 @@ void pgd_infvect_trigg_obj_add(PgdTriggObjInfVect *objInfVect,const char *object
 /**
 	Loop through the parameters of the trigger
 */
-void pgd_infvect_trigg_obj_add_from_trigger_handle(const char* valStr,LexcaStrType valType,void** paramin)
+void pgd_infvect_trigg_obj_add_from_trigger_handle(const char* valStr, LexcaStrType valType, size_t index, void* user_data)
 {
+	void** paramin=user_data;
 	EksParent *aoEksParent=paramin[0];
 	PgdTriggObjInfVect *objInfVect=paramin[1];
 	intptr_t *state=(intptr_t*)&(paramin[2]);

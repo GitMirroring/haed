@@ -99,8 +99,9 @@ char *zip_get_file_contents(char *filename,struct zip *z,struct zip_stat *st,int
 	@param inparam
 		a structure list, see below
 */
-void haed_eks_lexca_get_unit_data(const char *str,LexcaStrType type,void **inparam)
+static void haed_eks_lexca_get_unit_data(const char *str,LexcaStrType type, size_t index,void *user_data)
 {
+	void **inparam=user_data;
 	intptr_t pos=(intptr_t)inparam[0];
 
 	if(type==LEXCA_TYPE_IDENTIFIER)
@@ -152,7 +153,7 @@ void haed_eks_set_triggers_from_parent(EksParent *program)
 			b_tm("actionString: %s",actionString);
 			
 			//
-			void *inout[]={1,NULL,NULL};
+			void *inout[]={(void*)(intptr_t)1,NULL,NULL};
 			
 			lexca_for_each(actionString,haed_eks_lexca_get_unit_data,inout);
 			
@@ -297,7 +298,7 @@ int haed_open_filetype_hft(char *filename)
 		
 		zip_fread(f, contents, st->size);
 		
-		gameEksParent=eks_parent_parse_text((unsigned char*)contents,"Program");
+		gameEksParent=eks_parent_parse_text(contents,"Program");
 		
 		haed_eks_set_objects_from_parent(gameEksParent);
 		
@@ -335,7 +336,7 @@ int haed_open_filetype_hft(char *filename)
 					
 					//printf("EKSFILENAME: %s\n%d\n",contents2,imageBufferLen);
 
-					EksParent *bufholderParent=eks_parent_parse_text((unsigned char*)contents2,"inf");
+					EksParent *bufholderParent=eks_parent_parse_text(contents2,"inf");
 					
 					//get all image files and read them into the pix buffer
 					for(int iii=0;iii<numberofzipentries;iii++)

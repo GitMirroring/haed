@@ -85,6 +85,15 @@ void haed_triggers_visual_reset(void)
 	gtk_widget_show_all(HAED_GLOBAL_TRIGGER_GRID);
 }
 
+//never tested
+void haed_triggers_visual_reload(void)
+{
+	haed_triggers_visual_destroy();
+	b_tm("visual destroy ok");
+
+	haed_eks_set_triggers_from_parent(HAED_GLOBAL_INFORMATION.firstProgram->program);
+}
+
 void haed_triggers_remove_condition_press(GtkWidget *widget, gpointer data)
 {
 	//GtkWidget *tempWidget=HAED_GLOBAL_INFORMATION.triggerEditorCurrentButton;
@@ -136,7 +145,19 @@ void haed_triggers_insert_button_press(GtkWidget *widget,GdkEvent *event, gpoint
 	CreatePopupMenu(MAIN_ActiveObjectMenu,event);
 }
 
-void haed_triggers_draw_trigger(const char *str_in, LexcaStrType type, void *user_data)
+static void haed_triggers_change_object(GtkWidget *widget, gpointer data)
+{
+	EksParent *new_selected_object=GetObjectFromSelection();
+	
+	
+}
+
+static void haed_triggers_change_object_destroy(GtkWidget *widget, gpointer data)
+{
+	free(data);
+}
+
+static void haed_triggers_draw_trigger(const char *str_in, LexcaStrType type, size_t index, void *user_data)
 {
 	void **data_in=user_data;
 	EksParent *condition_in=data_in[0];
@@ -153,6 +174,8 @@ void haed_triggers_draw_trigger(const char *str_in, LexcaStrType type, void *use
 		eks_parent_foreach_child_start(loopobject,loopobjtype)
 		{
 			g_autofree char *loopobjtype_name=eks_parent_get_string(loopobjtype);
+			
+			printf("COMPARE:: %s %s\n",loopobjtype_name,str_in);
 			
 			if(g_strcmp0(loopobjtype_name,str_in)==0)
 			{
@@ -177,6 +200,13 @@ match_found: ;
 		widget=gtk_button_new();
 		gtk_image_set_from_pixbuf(GTK_IMAGE(image),gdk_pixbuf_scale_simple(objimagebuff,32,32,GDK_INTERP_NEAREST));
 		gtk_button_set_image(GTK_BUTTON(widget), image);
+		
+		void **internal=malloc(sizeof(void*)*3);
+		internal[0]=this_row;
+		internal[1]=(void*)(intptr_t)index;
+		internal[2]=condition_in;
+		g_signal_connect(widget, "clicked",G_CALLBACK(haed_triggers_change_object),internal);
+		g_signal_connect(widget, "destroy",G_CALLBACK(haed_triggers_change_object_destroy),internal);
 	}
 	else
 	{
@@ -228,7 +258,7 @@ void haed_triggers_insert_row(GtkWidget *triggerGrid,EksParent *conditionIn)
 /*	thisRow->conditionInf=gtk_label_new(conditionIn->name);*/
 	thisRow->conditionInf=gtk_box_new(GTK_ORIENTATION_HORIZONTAL,0);
 	void *compdata[2]={conditionIn,thisRow};
-	printf("TTSTR IN %s\n",conditionIn->name);
+/*	printf("TTSTR IN %s\n",conditionIn->name);*/
 	lexca_for_each(conditionIn->name,haed_triggers_draw_trigger,compdata);
 	//gtk_label_set_justify(GTK_LABEL(thisRow->conditionInf), GTK_JUSTIFY_LEFT);
 	gtk_grid_attach(GTK_GRID(triggerGrid),thisRow->conditionInf,2,2+currentRow,1,1);

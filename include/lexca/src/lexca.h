@@ -33,4 +33,4 @@ int lexca_test(const char *str);
 char *lexca_replace_value(const char *haystack, const char *needle,const char *replace);
 
 //void (*dofunct)(const char*,LexcaStrType,void*)
-void lexca_for_each(const char *str, void *funct,void *param);
+void lexca_for_each(const char *str, void (*dofunct)(const char*,LexcaStrType,size_t,void*),void *param);

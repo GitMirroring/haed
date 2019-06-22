@@ -118,7 +118,7 @@ char *lexca_replace_value(const char *haystack, const char *needle,const char *r
 	@param param
 		parameter to the function
 */
-void lexca_for_each(const char *str, void *funct,void *param)
+void lexca_for_each(const char *str, void (*dofunct)(const char*,LexcaStrType,size_t,void*),void *param)
 {
 	int ret;
 
@@ -126,11 +126,12 @@ void lexca_for_each(const char *str, void *funct,void *param)
 	
 	yy_switch_to_buffer(bufstate);
 	
+	size_t i=0;
+	
 	while((ret=yylex())!=0)
 	{
-		void (*dofunct)(const char*,LexcaStrType,void*)=funct;
-		
-		dofunct(yytext,ret,param);
+		dofunct(yytext,ret,i,param);
+		i++;
 	}
 	
 	yy_delete_buffer(bufstate);
