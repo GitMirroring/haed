@@ -25,8 +25,6 @@
 NAME = lexca
 
 VERSION = 0.1
-SHARED_LIBNAME=lib$(NAME).so.$(VERSION)
-STATIC_LIBNAME=lib$(NAME).a
 
 #######################################################
 #STD OPTIONS
@@ -66,9 +64,14 @@ CFLAGS += -D_POSIX_C_SOURCE=1
 CFLAGS += -fPIC
 CFLAGS += -I.
 
-LDFLAGS = -shared
+LDFLAGS = 
 
 OBJS = $(FILES:.c=.o)
+
+SHARED_LIBNAME=lib$(NAME).so.$(VERSION)
+STATIC_LIBNAME=lib$(NAME).a
+
+SONAME = lib$(NAME).so.$(word 1,$(subst ., ,$(VERSION)))
 
 #######################################################
 #COMPILING SELECTIONS
@@ -77,7 +80,7 @@ OBJS = $(FILES:.c=.o)
 all: $(LEXER) $(PARSER) $(SHARED_LIBNAME) $(STATIC_LIBNAME)
 
 $(SHARED_LIBNAME): $(OBJS)
-	$(CC) $(LDFLAGS) -o $@ $^
+	$(CC) -shared -Wl,-soname,$(SONAME) $(LDFLAGS) -o $@ $^
 
 $(STATIC_LIBNAME): $(OBJS) 
 	ar rcs $@ $^

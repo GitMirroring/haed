@@ -46,6 +46,8 @@ OBJS=$(SRCS:.c=.o)
 SHARED_LIBNAME=lib$(NAME).so.$(VERSION)
 STATIC_LIBNAME=lib$(NAME).a
 
+SONAME = lib$(NAME).so.$(word 1,$(subst ., ,$(VERSION)))
+
 ###################################
 #	ALL BUILD OPTIONS
 ###################################
@@ -53,7 +55,7 @@ STATIC_LIBNAME=lib$(NAME).a
 all: $(SHARED_LIBNAME) $(STATIC_LIBNAME)
 
 $(SHARED_LIBNAME): $(OBJS) 
-	$(CC) $(LDFLAGS) -shared -o $@ $^
+	$(CC) $(LDFLAGS) -shared -Wl,-soname,$(SONAME) -o $@ $^
 
 $(STATIC_LIBNAME): $(OBJS) 
 	ar rcs $@ $^
