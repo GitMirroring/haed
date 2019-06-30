@@ -51,6 +51,9 @@
 
 #triggers
 {
+	/*
+		works like if(something) ...
+	*/
 	#conditions
 	{
 		#STD_OBJECT
@@ -282,6 +285,9 @@
 		}
 	}
 	
+	/*
+		works like do(something,...);
+	*/
 	#actions
 	{
 		#STD_OBJECT
@@ -291,17 +297,20 @@
 				#"Stop"
 				{
 					#_DESC
-						...
-				}
-				#"Start"
-				{
-					#_DESC
-						...
+						Stop __OBJECT
+					#_CODE
+						STOP(__OBJECT)
+					#_REFERS
+						1
 				}
 				#"Bounce"
 				{
 					#_DESC
-						...
+						Bounce __OBJECT
+					#_CODE
+						BOUNCE(__OBJECT)
+					#_REFERS
+						1
 				}
 				#"Warp around level"
 				{
@@ -352,12 +361,20 @@
 				#"Set X position"
 				{
 					#_DESC
-						...
+						Set __OBJECT X position
+					#_CODE
+						SET_X(__OBJECT,__COORD_X)
+					#_REFERS
+						1
 				}
 				#"Set Y position"
 				{
 					#_DESC
-						...
+						Set __OBJECT Y position
+					#_CODE
+						SET_Y(__OBJECT,__COORD_Y)
+					#_REFERS
+						1
 				}
 			}
 			#"Direction"
@@ -394,12 +411,20 @@
 			#"Create"
 			{
 				#_DESC
-					...
+					Create object __OBJECT
+				#_CODE
+					CREATE(__OBJECT,__COORD)
+				#_REFERS
+						1
 			}
 			#"Destroy"
 			{
 				#_DESC
-					...
+					Destroy __OBJECT
+				#_CODE
+					DESTROY(__OBJECT)
+				#_REFERS
+						1
 			}
 			#"Values"
 			{
@@ -433,7 +458,9 @@
 			#"Next level"
 			{
 				#_DESC
-					...
+					Next level
+				#_CODE
+					NEXT_LEVEL()
 			}
 			#"Previous level"
 			{
@@ -443,17 +470,23 @@
 			#"Jump to level"
 			{
 				#_DESC
-					...
+					Set level to __LEVEL
+				#_CODE
+					SET_LEVEL(__LEVEL)
 			}
 			#"Restart the current level"
 			{
 				#_DESC
-					...
+					Restart the current level
+				#_CODE
+					RESTART_LEVEL
 			}
 			#"Restart the game"
 			{
 				#_DESC
-					...
+					Restart the game
+				#_CODE
+					RESTART_PROGRAM
 			}
 			#"End the game"
 			{
