@@ -36,6 +36,7 @@ int main(int argc, char *argv[])
 	int digit_optind = 0;
 
 	char *tmp_pgd=NULL;
+	g_autofree char *tmp_config=NULL;
 
 	while (1)
 	{
@@ -43,6 +44,7 @@ int main(int argc, char *argv[])
 		int option_index = 0;
 		static struct option long_options[] = {
 			{"pgd-path", required_argument, 0,  'p' },
+			{"config",   required_argument, 0,  'c' },
 			{"help",     no_argument,       0,  'h' },
 			{0,          0,                 0,  0 }
 		};
@@ -65,11 +67,16 @@ int main(int argc, char *argv[])
 			printf("Usage:\n");
 			printf("-h --help       Print this information\n");
 			printf("-p --pgd-path   Path to pgd, default \"./../pgd\"\n");
+			printf("-c --config     Configuration file to use, default \"./cfg/haed.eks\"\n");
 			return 0;
 			
 		case 'p':
 /*			printf("option c with value '%s'\n", optarg);*/
 			tmp_pgd=strdup(optarg);
+			break;
+			
+		case 'c':
+			tmp_config=strdup(optarg);
 			break;
 
 		case '?':
@@ -92,6 +99,15 @@ int main(int argc, char *argv[])
 	
 	/////////
 	
+	if(tmp_config)
+	{
+		GLOBAL_HAED_CONFIGURATION=haed_config_new(tmp_config);
+	}
+	else
+	{
+		GLOBAL_HAED_CONFIGURATION=haed_config_new("./cfg/haed.eks");
+	}
+	
 	if(tmp_pgd)
 	{
 		HAED_GLOBAL_PGD_PATH=tmp_pgd;
@@ -107,6 +123,7 @@ int main(int argc, char *argv[])
 	//icons for defining which type of oject you are trying to place
 	MAIN_LevelEditor_ListObjectsIconsImage=(GtkWidget**)malloc(sizeof(GtkWidget*)*(1+1));
 	
+	/////////////////////////////////
 	
 	gtk_init(&argc, &argv);
 

@@ -45,6 +45,7 @@ INCLUDES += ./inc/pgd/
 INCLUDES += ./inc/level_editor/
 INCLUDES += ./inc/trigger_editor/
 INCLUDES += ./inc/storyboard_editor/
+INCLUDES += ./inc/config/
 
 INCLUDES += ./../include/sacm/
 INCLUDES += ./../include/gtk_menu_list/
@@ -62,6 +63,7 @@ SRCS += $(wildcard ./src/pgd/*.c)
 SRCS += $(wildcard ./src/level_editor/*.c)
 SRCS += $(wildcard ./src/trigger_editor/*.c)
 SRCS += $(wildcard ./src/storyboard_editor/*.c)
+SRCS += $(wildcard ./src/config/*.c)
 
 #######################################################
 #COMPILER OPTIONS

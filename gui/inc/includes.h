@@ -84,6 +84,7 @@
 #include "level_editor_display.h"
 #include "haed_storyboard_editor.h"
 
+#include "haed_config.h"
 //#include "sacm.h"
 
 /*#include "minilang.h"*/
