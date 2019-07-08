@@ -18,19 +18,14 @@
 #pragma once
 
 void haed_triggers_remove_condition_press(GtkWidget *widget, gpointer data);
-
 void haed_triggers_insert_button_press(GtkWidget *widget,GdkEvent *event, gpointer data);
-
 void haed_triggers_insert_row(GtkWidget *triggerGrid,EksParent *conditionIn);
-
 EksParent *haed_triggerparent_add_condition(int level, char *conditionString);
-
 char *haed_triggerparent_add_action(EksParent *conditionEksParent,char *actionString);
-
 void haed_triggers_visual_reset(void);
-
 void haed_triggers_add_visual_for_action(GtkWidget *widget,char *actionText);
-
 void haed_triggers_create_popup_from_menu_list(GtkMenuListInner *theList,size_t listSize,GdkEvent *event);
-
+void haed_trigger_conditions_add_internal(GtkWidget *widget,gpointer user_data);
+void haed_trigger_actions_add_internal(GtkWidget *widget,gpointer user_data);
+GtkWidget *haed_triggers_create_popup_from_eks_description(EksParent *object, GtkWidget *parent, GdkEvent *event, int status, void (*funct)(GtkWidget *widget,gpointer user_data));
 void haed_triggers_visual_init(void);

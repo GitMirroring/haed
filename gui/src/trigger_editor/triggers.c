@@ -262,61 +262,13 @@ void trigger_conditions_input(GtkWidget *widget,GdkEvent *event, gpointer data)
 */
 void trigger_conditions_active_object(GtkWidget *widget,GdkEvent *event, gpointer data)
 {
-	//the menu list
-	GtkMenuListInner conditionList[]=
-	{
-		{"Collisions",NULL,NULL,
-		(GtkMenuListInner[]){
-			{"Another object",haed_trigger_conditions_add,_AO_COLLISION_},
-			{"Overlapping another object",NULL,NULL},
-			{"Backdrop",NULL,NULL},
-			{"Overlapping a backdrop",NULL,NULL}
-		},4},
-		{"Movement",NULL,NULL,
-		(GtkMenuListInner[]){
-			{"Stopped",NULL,NULL},
-			{"Bouncing",NULL,NULL},
-			{"Compare speed to value",NULL,NULL},
-			{"Compare acceleration to value",NULL,NULL},
-			{"Compare deacceleration to value",NULL,NULL}
-		},5},
-		{"Animation",NULL,NULL,
-		(GtkMenuListInner[]){
-			{"Animation is playing",NULL,NULL},
-			{"Animation finnished",NULL,NULL},
-			{"Compare animation value",NULL,NULL}
-		},3},
-		{"Position",NULL,NULL,
-		(GtkMenuListInner[]){
-			{"Raw Position in level",NULL,NULL},
-			{"Getting closer to the levels edge",NULL,NULL},
-			{"Compare x position",NULL,NULL},
-			{"Compare y position",NULL,NULL}
-		},4},
-		{"Direction",NULL,NULL,
-		(GtkMenuListInner[]){
-			{"Compare direction of object",NULL,NULL}
-		},1},
-		{"Visibility",NULL,NULL,
-		(GtkMenuListInner[]){
-			{"Is visible",NULL,NULL}
-		},1},
-		{"Pick or Count",NULL,NULL,
-		(GtkMenuListInner[]){
-			{"Pick one at random",NULL,NULL},
-			{"Number of objects",haed_trigger_conditions_add,_AO_COUNT_},
-			{"Number of objects in zone",NULL,NULL}
-		},3},
-		{"Values",NULL,NULL,
-		(GtkMenuListInner[]){
-			{"Get value",NULL,NULL},
-			{"Get flag",NULL,NULL}
-		},2}
-	};
-	
-	//set global value
+	EksParent *conf_trigger_parent=eks_parent_get_child_from_name(GLOBAL_HAED_CONFIGURATION->data,"triggers");
+	EksParent *conf_conditions_parent=eks_parent_get_child_from_name(conf_trigger_parent,"conditions");
+	EksParent *conf_object_parent=eks_parent_get_child_from_name(conf_conditions_parent,"STD_OBJECT");
+
 	HAED_GLOBAL_TEMP_HAEDOBJECT=(EksParent*)data;
-	haed_triggers_create_popup_from_menu_list(conditionList,sizeof(conditionList)/sizeof(conditionList[0]),event);
+
+	haed_triggers_create_popup_from_eks_description(conf_object_parent,NULL,event,0,haed_trigger_conditions_add_internal);
 }
 
 /**
@@ -465,66 +417,26 @@ void haed_triggers_remove_action(GtkWidget *widget,gpointer data)
 */
 void OnAOButtonActionSelect(GtkWidget *widget,GdkEvent *event, gpointer data)
 {
-	GtkMenuListInner placedObject;
+/*	GtkMenuListInner placedObject;*/
+	int status=0;
+	
+	EksParent *conf_trigger_parent=eks_parent_get_child_from_name(GLOBAL_HAED_CONFIGURATION->data,"triggers");
+	EksParent *conf_conditions_parent=eks_parent_get_child_from_name(conf_trigger_parent,"actions");
+	EksParent *conf_object_parent=eks_parent_get_child_from_name(conf_conditions_parent,"STD_OBJECT");
 	
 	HAED_GLOBAL_INFORMATION.triggerEditorCurrentButton=widget;
 	
 	if(strcmp("X",gtk_button_get_label(GTK_BUTTON(widget)))==0)
 	{
-		placedObject=(GtkMenuListInner){"Remove action",haed_triggers_remove_action,NULL};
+/*		placedObject=(GtkMenuListInner){"Remove action",haed_triggers_remove_action,NULL};*/
+		status=1;
 	}
-	else
-	{
-		placedObject=(GtkMenuListInner){NULL,NULL,NULL};
-	}
+/*	else*/
+/*	{*/
+/*		placedObject=(GtkMenuListInner){NULL,NULL,NULL};*/
+/*	}*/
 	
-	//the menu list
-	GtkMenuListInner actionList[]=
-	{
-		{"Movement",NULL,NULL,
-		(GtkMenuListInner[]){
-			{"Stop",haed_trigger_actions_add,_AO_STOP_},
-			{"Start",NULL,NULL},
-			{"Bounce",haed_trigger_actions_add,_AO_BOUNCE_},
-			{"Warp around level",NULL,NULL},
-			{"Set speed",NULL,NULL},
-			{"Set maximum speed",NULL,NULL},
-			{"Reverse",NULL,NULL}
-		},7},
-		{"Animation",NULL,NULL,
-		(GtkMenuListInner[]){
-			{"Set animation to ...",NULL,NULL},
-			{"Set animation frame to ...",NULL,NULL}
-		},2},
-		{"Position",NULL,NULL,
-		(GtkMenuListInner[]){
-			{"Set position",NULL,NULL},
-			{"Swap position with other object",NULL,NULL},
-			{"Set x position",haed_trigger_actions_add,_AO_SETX_},
-			{"Set y position",haed_trigger_actions_add,_AO_SETY_}
-		},4},
-		{"Direction",NULL,NULL,
-		(GtkMenuListInner[]){
-			{"Set direction",NULL,NULL},
-			{"set direction to ...",NULL,NULL}
-		},2},
-		{"Visibility",NULL,NULL,
-		(GtkMenuListInner[]){
-			{"Make invisible",NULL,NULL},
-			{"Make visible",NULL,NULL}
-		},2},
-		{"Shoot an object",NULL,NULL},
-		{"Create",haed_trigger_actions_add,_AO_CREATE_},
-		{"Destroy",haed_trigger_actions_add,_AO_DESTROY_},
-		{"Values",NULL,NULL,
-		(GtkMenuListInner[]){
-			{"Set value",NULL,NULL},
-			{"Set flag",NULL,NULL}
-		},2},
-		placedObject
-	};
-	
-	haed_triggers_create_popup_from_menu_list(actionList,sizeof(actionList)/sizeof(actionList[0]),event);
+	haed_triggers_create_popup_from_eks_description(conf_object_parent,NULL,event,status,haed_trigger_actions_add_internal);	
 }
 
 void haed_trigger_actions_special(GtkWidget *widget,GdkEvent *event, gpointer data)

@@ -78,6 +78,9 @@ LDFLAGS += -lm -lzip -leksparent
 LDFLAGS += $(shell pkg-config --libs gtk+-3.0)
 LDFLAGS += -Wl,-Bstatic -L../include/lexca/src -L../include/gtk_menu_list -L../include/blibc/src -lblibc -lGtkMenuList -llexca -Wl,-Bdynamic
 
+CFLAGS += $(if $(ASAN),-fsanitize=address)
+LDFLAGS += $(if $(ASAN),-fsanitize=address)
+
 #CFLAGS += -I/path/to/eksparent
 #LDFLAGS += -L/path/to/eksparent
 

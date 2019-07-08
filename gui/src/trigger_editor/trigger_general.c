@@ -374,6 +374,7 @@ void haed_triggers_add_visual_for_action(GtkWidget *widget,char *actionText)
 	gtk_widget_set_tooltip_text(widget,buttonActionList);
 }
 
+///@DEPRICATED
 void haed_triggers_create_popup_from_menu_list(GtkMenuListInner *theList,size_t listSize,GdkEvent *event)
 {
 	MAIN_ActiveObjectMenuTriggers[0]=gtk_menu_new_from_list(theList,listSize);
@@ -381,4 +382,210 @@ void haed_triggers_create_popup_from_menu_list(GtkMenuListInner *theList,size_t 
 	
 	//show the menu
 	CreatePopupMenu(MAIN_ActiveObjectMenuTriggers[0],event);
+}
+
+static void haed_triggers_populate_code_internal(const char *input, LexcaStrType type, size_t index, void *user_data)
+{
+	void **real_user_data=user_data;
+	
+	FILE *dump_fp=real_user_data[0];
+	intptr_t refers=real_user_data[1];
+	EksParent *refered_object=real_user_data[2];
+	int *ref_counter=real_user_data[3];
+
+	if(strcmp(input,"__OBJECT")==0)
+	{
+		if(*ref_counter==refers)
+		{
+			g_autofree char *obj_name=eks_parent_get_string(refered_object);
+			printf("OBJ_NAME:: %s %d\n",obj_name,*ref_counter);
+			fprintf(dump_fp,"%s",obj_name);
+		}
+		else
+		{
+			EksParent *other_object=GetObjectFromSelection();
+			g_autofree char *obj_name=eks_parent_get_string(other_object);
+			fprintf(dump_fp,"%s",obj_name);
+		}
+		
+		(*ref_counter)++;
+	}
+	else if(strcmp(input,"__EQUIV_CALCULATION")==0)
+	{
+		char *operator;
+	
+		char *other_string=haed_window_compare_field(&operator);
+		
+		fprintf(dump_fp,"%s %s",operator,other_string);
+	}
+	else
+	{
+		fprintf(dump_fp,"%s",input);
+	}
+}
+
+int haed_triggers_populate_code(const char *input, const char *desc, intptr_t refers, EksParent *refered_object, size_t *result_len, char **result)
+{
+	printf("input::: %s\n",input);
+
+	if(input)
+	{
+		int ref_counter=1;
+	
+		char *dump=NULL;
+		size_t dump_len=0;
+		
+		FILE *dump_fp=open_memstream(&dump,&dump_len);
+		
+		void *data[]={dump_fp,(void*)refers,refered_object,&ref_counter};
+
+		lexca_for_each(input, haed_triggers_populate_code_internal,data);
+		
+		fflush(dump_fp);
+		fclose(dump_fp);
+		
+		printf("DUMP_FP:: %s\n",dump);
+		
+		*result=dump;
+		*result_len=dump_len;
+	}
+	return 0;
+}
+
+void haed_trigger_conditions_add_internal(GtkWidget *widget,gpointer user_data)
+{
+	char *returned_condition=NULL;
+	size_t returned_condition_len=0;
+
+	void **recv_data=user_data;
+
+	EksParent *temp_object=HAED_GLOBAL_TEMP_HAEDOBJECT;
+	
+	haed_triggers_populate_code(recv_data[1],recv_data[0],(intptr_t)recv_data[2],temp_object,&returned_condition_len,&returned_condition);
+	
+	EksParent *condition=haed_triggerparent_add_condition(0,returned_condition);
+	//NewConditionAdd(condition);
+	
+	haed_triggers_insert_row(HAED_GLOBAL_TRIGGER_GRID,condition);
+	//see popup windows
+	gtk_widget_destroy(ConWindow);
+}
+
+void haed_trigger_actions_add_internal(GtkWidget *widget,gpointer user_data)
+{
+	char *returned_action=NULL;
+	size_t returned_action_len=0;
+
+	void **recv_data=user_data;
+	
+	char *action_text;
+	
+	GtkWidget *temp_widget=HAED_GLOBAL_INFORMATION.triggerEditorCurrentButton;
+	EksParent *temp_object=g_object_get_data(G_OBJECT(temp_widget),"haed_object");
+	EksParent *temp_condition=g_object_get_data(G_OBJECT(temp_widget),"haed_condition");
+	
+	haed_triggers_populate_code(recv_data[1],recv_data[0],(intptr_t)recv_data[2],temp_object,&returned_action_len,&returned_action);
+	
+	//åäöpyfgcrl
+	if((action_text=haed_triggerparent_add_action(temp_condition,returned_action)))
+	{
+		haed_triggers_add_visual_for_action(temp_widget,action_text);
+	}
+}
+
+/**
+	Create a popup menu from an eks configuration menu item
+	
+	@param object 
+		an object like STD_OBJECT
+	@param parent
+		used std with NULL
+	@param event
+		Event used
+	@returns
+		0 on success
+*/
+GtkWidget *haed_triggers_create_popup_from_eks_description(EksParent *object, GtkWidget *parent, GdkEvent *event, int status, void (*funct)(GtkWidget *widget,gpointer user_data))
+{
+	GtkWidget *popup_menu=gtk_menu_new();
+	
+	eks_parent_foreach_child_start(object,conf_child)
+	{
+		if(eks_parent_compare_type(conf_child,EKS_PARENT_TYPE_VALUE))
+		{
+			int cannot_spawn_more=0;
+			g_autofree char *desc=NULL;
+			g_autofree char *code=NULL;
+			intptr_t refers=-1;
+			GtkWidget *menu_item=gtk_menu_item_new_with_label(conf_child->name);
+			//printf("NAMI %s\n",conf_child->name);
+			
+			eks_parent_foreach_child_start(conf_child,conf_child_search)
+			{
+				if(eks_parent_compare_type(conf_child_search,EKS_PARENT_TYPE_VALUE))
+				{
+					if(conf_child_search->name && strcmp(conf_child_search->name,"_DESC")==0)
+					{
+						cannot_spawn_more=1;
+						EksParent *desc_child=eks_parent_get_child(conf_child_search,0);
+						desc=(desc_child?eks_parent_get_string(desc_child):NULL);
+					}
+					else if(conf_child_search->name && strcmp(conf_child_search->name,"_CODE")==0)
+					{
+						cannot_spawn_more=1;
+						EksParent *code_child=eks_parent_get_child(conf_child_search,0);
+						code=(code_child?eks_parent_get_string(code_child):NULL);
+					}
+					else if(conf_child_search->name && strcmp(conf_child_search->name,"_REFERS")==0)
+					{
+						cannot_spawn_more=1;
+						EksParent *refers_child=eks_parent_get_child(conf_child_search,0);
+						refers=(refers_child?eks_parent_get_int(refers_child):-1);
+		/*				g_signal_connect(items[i], "activate",G_CALLBACK (list[i].function),list[i].data);*/
+					}
+				}
+			}eks_parent_foreach_child_end(conf_child,conf_child_search);
+			
+			printf("FFOUND:: %s %s %ld\n",desc,code,refers);
+			
+			if(cannot_spawn_more)
+			{
+				if(code)
+				{
+					void **send_data=malloc(sizeof(void*)*3);
+					send_data[0]=g_steal_pointer(&desc);
+					send_data[1]=g_steal_pointer(&code);
+					send_data[2]=(void*)refers;
+					g_signal_connect(menu_item, "activate",G_CALLBACK(funct),send_data);
+					g_signal_connect(menu_item, "destroy",G_CALLBACK(haed_triggers_change_object_destroy),send_data);
+				}
+			}
+			else if(conf_child->firstChild)
+			{
+				GtkWidget *submenu=haed_triggers_create_popup_from_eks_description(conf_child,popup_menu,event,status,funct);
+				printf("FFOUND2:: %p\n",submenu);
+				gtk_menu_item_set_submenu(GTK_MENU_ITEM(menu_item),submenu);
+			}
+			
+			gtk_menu_shell_append(GTK_MENU_SHELL(popup_menu), menu_item);
+		}
+	}eks_parent_foreach_child_end(object,conf_child);
+
+	if(parent==NULL)
+	{
+		if(status==1)
+		{
+			//delete
+			GtkWidget *menu_item=gtk_menu_item_new_with_label("Remove action");
+			g_signal_connect(menu_item, "activate",G_CALLBACK(funct),haed_triggers_remove_action);
+			gtk_menu_shell_append(GTK_MENU_SHELL(popup_menu), menu_item);
+		}
+	
+		gtk_widget_show_all(popup_menu);
+		
+		//show the menu
+		CreatePopupMenu(popup_menu,event);
+	}
+	
+	return popup_menu;
 }
