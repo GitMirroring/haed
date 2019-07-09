@@ -108,6 +108,47 @@ char *lexca_replace_value(const char *haystack, const char *needle,const char *r
 	return output;
 }
 
+int lexca_replace_at_pos(const char *str, size_t pos, const char *replace, size_t *output_len, char **output)
+{
+	int ret;
+	
+	FILE *output_fp=open_memstream(output,output_len);
+	
+	if(output_fp==NULL)
+	{
+		return 1;
+	}
+	
+	struct yy_buffer_state * bufstate=yy_scan_string(str);
+	
+	yy_switch_to_buffer(bufstate);
+	
+	size_t i=0;
+	
+	while((ret=yylex())!=0)
+	{
+		if(i==pos)
+		{
+			fprintf(output_fp,"%s",replace);
+		}
+		else if(yytext)
+		{
+			fprintf(output_fp,"%s",yytext);
+		}
+		
+		i++;
+	}
+	
+	yy_delete_buffer(bufstate);
+	//yypop_buffer_state();
+	//yyterminate();
+	
+	fflush(output_fp);
+	fclose(output_fp);
+	
+	return 0;
+}
+
 /**
 	For each version
 	
@@ -118,7 +159,7 @@ char *lexca_replace_value(const char *haystack, const char *needle,const char *r
 	@param param
 		parameter to the function
 */
-void lexca_for_each(const char *str, void (*dofunct)(const char*,LexcaStrType,size_t,void*),void *param)
+int lexca_for_each(const char *str, int (*dofunct)(const char*,LexcaStrType,size_t,void*),void *param)
 {
 	int ret;
 
@@ -130,12 +171,18 @@ void lexca_for_each(const char *str, void (*dofunct)(const char*,LexcaStrType,si
 	
 	while((ret=yylex())!=0)
 	{
-		dofunct(yytext,ret,i,param);
+		if(dofunct(yytext,ret,i,param)!=0)
+		{
+			//fail
+			yy_delete_buffer(bufstate);
+			return 1;
+		}
 		i++;
 	}
 	
 	yy_delete_buffer(bufstate);
 	//yypop_buffer_state();
 	//yyterminate();
-
+	
+	return 0;
 }

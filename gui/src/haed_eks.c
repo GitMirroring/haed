@@ -99,7 +99,7 @@ char *zip_get_file_contents(char *filename,struct zip *z,struct zip_stat *st,int
 	@param inparam
 		a structure list, see below
 */
-static void haed_eks_lexca_get_unit_data(const char *str,LexcaStrType type, size_t index,void *user_data)
+static int haed_eks_lexca_get_unit_data(const char *str,LexcaStrType type, size_t index,void *user_data)
 {
 	void **inparam=user_data;
 	intptr_t pos=(intptr_t)inparam[0];
@@ -110,6 +110,8 @@ static void haed_eks_lexca_get_unit_data(const char *str,LexcaStrType type, size
 		
 		inparam[0]=(void*)(pos+1);
 	}
+	
+	return 0;
 }
 
 /**

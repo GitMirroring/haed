@@ -23,6 +23,9 @@
 */
 #pragma once
 
+#ifndef LEXCA_HEADER
+#define LEXCA_HEADER
+
 #include "defs/parser.h"
 #include "defs/lexer.h"
 
@@ -31,6 +34,9 @@
 int lexca_test(const char *str);
 
 char *lexca_replace_value(const char *haystack, const char *needle,const char *replace);
+int lexca_replace_at_pos(const char *str, size_t pos, const char *replace, size_t *output_len, char **output);
 
 //void (*dofunct)(const char*,LexcaStrType,void*)
-void lexca_for_each(const char *str, void (*dofunct)(const char*,LexcaStrType,size_t,void*),void *param);
+int lexca_for_each(const char *str, int (*dofunct)(const char*,LexcaStrType,size_t,void*),void *param);
+
+#endif

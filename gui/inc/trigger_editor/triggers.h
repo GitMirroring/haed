@@ -17,27 +17,13 @@
 */
 #pragma once
 
+#ifndef HAED_TRIGGERS
+#define HAED_TRIGGERS
+
 #include "includes.h"
 
-void haed_trigger_conditions_add(GtkWidget *widget,gpointer data);
-
-void haed_trigger_actions_add(GtkWidget *widget,gpointer data);
-
-//popup for the default top-left buttons
-void trigger_conditions_special(GtkWidget *widget,GdkEvent *event, gpointer data);
-
-void trigger_conditions_sound(GtkWidget *widget,GdkEvent *event, gpointer data);
-
-void trigger_conditions_storyboard(GtkWidget *widget,GdkEvent *event, gpointer data);
-
-void trigger_conditions_input(GtkWidget *widget,GdkEvent *event, gpointer data);
-
-void trigger_conditions_active_object(GtkWidget *widget,GdkEvent *event, gpointer data);
-
+void trigger_conditions_on_click(GtkWidget *widget,GdkEvent *event, gpointer user_data);
 void haed_triggers_remove_action(GtkWidget *widget,gpointer data);
+void haed_trigger_action_on_click(GtkWidget *widget,GdkEvent *event, gpointer user_data);
 
-void OnAOButtonActionSelect(GtkWidget *widget,GdkEvent *event, gpointer data);
-
-void haed_trigger_actions_special(GtkWidget *widget,GdkEvent *event, gpointer data);
-
-void haed_trigger_actions_storyboard(GtkWidget *widget,GdkEvent *event, gpointer data);
+#endif

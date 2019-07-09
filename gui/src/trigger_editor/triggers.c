@@ -17,236 +17,7 @@
 */
 #include "includes.h"
 
-/*
-	Remake so it will just have a few set of functions for the user?
-	Like:
-	AddTriggerFromEksParentStruct(EksParent *par)
-	DeleteTriggerFromEksParentStruct(EksParent *par,EksParent *del)
-	???
-*/
-
-/**
-	When the user clicks on a option in the menu-list
-	like (collision).
-
-	@param widget NO_FREE
-		the menu list item
-	@param data → (char*) NO_FREE
-		string with condition
-	@return
-		void
-
-	@param globals ConWindow ← remove?
-*/
-void haed_trigger_conditions_add(GtkWidget *widget,gpointer data)
-{
-	EksParent *condition;
-	
-	EksParent *tempObject=HAED_GLOBAL_TEMP_HAEDOBJECT;
-	EksParent *otherObject=NULL;
-	char *otherString=NULL;
-	
-	char *ConditionString;
-	char *ConditionType=(char*)data;
-	
-	b_debug_message("condition type: %s\n",ConditionType);
-	
-	//collision
-	if(strcmp(ConditionType,_AO_COLLISION_)==0)
-	{
-		otherObject=GetObjectFromSelection();
-		
-		ConditionString=g_strdup_printf("%s(%s,%s)",ConditionType,tempObject->name,otherObject->name);
-	}
-	//pick count
-	else if(strcmp(ConditionType,_AO_COUNT_)==0)
-	{
-		char *operator;
-	
-		otherString=haed_window_compare_field(&operator);
-		
-		ConditionString=g_strdup_printf("%s(%s) %s %s",ConditionType,tempObject->name,operator,otherString);
-	}
-	//pick count
-	else if(strcmp(ConditionType,_SPECIAL_TIMER_)==0)
-	{
-		char *operator;
-	
-		otherString=haed_window_compare_field(&operator);
-		
-		//b_tm("GOT HERE");
-		//temp
-		ConditionString=g_strdup_printf("ANIMATION_ROLLER %s %s",operator,otherString);
-		
-		//b_tm("GOT HERE");
-	}
-	else if(strcmp(ConditionType,_SPECIAL_C_COMMAND_)==0)
-	{
-		ConditionString="1";
-	}
-	else
-	{
-		otherString=EnterCode();
-		
-		ConditionString=g_strdup_printf("%s(%s)",ConditionType,otherString);
-	}
-	
-	condition=haed_triggerparent_add_condition(0,ConditionString);
-	//NewConditionAdd(condition);
-	
-	haed_triggers_insert_row(HAED_GLOBAL_TRIGGER_GRID,condition);
-	//see popup windows
-	gtk_widget_destroy(ConWindow);
-}
-
 //==============ACTIONS===============
-
-/**
-	Standardfunction when the user clicks on a action to select.
-	@param see OnAOButtonActionSelect
-
-	@param widget NO_FREE
-		the menu field
-	@param data → (char*)
-		The action string
-	@return
-		void
-*/
-void haed_trigger_actions_add(GtkWidget *widget,gpointer data)
-{
-	char *actionText;
-	
-	char *actiontype=(char*)data;
-	char *actionString=NULL;
-	
-	GtkWidget *tempWidget=HAED_GLOBAL_INFORMATION.triggerEditorCurrentButton;
-	EksParent *tempObject=g_object_get_data(G_OBJECT(tempWidget),"haed_object");
-	EksParent *tempCondition=g_object_get_data(G_OBJECT(tempWidget),"haed_condition");
-	
-	b_tm("%s",tempObject->name);
-	
-	//only using the object
-	if(strcmp(actiontype,_AO_STOP_)==0 || strcmp(actiontype,_AO_BOUNCE_)==0 || strcmp(actiontype,_AO_DESTROY_)==0)
-	{
-		actionString=g_strdup_printf("%s(%s)",actiontype,tempObject->name);
-	}
-	//enter number
-	else if(strcmp(actiontype,_AO_SETX_)==0 || strcmp(actiontype,_AO_SETY_)==0)
-	{
-		char *otherString=EnterCode();
-		
-		actionString=g_strdup_printf("%s(%s,%s)",actiontype,tempObject->name,otherString);
-		free(otherString);
-	}
-	//select x,y (at level editor)
-	else if(strcmp(actiontype,_AO_CREATE_)==0)
-	{
-		char *otherString1=EnterCode();
-		char *otherString2=EnterCode();
-		
-		actionString=g_strdup_printf("%s(%s,%s,%s)",actiontype,tempObject->name,otherString1,otherString2);
-		free(otherString1);
-		free(otherString2);
-	}
-	//noting only the action string
-	else if(strcmp(actiontype,_RESTART_PROGRAM_)==0 || strcmp(actiontype,_RESTART_LEVEL_)==0)
-	{
-		actionString=g_strdup_printf("%s",actiontype);
-	}
-	else if(strcmp(actiontype,_NEXT_LEVEL_)==0)
-	{
-		actionString=g_strdup_printf("%s()",actiontype);
-	}
-	//select level
-	else if(strcmp(actiontype,_SET_LEVEL_)==0)
-	{
-		char *otherString=haed_pick_level_dialog();
-		
-		actionString=g_strdup_printf("%s(%s)",actiontype,otherString);
-		free(otherString);
-	}
-	
-	//åäöpyfgcrl
-	if((actionText=haed_triggerparent_add_action(tempCondition,actionString)))
-	{
-		haed_triggers_add_visual_for_action(tempWidget,actionText);
-	}
-	//NewConditionAdd(NewConditionText);
-	
-	//HAED_GLOBAL_ACTION_INF=NULL;
-}
-
-void trigger_conditions_special(GtkWidget *widget,GdkEvent *event, gpointer data)
-{
-	//the menu list
-	GtkMenuListInner conditionList[]=
-	{
-		{"Timing",NULL,NULL,
-		(GtkMenuListInner[]){
-			{"Get game ticks",haed_trigger_conditions_add,_SPECIAL_TIMER_},
-			{"Is a timer a certain value",haed_trigger_conditions_add,_SPECIAL_TIMER_}
-		},2},
-		{"Custom C command",haed_trigger_conditions_add,_SPECIAL_C_COMMAND_}
-	};
-	
-	//set global value
-	HAED_GLOBAL_TEMP_HAEDOBJECT=(EksParent*)data;
-	haed_triggers_create_popup_from_menu_list(conditionList,sizeof(conditionList)/sizeof(conditionList[0]),event);
-}
-
-void trigger_conditions_sound(GtkWidget *widget,GdkEvent *event, gpointer data)
-{
-	//the menu list
-	GtkMenuListInner conditionList[]=
-	{
-		{"Samples",NULL,NULL,
-		(GtkMenuListInner[]){
-			{"Is a sample not playing?",NULL,NULL},
-			{"Is a specific sample not playing?",NULL,NULL}
-		},2},
-		{"Music",NULL,NULL,
-		(GtkMenuListInner[]){
-			{"Is a music not playing?",NULL,NULL},
-			{"Is a specific music not playing?",NULL,NULL}
-		},2}
-	};
-	
-	//set global value
-	HAED_GLOBAL_TEMP_HAEDOBJECT=(EksParent*)data;
-	haed_triggers_create_popup_from_menu_list(conditionList,sizeof(conditionList)/sizeof(conditionList[0]),event);
-}
-
-void trigger_conditions_storyboard(GtkWidget *widget,GdkEvent *event, gpointer data)
-{
-	//the menu list
-	GtkMenuListInner conditionList[]=
-	{
-		{"End of level",NULL,NULL},
-		{"Start of level",NULL,NULL},
-		{"End game",NULL,NULL}
-	};
-	
-	//set global value
-	HAED_GLOBAL_TEMP_HAEDOBJECT=(EksParent*)data;
-	haed_triggers_create_popup_from_menu_list(conditionList,sizeof(conditionList)/sizeof(conditionList[0]),event);
-}
-void trigger_conditions_input(GtkWidget *widget,GdkEvent *event, gpointer data)
-{
-	//the menu list
-	GtkMenuListInner conditionList[]=
-	{
-		{"Read input state",NULL,NULL,
-		(GtkMenuListInner[]){
-			{"Is a button pressed down",NULL,NULL},
-			{"Is a button up",NULL,NULL},
-			{"Read input state ...",NULL,NULL}
-		},3}
-	};
-	
-	//set global value
-	HAED_GLOBAL_TEMP_HAEDOBJECT=(EksParent*)data;
-	haed_triggers_create_popup_from_menu_list(conditionList,sizeof(conditionList)/sizeof(conditionList[0]),event);
-}
 
 /**
 	Creates the popup menu to select conditon
@@ -260,13 +31,13 @@ void trigger_conditions_input(GtkWidget *widget,GdkEvent *event, gpointer data)
 	@return
 		void
 */
-void trigger_conditions_active_object(GtkWidget *widget,GdkEvent *event, gpointer data)
+void trigger_conditions_on_click(GtkWidget *widget,GdkEvent *event, gpointer user_data)
 {
 	EksParent *conf_trigger_parent=eks_parent_get_child_from_name(GLOBAL_HAED_CONFIGURATION->data,"triggers");
 	EksParent *conf_conditions_parent=eks_parent_get_child_from_name(conf_trigger_parent,"conditions");
-	EksParent *conf_object_parent=eks_parent_get_child_from_name(conf_conditions_parent,"STD_OBJECT");
+	EksParent *conf_object_parent=eks_parent_get_child_from_name(conf_conditions_parent,user_data);
 
-	HAED_GLOBAL_TEMP_HAEDOBJECT=(EksParent*)data;
+	HAED_GLOBAL_TEMP_HAEDOBJECT=(EksParent*)g_object_get_data(G_OBJECT(widget),"object_struct");
 
 	haed_triggers_create_popup_from_eks_description(conf_object_parent,NULL,event,0,haed_trigger_conditions_add_internal);
 }
@@ -415,84 +186,20 @@ void haed_triggers_remove_action(GtkWidget *widget,gpointer data)
 	@return
 		void
 */
-void OnAOButtonActionSelect(GtkWidget *widget,GdkEvent *event, gpointer data)
+void haed_trigger_action_on_click(GtkWidget *widget,GdkEvent *event, gpointer user_data)
 {
-/*	GtkMenuListInner placedObject;*/
 	int status=0;
 	
 	EksParent *conf_trigger_parent=eks_parent_get_child_from_name(GLOBAL_HAED_CONFIGURATION->data,"triggers");
 	EksParent *conf_conditions_parent=eks_parent_get_child_from_name(conf_trigger_parent,"actions");
-	EksParent *conf_object_parent=eks_parent_get_child_from_name(conf_conditions_parent,"STD_OBJECT");
+	EksParent *conf_object_parent=eks_parent_get_child_from_name(conf_conditions_parent,user_data);
 	
 	HAED_GLOBAL_INFORMATION.triggerEditorCurrentButton=widget;
 	
 	if(strcmp("X",gtk_button_get_label(GTK_BUTTON(widget)))==0)
 	{
-/*		placedObject=(GtkMenuListInner){"Remove action",haed_triggers_remove_action,NULL};*/
 		status=1;
 	}
-/*	else*/
-/*	{*/
-/*		placedObject=(GtkMenuListInner){NULL,NULL,NULL};*/
-/*	}*/
 	
 	haed_triggers_create_popup_from_eks_description(conf_object_parent,NULL,event,status,haed_trigger_actions_add_internal);	
-}
-
-void haed_trigger_actions_special(GtkWidget *widget,GdkEvent *event, gpointer data)
-{
-	GtkMenuListInner placedObject;
-	
-	HAED_GLOBAL_INFORMATION.triggerEditorCurrentButton=widget;
-	
-	if(strcmp("X",gtk_button_get_label(GTK_BUTTON(widget)))==0)
-	{
-		placedObject=(GtkMenuListInner){"Remove action",haed_triggers_remove_action,NULL};
-	}
-	else
-	{
-		placedObject=(GtkMenuListInner){NULL,NULL,NULL};
-	}
-	
-	//the menu list
-	GtkMenuListInner actionList[]=
-	{
-		{"Timing",NULL,NULL,
-		(GtkMenuListInner[]){
-			{"Set game ticks",NULL,NULL},
-			{"Is a timer a certain value",NULL,NULL}
-		},2},
-		{"Custom C command",NULL,NULL},
-		placedObject
-	};
-	haed_triggers_create_popup_from_menu_list(actionList,sizeof(actionList)/sizeof(actionList[0]),event);
-}
-
-void haed_trigger_actions_storyboard(GtkWidget *widget,GdkEvent *event, gpointer data)
-{
-	GtkMenuListInner placedObject;
-	
-	HAED_GLOBAL_INFORMATION.triggerEditorCurrentButton=widget;
-	
-	if(strcmp("X",gtk_button_get_label(GTK_BUTTON(widget)))==0)
-	{
-		placedObject=(GtkMenuListInner){"Remove action",haed_triggers_remove_action,NULL};
-	}
-	else
-	{
-		placedObject=(GtkMenuListInner){NULL,NULL,NULL};
-	}
-	
-	//the menu list
-	GtkMenuListInner actionList[]=
-	{
-		{"Next level",haed_trigger_actions_add,_NEXT_LEVEL_},
-		{"Previous level",NULL,NULL},
-		{"Jump to level",haed_trigger_actions_add,_SET_LEVEL_},
-		{"Restart the current level",haed_trigger_actions_add,_RESTART_LEVEL_},
-		{"Restart the game",haed_trigger_actions_add,_RESTART_PROGRAM_},
-		{"End the game",NULL,NULL},
-		placedObject
-	};
-	haed_triggers_create_popup_from_menu_list(actionList,sizeof(actionList)/sizeof(actionList[0]),event);
 }

@@ -35,15 +35,23 @@ void haed_triggers_bind_object_to_button(GtkWidget *button,EksParent *condition,
 {
 	if(strcmp(object->upperEksParent->name,ACTIVE_OBJECT_S)==0)
 	{
-		g_signal_connect(button, "button_press_event",G_CALLBACK(OnAOButtonActionSelect),NULL);
+		g_signal_connect(button, "button_press_event",G_CALLBACK(haed_trigger_action_on_click),"STD_OBJECT");
 	}
 	else if(strcmp(object->upperEksParent->name,TRIGGERS_SPECIAL_S)==0)
 	{
-		g_signal_connect(button, "button_press_event",G_CALLBACK(haed_trigger_actions_special),NULL);
+		g_signal_connect(button, "button_press_event",G_CALLBACK(haed_trigger_action_on_click),"STD_SPECIAL");
+	}
+	else if(strcmp(object->upperEksParent->name,TRIGGERS_SOUND_S)==0)
+	{
+		g_signal_connect(button, "button_press_event",G_CALLBACK(haed_trigger_action_on_click),"STD_SOUND");
 	}
 	else if(strcmp(object->upperEksParent->name,TRIGGERS_STORY_S)==0)
 	{
-		g_signal_connect(button, "button_press_event",G_CALLBACK(haed_trigger_actions_storyboard),NULL);
+		g_signal_connect(button, "button_press_event",G_CALLBACK(haed_trigger_action_on_click),"STD_STORYBOARD");
+	}
+	else if(strcmp(object->upperEksParent->name,TRIGGERS_INPUT_S)==0)
+	{
+		g_signal_connect(button, "button_press_event",G_CALLBACK(haed_trigger_action_on_click),"STD_INPUT");
 	}
 	
 	g_object_set_data(G_OBJECT(button),"haed_object",(void*)object);

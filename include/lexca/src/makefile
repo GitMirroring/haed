@@ -59,8 +59,7 @@ FILES += $(PARSER)
 #COMPILER OPTIONS
 #######################################################
 
-CFLAGS = -g -Wall -std=c99 
-CFLAGS += -D_POSIX_C_SOURCE=1
+CFLAGS = -g -Wall -std=c99 -D_GNU_SOURCE
 CFLAGS += -fPIC
 CFLAGS += -I.
 

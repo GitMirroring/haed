@@ -88,7 +88,7 @@ void haed_triggers_visual_reset(void)
 //never tested
 void haed_triggers_visual_reload(void)
 {
-	haed_triggers_visual_destroy();
+	haed_triggers_visual_reset();
 	b_tm("visual destroy ok");
 
 	haed_eks_set_triggers_from_parent(HAED_GLOBAL_INFORMATION.firstProgram->program);
@@ -147,9 +147,25 @@ void haed_triggers_insert_button_press(GtkWidget *widget,GdkEvent *event, gpoint
 
 static void haed_triggers_change_object(GtkWidget *widget, gpointer data)
 {
+	intptr_t index=(intptr_t)g_object_get_data(G_OBJECT(widget),"button_index");
+	EksParent *condition_in=g_object_get_data(G_OBJECT(widget),"condition_in");
+	UITriggRow *this_row=g_object_get_data(G_OBJECT(widget),"this_row");
+
 	EksParent *new_selected_object=GetObjectFromSelection();
+	g_autofree char *obj_name=eks_parent_get_string(new_selected_object);
 	
+	char *new_condition_str=NULL;
+	size_t new_condition_str_len=0;
 	
+	printf("changed condition to:: [%s] [%s]\n",condition_in->name,obj_name);
+	
+	lexca_replace_at_pos(condition_in->name,index,obj_name,&new_condition_str_len,&new_condition_str);
+	
+	eks_parent_set_string(condition_in,new_condition_str);
+	
+	printf("changed condition to:: %s\n",new_condition_str);
+	
+	haed_triggers_visual_reload();
 }
 
 static void haed_triggers_change_object_destroy(GtkWidget *widget, gpointer data)
@@ -157,7 +173,7 @@ static void haed_triggers_change_object_destroy(GtkWidget *widget, gpointer data
 	free(data);
 }
 
-static void haed_triggers_draw_trigger(const char *str_in, LexcaStrType type, size_t index, void *user_data)
+static int haed_triggers_draw_trigger(const char *str_in, LexcaStrType type, size_t index, void *user_data)
 {
 	void **data_in=user_data;
 	EksParent *condition_in=data_in[0];
@@ -201,12 +217,10 @@ match_found: ;
 		gtk_image_set_from_pixbuf(GTK_IMAGE(image),gdk_pixbuf_scale_simple(objimagebuff,32,32,GDK_INTERP_NEAREST));
 		gtk_button_set_image(GTK_BUTTON(widget), image);
 		
-		void **internal=malloc(sizeof(void*)*3);
-		internal[0]=this_row;
-		internal[1]=(void*)(intptr_t)index;
-		internal[2]=condition_in;
-		g_signal_connect(widget, "clicked",G_CALLBACK(haed_triggers_change_object),internal);
-		g_signal_connect(widget, "destroy",G_CALLBACK(haed_triggers_change_object_destroy),internal);
+		g_object_set_data(G_OBJECT(widget),"button_index",(void*)(intptr_t)index);
+		g_object_set_data(G_OBJECT(widget),"condition_in",condition_in);
+		g_object_set_data(G_OBJECT(widget),"this_row",this_row);
+		g_signal_connect(widget, "clicked",G_CALLBACK(haed_triggers_change_object),NULL);
 	}
 	else
 	{
@@ -214,6 +228,8 @@ match_found: ;
 	}
 	
 	gtk_box_pack_start(GTK_BOX(this_row->conditionInf),widget,0,0,0);
+	
+	return 0;
 }
 
 /**
@@ -384,7 +400,7 @@ void haed_triggers_create_popup_from_menu_list(GtkMenuListInner *theList,size_t 
 	CreatePopupMenu(MAIN_ActiveObjectMenuTriggers[0],event);
 }
 
-static void haed_triggers_populate_code_internal(const char *input, LexcaStrType type, size_t index, void *user_data)
+static int haed_triggers_populate_code_internal(const char *input, LexcaStrType type, size_t index, void *user_data)
 {
 	void **real_user_data=user_data;
 	
@@ -399,13 +415,29 @@ static void haed_triggers_populate_code_internal(const char *input, LexcaStrType
 		{
 			g_autofree char *obj_name=eks_parent_get_string(refered_object);
 			printf("OBJ_NAME:: %s %d\n",obj_name,*ref_counter);
-			fprintf(dump_fp,"%s",obj_name);
+			
+			if(obj_name)
+			{
+				fprintf(dump_fp,"%s",obj_name);
+			}
+			else
+			{
+				return 1;
+			}
 		}
 		else
 		{
 			EksParent *other_object=GetObjectFromSelection();
 			g_autofree char *obj_name=eks_parent_get_string(other_object);
-			fprintf(dump_fp,"%s",obj_name);
+			
+			if(obj_name)
+			{
+				fprintf(dump_fp,"%s",obj_name);
+			}
+			else
+			{
+				return 1;
+			}
 		}
 		
 		(*ref_counter)++;
@@ -416,12 +448,120 @@ static void haed_triggers_populate_code_internal(const char *input, LexcaStrType
 	
 		char *other_string=haed_window_compare_field(&operator);
 		
-		fprintf(dump_fp,"%s %s",operator,other_string);
+		if(operator && other_string)
+		{
+			fprintf(dump_fp,"%s %s",operator,other_string);
+		}
+		else
+		{
+			return 1;
+		}
+	}
+	else if(strcmp(input,"__COORD")==0)
+	{
+		char *other_string1=EnterCode();
+		char *other_string2=EnterCode();
+		
+		if(other_string1 && other_string2)
+		{
+			fprintf(dump_fp,"%s,%s",other_string1,other_string2);
+		}
+		else
+		{
+			return 1;
+		}
+	}
+	else if(strcmp(input,"__COORD_X")==0 || strcmp(input,"__COORD_Y")==0)
+	{
+		char *other_string=EnterCode();
+		
+		if(other_string)
+		{
+			fprintf(dump_fp,"%s",other_string);
+		}
+		else
+		{
+			return 1;
+		}
+	}
+	///TODO needs better
+	else if(strcmp(input,"__AREA")==0)
+	{
+		char *other_string1=EnterCode();
+		char *other_string2=EnterCode();
+		char *other_string3=EnterCode();
+		char *other_string4=EnterCode();
+		
+		if(other_string1 && other_string2 && other_string3 && other_string4)
+		{
+			fprintf(dump_fp,"%s,%s,%s,%s",other_string1,other_string2,other_string3,other_string4);
+		}
+		else
+		{
+			return 1;
+		}
+	}
+	else if(strcmp(input,"__LEVEL")==0)
+	{
+		char *other_string=haed_pick_level_dialog();
+		
+		if(other_string)
+		{
+			fprintf(dump_fp,"%s",other_string);
+		}
+		else
+		{
+			return 1;
+		}
+	}
+	///TODO needs better
+	else if(strcmp(input,"__DIRECTION")==0)
+	{
+		char *other_string=EnterCode();
+		
+		if(other_string)
+		{
+			fprintf(dump_fp,"%s",other_string);
+		}
+		else
+		{
+			return 1;
+		}
+	}
+	///TODO needs better
+	else if(strcmp(input,"__EDGE_AREA")==0)
+	{
+		char *other_string=EnterCode();
+		
+		if(other_string)
+		{
+			fprintf(dump_fp,"%s",other_string);
+		}
+		else
+		{
+			return 1;
+		}
+	}
+	///TODO needs better
+	else if(strcmp(input,"__CALCULATION")==0)
+	{
+		char *other_string=EnterCode();
+		
+		if(other_string)
+		{
+			fprintf(dump_fp,"%s",other_string);
+		}
+		else
+		{
+			return 1;
+		}
 	}
 	else
 	{
 		fprintf(dump_fp,"%s",input);
 	}
+	
+	return 0;
 }
 
 int haed_triggers_populate_code(const char *input, const char *desc, intptr_t refers, EksParent *refered_object, size_t *result_len, char **result)

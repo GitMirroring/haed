@@ -74,7 +74,7 @@ void pgd_infvect_trigg_obj_add(PgdTriggObjInfVect *objInfVect,const char *object
 /**
 	Loop through the parameters of the trigger
 */
-void pgd_infvect_trigg_obj_add_from_trigger_handle(const char* valStr, LexcaStrType valType, size_t index, void* user_data)
+int pgd_infvect_trigg_obj_add_from_trigger_handle(const char* valStr, LexcaStrType valType, size_t index, void* user_data)
 {
 	void** paramin=user_data;
 	EksParent *aoEksParent=paramin[0];
@@ -85,18 +85,18 @@ void pgd_infvect_trigg_obj_add_from_trigger_handle(const char* valStr, LexcaStrT
 	if(valType == LEXCA_TYPE_IDENTIFIER && strcmp(valStr,"COUNT")==0)
 	{
 		*state=1;
-		return;
+		return 0;
 	}
 	else if(valType == LEXCA_TYPE_IDENTIFIER && *state==1)
 	{
 		*tmpstr=g_strdup(valStr);
 		*state=2;
-		return;
+		return 0;
 	}
 	else if(valType == LEXCA_TYPE_EQ_OP && *state==2)
 	{
 		*state=3;
-		return;
+		return 0;
 	}
 
 	eks_parent_foreach_child_start(aoEksParent,loopObject)
@@ -109,14 +109,16 @@ void pgd_infvect_trigg_obj_add_from_trigger_handle(const char* valStr, LexcaStrT
 			pgd_infvect_trigg_obj_add(objInfVect,*tmpstr,0,FALSE);
 			g_free(*tmpstr);
 			*tmpstr=NULL;
-			return;
+			return 0;
 		}
 		else if(strcmp(valStr,loopObject->name)==0 && eks_parent_compare_type(loopObject,EKS_PARENT_TYPE_VALUE) && valType==LEXCA_TYPE_IDENTIFIER)
 		{
 			pgd_infvect_trigg_obj_add(objInfVect,valStr,-1,TRUE);
-			return;
+			return 0;
 		}
 	}eks_parent_foreach_child_end(aoEksParent,loopObject);
+	
+	return 0;
 }
 
 /**

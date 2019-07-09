@@ -76,25 +76,27 @@ void haed_object_add_trigger_std(char *name,EksParent *holder,const char *type)
 	triggerMenuWidget=gtk_toggle_button_new();
 	triggerTopWidget=gtk_toggle_button_new();
 	
+	g_object_set_data(G_OBJECT(triggerMenuWidget),"object_struct",thisObject);
+	
 	if(type==TRIGGERS_SPECIAL_S)
 	{
 		iconbuff=gdk_pixbuf_new_from_file("./images/event_editor/special_conditions.png",NULL);
-		g_signal_connect(triggerMenuWidget, "button_press_event",G_CALLBACK(trigger_conditions_special),(void*)thisObject);
+		g_signal_connect(triggerMenuWidget, "button_press_event",G_CALLBACK(trigger_conditions_on_click),"STD_SPECIAL");
 	}
 	else if(type==TRIGGERS_SOUND_S)
 	{
 		iconbuff=gdk_pixbuf_new_from_file("./images/event_editor/sound.png",NULL);
-		g_signal_connect(triggerMenuWidget, "button_press_event",G_CALLBACK(trigger_conditions_sound),(void*)thisObject);
+		g_signal_connect(triggerMenuWidget, "button_press_event",G_CALLBACK(trigger_conditions_on_click),"STD_SOUND");
 	}
 	else if(type==TRIGGERS_STORY_S)
 	{
 		iconbuff=gdk_pixbuf_new_from_file("./images/event_editor/storyboard_controls.png",NULL);
-		g_signal_connect(triggerMenuWidget, "button_press_event",G_CALLBACK(trigger_conditions_storyboard),(void*)thisObject);
+		g_signal_connect(triggerMenuWidget, "button_press_event",G_CALLBACK(trigger_conditions_on_click),"STD_STORYBOARD");
 	}
 	else if(type==TRIGGERS_INPUT_S)
 	{
 		iconbuff=gdk_pixbuf_new_from_file("./images/event_editor/input.png",NULL);
-		g_signal_connect(triggerMenuWidget, "button_press_event",G_CALLBACK(trigger_conditions_input),(void*)thisObject);
+		g_signal_connect(triggerMenuWidget, "button_press_event",G_CALLBACK(trigger_conditions_on_click),"STD_INPUT");
 	}
 
 	gtk_button_set_image(GTK_BUTTON(triggerMenuWidget),gtk_image_new_from_pixbuf(iconbuff));
@@ -140,7 +142,8 @@ void haed_object_set_trigger_icons(EksParent *thisObject)
 	GtkWidget *triggerTopWidget=gtk_toggle_button_new();
 
 	g_signal_connect(triggerButtonWidget,"clicked",G_CALLBACK(GetObjectFromSelection_ObjectSelect),(void*)thisObject);
-	g_signal_connect(triggerMenuWidget, "button_press_event",G_CALLBACK(trigger_conditions_active_object),(void*)thisObject);
+	g_object_set_data(G_OBJECT(triggerMenuWidget),"object_struct",thisObject);
+	g_signal_connect(triggerMenuWidget, "button_press_event",G_CALLBACK(trigger_conditions_on_click),"STD_OBJECT");
 
 	gtk_button_set_image(GTK_BUTTON(triggerButtonWidget),gtk_image_new_from_pixbuf(iconbuff));
 	gtk_button_set_image(GTK_BUTTON(triggerMenuWidget),gtk_image_new_from_pixbuf(iconbuff));
