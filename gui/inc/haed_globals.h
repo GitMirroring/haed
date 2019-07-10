@@ -47,28 +47,6 @@ extern HaedGlobalinfo HAED_GLOBAL_INFORMATION;
 extern char *HAED_GLOBAL_PGD_PATH;
 #endif
 
-//======================RELATING TO TRIGGERS======================
-
-//conditions
-#define _AO_COLLISION_ "COLLISION"
-#define _AO_COUNT_ "COUNT"
-
-#define _SPECIAL_TIMER_ "TIMER_IS"
-#define _SPECIAL_C_COMMAND_ "%"
-
-//actions
-#define _AO_STOP_ "STOP"
-#define _AO_DESTROY_ "DESTROY"
-#define _AO_BOUNCE_ "BOUNCE"
-#define _AO_SETX_ "SET_X"
-#define _AO_SETY_ "SET_Y"
-#define _AO_CREATE_ "CREATE_INSTANT_OBJECT"
-
-#define _SET_LEVEL_ "SET_LEVEL"
-#define _RESTART_PROGRAM_ "RESTART_PROGRAM"
-#define _RESTART_LEVEL_ "RESTART_LEVEL"
-#define _NEXT_LEVEL_ "NEXT_LEVEL"
-
 //======================DEFINITION OF OBJECTS=====================
 
 #ifdef  MAIN_FILE

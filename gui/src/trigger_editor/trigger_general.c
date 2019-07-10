@@ -149,7 +149,6 @@ static void haed_triggers_change_object(GtkWidget *widget, gpointer data)
 {
 	intptr_t index=(intptr_t)g_object_get_data(G_OBJECT(widget),"button_index");
 	EksParent *condition_in=g_object_get_data(G_OBJECT(widget),"condition_in");
-	UITriggRow *this_row=g_object_get_data(G_OBJECT(widget),"this_row");
 
 	EksParent *new_selected_object=GetObjectFromSelection();
 	g_autofree char *obj_name=eks_parent_get_string(new_selected_object);
@@ -219,7 +218,6 @@ match_found: ;
 		
 		g_object_set_data(G_OBJECT(widget),"button_index",(void*)(intptr_t)index);
 		g_object_set_data(G_OBJECT(widget),"condition_in",condition_in);
-		g_object_set_data(G_OBJECT(widget),"this_row",this_row);
 		g_signal_connect(widget, "clicked",G_CALLBACK(haed_triggers_change_object),NULL);
 	}
 	else
@@ -273,7 +271,7 @@ void haed_triggers_insert_row(GtkWidget *triggerGrid,EksParent *conditionIn)
 	///@TODO
 /*	thisRow->conditionInf=gtk_label_new(conditionIn->name);*/
 	thisRow->conditionInf=gtk_box_new(GTK_ORIENTATION_HORIZONTAL,0);
-	void *compdata[2]={conditionIn,thisRow};
+	void *compdata[]={conditionIn,thisRow};
 /*	printf("TTSTR IN %s\n",conditionIn->name);*/
 	lexca_for_each(conditionIn->name,haed_triggers_draw_trigger,compdata);
 	//gtk_label_set_justify(GTK_LABEL(thisRow->conditionInf), GTK_JUSTIFY_LEFT);
@@ -405,7 +403,7 @@ static int haed_triggers_populate_code_internal(const char *input, LexcaStrType 
 	void **real_user_data=user_data;
 	
 	FILE *dump_fp=real_user_data[0];
-	intptr_t refers=real_user_data[1];
+	intptr_t refers=(intptr_t)real_user_data[1];
 	EksParent *refered_object=real_user_data[2];
 	int *ref_counter=real_user_data[3];
 

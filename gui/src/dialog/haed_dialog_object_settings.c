@@ -42,7 +42,7 @@ static void haed_object_change_in_name_entry(GtkWidget *widget, gpointer user_da
 {
 	EksParent *this_obj=user_data;
 	char *old_value=eks_parent_get_string(this_obj);
-	char *new_value=gtk_entry_get_text(GTK_ENTRY(widget));
+	const char *new_value=gtk_entry_get_text(GTK_ENTRY(widget));
 	
 	if(new_value && strlen(new_value))
 	{

@@ -19,10 +19,10 @@
 
 static GtkWidget *HaedSoundManagerGrid=NULL;
 
-haed_dialog_sound_manager_add_sound(GtkWidget *widget,gpointer data)
-{
-	
-}
+/*haed_dialog_sound_manager_add_sound(GtkWidget *widget,gpointer data)*/
+/*{*/
+/*	*/
+/*}*/
 
 
 /**

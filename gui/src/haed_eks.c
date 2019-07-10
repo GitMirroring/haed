@@ -413,66 +413,6 @@ int haed_open_filetype_hft(char *filename)
 }
 
 /**
-	Open a eks program file, or one together with a folder
-	
-	@param filename
-		the path to the eks file
-	@returns
-		1 if it exited successfully.
-*/
-int haed_open_filetype_eks_program(char *filename)
-{
-	EksParent *gameEksParent=eks_parent_parse_file(filename);
-			
-	//load all units
-	char *foldername=g_strndup(filename,strrchr(filename,'/')-filename);
-	b_tm("test %s",foldername);
-
-	char *imageDir=concat(foldername,"/img/",NULL);
-	
-	DIR *dir=opendir(imageDir);
-	
-	struct dirent *ent=NULL;
-
-	if(dir != NULL) 
-	{
-		while ((ent = readdir (dir)) != NULL) 
-		{
-			if(strcmp(ent->d_name,"..")!=0 && strcmp(ent->d_name,".")!=0)
-			{
-				char *innerDir=concat(imageDir,ent->d_name,NULL);
-				if(b_is_dir(innerDir))
-				{
-					char * buffer=NULL;
-					char * buffer2=NULL;
-					long length;
-					
-					char *eksLoc=concat(PROGRAM_DIR_IMG,ent->d_name,"/inf.eks",NULL);
-					buffer=get_file_contents(eksLoc,NULL);
-					free(eksLoc);
-					
-					char *imageLoc=concat(PROGRAM_DIR_IMG,ent->d_name,"/stopped.png",NULL);
-					buffer2 = get_file_contents(imageLoc,&length);
-					free(imageLoc);
-					
-					///AddEksParentGUI(ent->d_name,buffer2,length,buffer,ACTIVE_OBJECT_S);
-					//b_tm("%s",ent->d_name);
-				}
-				free(innerDir);
-			}
-		}
-	}
-	
-	haed_eks_set_objects_from_parent(gameEksParent);
-	
-	//later usage
-	//GLOBAL_TRIGGER_PARENT=eks_parent_get_child_from_name(eks_parent_get_child(eks_parent_get_child_from_name(gameEksParent,"levels"),0),"triggers");
-	haed_eks_set_triggers_from_parent(gameEksParent);
-	
-	return 1;
-}
-
-/**
 	Cleans everything
 
 	@param widget NO_FREE
@@ -498,10 +438,6 @@ void haed_clean_everything(GtkWidget *widget,gpointer data)
 		if(g_strcmp0(extension,"hft")==0)
 		{
 			haed_open_filetype_hft(GLOBAL_CURRENT_FILE_NAME);
-		}
-		else if(g_strcmp0(extension,"eks")==0)
-		{
-			haed_open_filetype_eks_program(GLOBAL_CURRENT_FILE_NAME);
 		}
 	}
 
@@ -535,10 +471,6 @@ void haed_load_program(GtkWidget *widget,gpointer data)
 		if(g_strcmp0(extension,"hft")==0)
 		{
 			haed_open_filetype_hft(GLOBAL_CURRENT_FILE_NAME);
-		}
-		else if(g_strcmp0(extension,"eks")==0)
-		{
-			haed_open_filetype_eks_program(GLOBAL_CURRENT_FILE_NAME);
 		}
 	}
 

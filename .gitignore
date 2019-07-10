@@ -2,12 +2,14 @@
 /rel
 
 /pgd/img/
+/pgd/program.c
 /include/lexca/src/defs/
 
 /include/blibc/test/testo
 
 /pgd/Program
 /gui/haed
+/gui/hft
 
 *.o
 *.so*

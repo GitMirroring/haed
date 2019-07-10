@@ -70,7 +70,6 @@ char* generateCProgramFile(EksParent *tempEksParent,EksParent *gameOrLevel)
 {
 	GString *output=g_string_sized_new(2000);
 	//char *output;
-	char *tmp;
 	
 	EksParent *objects=eks_parent_get_child_from_name(tempEksParent,"objects");
 	EksParent *ActiveObjects=eks_parent_get_child_from_name(objects,"active");
