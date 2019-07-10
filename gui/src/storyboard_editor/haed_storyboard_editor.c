@@ -34,7 +34,7 @@ void haed_storyboard_change_level(GtkWidget *widget, gpointer data)
 	
 	haed_eks_set_triggers_from_parent(GLOBAL_HAED_INFORMATION.firstProgram->program);
 	
-	SetLevelEditorMode(NULL,NULL);
+	haed_set_level_editor_mode(NULL,NULL);
 }
 
 void haed_storyboard_init_visual(void)

@@ -19,7 +19,7 @@
 
 #include "includes.h"
 
-void DestroyWindowOnly(GtkWidget *widget, gpointer data);
+void haed_destroy_window_only(GtkWidget *widget, gpointer data);
 
 void gtk_dialog_set_responce_widget_apply(GtkWidget *widget,gpointer data);
 

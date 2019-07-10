@@ -19,4 +19,4 @@
 
 #include "includes.h"
 
-int SelectMovementActiveObject(void);
+int haed_dialog_select_movement_active_object(void);

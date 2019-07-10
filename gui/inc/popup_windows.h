@@ -19,4 +19,4 @@
 
 #include "includes.h"
 
-void NewCondition(GtkWidget *widget,gpointer data);
+void haed_dialog_new_condition(GtkWidget *widget,gpointer data);

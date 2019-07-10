@@ -19,4 +19,4 @@
 
 #include "includes.h"
 
-void DefineButtonsMenuGui(void);
+void haed_titlebar_init(void);

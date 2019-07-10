@@ -24,30 +24,30 @@
 static int GLOBAL_DRAG_BOX_POS[4]={-1,-1,-1,-1};
 static int MOV_OBJECT[2]={-1,-1};
 
-void SetStoryBoardMode(GtkWidget *widget,gpointer   data)
+void haed_set_storyboard_mode(GtkWidget *widget,gpointer   data)
 {
 	printf("set to storyboard\n");
 	gtk_notebook_set_current_page(GTK_NOTEBOOK(GLOBAL_MAIN_NOTEBOOK),0);
 }
 
-void SetLevelEditorMode(GtkWidget *widget,gpointer   data)
+void haed_set_level_editor_mode(GtkWidget *widget,gpointer   data)
 {
 	printf("set to level editor\n");
 	gtk_notebook_set_current_page(GTK_NOTEBOOK(GLOBAL_MAIN_NOTEBOOK),1);
 }
 
-void SetEventEditorMode(GtkWidget *widget,gpointer   data)
+void haed_set_event_editor_mode(GtkWidget *widget,gpointer   data)
 {
 	printf("set to event editor\n");
 	gtk_notebook_set_current_page(GTK_NOTEBOOK(GLOBAL_MAIN_NOTEBOOK),2);
 }
 
-void UpdateEventGrid(GtkWidget *widget,gpointer data)
+void haed_update_event_editor_grid(GtkWidget *widget,gpointer data)
 {
 	printf("update event editor\n");
 }
 
-int CreatePopupMenu(GtkWidget *menu,GdkEvent *event)
+int create_popup_menu(GtkWidget *menu,GdkEvent *event)
 {
 	if(event->type == GDK_BUTTON_PRESS && event->button.button == GDK_BUTTON_SECONDARY)
 	{
@@ -58,13 +58,13 @@ int CreatePopupMenu(GtkWidget *menu,GdkEvent *event)
 }
 //===================EDIT ACTIVE OBJECT MENU=====================
 //SELECT MOVEMENT WINDOW
-void SelectMovementActiveObjectButton(GtkWidget *widget,gpointer data)
+void haed_select_movement_active_object_button(GtkWidget *widget,gpointer data)
 {
 	EksParent *thisObj=data;
 	
 	int movementType;
 	
-	movementType=SelectMovementActiveObject();
+	movementType=haed_dialog_select_movement_active_object();
 	//printf("%d \n",movementType);
 	
 	//thisObj->movType=movementType;
@@ -93,7 +93,7 @@ void SelectMovementActiveObjectButton(GtkWidget *widget,gpointer data)
 		case 1:
 			haed_object_set_string(thisObj,"mov","all_directions",0);
 			haed_object_set_int(thisObj,"player",1,0);
-			MovementAllDirectionsEdit(thisObj);
+			haed_dialog_edit_movement_all_directions(thisObj);
 		break;
 	}
 	
@@ -104,10 +104,10 @@ void haed_object_modify_movement(GtkWidget *widget,gpointer data)
 {
 	EksParent *thisObj=data;
 
-	MovementAllDirectionsEdit(thisObj);
+	haed_dialog_edit_movement_all_directions(thisObj);
 }
 
-void SelectPlayerActiveObjectButton(GtkWidget *widget,gpointer data)
+void haed_select_player_active_object_button(GtkWidget *widget,gpointer data)
 {
 	intptr_t player=(intptr_t)data;
 
@@ -198,10 +198,10 @@ void haed_level_editor_active_object_popup_menu(GtkWidget *widget,GdkEvent *even
 	{
 		playerType=(GtkMenuListInner){"Select Player",NULL,NULL,(GtkMenuListInner[])
 		{
-			{"1",SelectPlayerActiveObjectButton,(void*)1},
-			{"2",SelectPlayerActiveObjectButton,(void*)2},
-			{"3",SelectPlayerActiveObjectButton,(void*)3},
-			{"4",SelectPlayerActiveObjectButton,(void*)4}
+			{"1",haed_select_player_active_object_button,(void*)1},
+			{"2",haed_select_player_active_object_button,(void*)2},
+			{"3",haed_select_player_active_object_button,(void*)3},
+			{"4",haed_select_player_active_object_button,(void*)4}
 		},4};
 	}
 	else
@@ -214,7 +214,7 @@ void haed_level_editor_active_object_popup_menu(GtkWidget *widget,GdkEvent *even
 	{
 		{"Movement",NULL,NULL,
 		(GtkMenuListInner[]){
-			{"Select Movement",SelectMovementActiveObjectButton,thisObj},
+			{"Select Movement",haed_select_movement_active_object_button,thisObj},
 			{"Edit Movement",haed_object_modify_movement,thisObj},
 			playerType,
 		},3},
@@ -230,7 +230,7 @@ void haed_level_editor_active_object_popup_menu(GtkWidget *widget,GdkEvent *even
 	GLOBAL_MAIN_ACTIVE_OBJECT_MENU=gtk_menu_new_from_list(GLOBAL_MAIN_ACTIVE_OBJECT_MENUList,sizeof(GLOBAL_MAIN_ACTIVE_OBJECT_MENUList)/sizeof(GLOBAL_MAIN_ACTIVE_OBJECT_MENUList[0]));
 	gtk_widget_show_all(GLOBAL_MAIN_ACTIVE_OBJECT_MENU);
 	
-	CreatePopupMenu(GLOBAL_MAIN_ACTIVE_OBJECT_MENU,event);
+	create_popup_menu(GLOBAL_MAIN_ACTIVE_OBJECT_MENU,event);
 }
 //==============================================
 
@@ -244,7 +244,7 @@ void haed_level_editor_active_object_popup_menu(GtkWidget *widget,GdkEvent *even
 	@return
 		void
 */
-void SetCurrentLayoutObjectPointer(GtkWidget *widget,gpointer data)
+void haed_set_current_layout_object_pointer(GtkWidget *widget,gpointer data)
 {
 	b_debug_message("set layout pointer");
 

@@ -35,7 +35,7 @@ static void SelectMovementActiveOBject_SELECT(GtkWidget *widget,gpointer data)
 	}*/
 }
 
-int SelectMovementActiveObject(void)
+int haed_dialog_select_movement_active_object(void)
 {
 	GtkWidget *dialogBox;
 	GtkWidget *MovAllButton;

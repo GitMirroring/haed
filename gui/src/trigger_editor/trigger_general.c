@@ -35,7 +35,7 @@ void haed_triggers_visual_init(void)
 		gtk_grid_attach(GTK_GRID(GLOBAL_HAED_TRIGGER_GRID),GLOBAL_MAIN_TOP_LEFT_INFO,1,1,2,1);
 
 		GLOBAL_LIST_FUNCTIONS[0]=gtk_button_new();
-			g_signal_connect(GLOBAL_LIST_FUNCTIONS[0], "clicked",G_CALLBACK (NewCondition), 0);
+			g_signal_connect(GLOBAL_LIST_FUNCTIONS[0], "clicked",G_CALLBACK (haed_dialog_new_condition), 0);
 			gtk_button_set_label(GTK_BUTTON(GLOBAL_LIST_FUNCTIONS[0]),"1");
 		gtk_grid_attach(GTK_GRID(GLOBAL_HAED_TRIGGER_GRID),GLOBAL_LIST_FUNCTIONS[0],1,2,1,1);
 
@@ -142,7 +142,7 @@ void haed_triggers_insert_button_press(GtkWidget *widget,GdkEvent *event, gpoint
 	GLOBAL_MAIN_ACTIVE_OBJECT_MENU=gtk_menu_new_from_list(GLOBAL_MAIN_ACTIVE_OBJECT_MENUList,sizeof(GLOBAL_MAIN_ACTIVE_OBJECT_MENUList)/sizeof(GLOBAL_MAIN_ACTIVE_OBJECT_MENUList[0]));
 	gtk_widget_show_all(GLOBAL_MAIN_ACTIVE_OBJECT_MENU);
 
-	CreatePopupMenu(GLOBAL_MAIN_ACTIVE_OBJECT_MENU,event);
+	create_popup_menu(GLOBAL_MAIN_ACTIVE_OBJECT_MENU,event);
 }
 
 static void haed_triggers_change_object(GtkWidget *widget, gpointer data)
@@ -150,7 +150,7 @@ static void haed_triggers_change_object(GtkWidget *widget, gpointer data)
 	intptr_t index=(intptr_t)g_object_get_data(G_OBJECT(widget),"button_index");
 	EksParent *condition_in=g_object_get_data(G_OBJECT(widget),"condition_in");
 
-	EksParent *new_selected_object=GetObjectFromSelection();
+	EksParent *new_selected_object=haed_dialog_get_object_from_selection();
 	g_autofree char *obj_name=eks_parent_get_string(new_selected_object);
 	
 	char *new_condition_str=NULL;
@@ -395,7 +395,7 @@ void haed_triggers_create_popup_from_menu_list(GtkMenuListInner *theList,size_t 
 	gtk_widget_show_all(GLOBAL_MAIN_ACTIVE_OBJECT_MENU_TRIGGERS[0]);
 	
 	//show the menu
-	CreatePopupMenu(GLOBAL_MAIN_ACTIVE_OBJECT_MENU_TRIGGERS[0],event);
+	create_popup_menu(GLOBAL_MAIN_ACTIVE_OBJECT_MENU_TRIGGERS[0],event);
 }
 
 static int haed_triggers_populate_code_internal(const char *input, LexcaStrType type, size_t index, void *user_data)
@@ -425,7 +425,7 @@ static int haed_triggers_populate_code_internal(const char *input, LexcaStrType 
 		}
 		else
 		{
-			EksParent *other_object=GetObjectFromSelection();
+			EksParent *other_object=haed_dialog_get_object_from_selection();
 			g_autofree char *obj_name=eks_parent_get_string(other_object);
 			
 			if(obj_name)
@@ -457,8 +457,8 @@ static int haed_triggers_populate_code_internal(const char *input, LexcaStrType 
 	}
 	else if(strcmp(input,"__COORD")==0)
 	{
-		char *other_string1=EnterCode();
-		char *other_string2=EnterCode();
+		char *other_string1=haed_dialog_enter_code();
+		char *other_string2=haed_dialog_enter_code();
 		
 		if(other_string1 && other_string2)
 		{
@@ -471,7 +471,7 @@ static int haed_triggers_populate_code_internal(const char *input, LexcaStrType 
 	}
 	else if(strcmp(input,"__COORD_X")==0 || strcmp(input,"__COORD_Y")==0)
 	{
-		char *other_string=EnterCode();
+		char *other_string=haed_dialog_enter_code();
 		
 		if(other_string)
 		{
@@ -485,10 +485,10 @@ static int haed_triggers_populate_code_internal(const char *input, LexcaStrType 
 	///TODO needs better
 	else if(strcmp(input,"__AREA")==0)
 	{
-		char *other_string1=EnterCode();
-		char *other_string2=EnterCode();
-		char *other_string3=EnterCode();
-		char *other_string4=EnterCode();
+		char *other_string1=haed_dialog_enter_code();
+		char *other_string2=haed_dialog_enter_code();
+		char *other_string3=haed_dialog_enter_code();
+		char *other_string4=haed_dialog_enter_code();
 		
 		if(other_string1 && other_string2 && other_string3 && other_string4)
 		{
@@ -515,7 +515,7 @@ static int haed_triggers_populate_code_internal(const char *input, LexcaStrType 
 	///TODO needs better
 	else if(strcmp(input,"__DIRECTION")==0)
 	{
-		char *other_string=EnterCode();
+		char *other_string=haed_dialog_enter_code();
 		
 		if(other_string)
 		{
@@ -529,7 +529,7 @@ static int haed_triggers_populate_code_internal(const char *input, LexcaStrType 
 	///TODO needs better
 	else if(strcmp(input,"__EDGE_AREA")==0)
 	{
-		char *other_string=EnterCode();
+		char *other_string=haed_dialog_enter_code();
 		
 		if(other_string)
 		{
@@ -543,7 +543,7 @@ static int haed_triggers_populate_code_internal(const char *input, LexcaStrType 
 	///TODO needs better
 	else if(strcmp(input,"__CALCULATION")==0)
 	{
-		char *other_string=EnterCode();
+		char *other_string=haed_dialog_enter_code();
 		
 		if(other_string)
 		{
@@ -602,7 +602,7 @@ void haed_trigger_conditions_add_internal(GtkWidget *widget,gpointer user_data)
 	haed_triggers_populate_code(recv_data[1],recv_data[0],(intptr_t)recv_data[2],temp_object,&returned_condition_len,&returned_condition);
 	
 	EksParent *condition=haed_triggerparent_add_condition(0,returned_condition);
-	//NewConditionAdd(condition);
+	//haed_dialog_new_conditionAdd(condition);
 	
 	haed_triggers_insert_row(GLOBAL_HAED_TRIGGER_GRID,condition);
 	//see popup windows
@@ -722,7 +722,7 @@ GtkWidget *haed_triggers_create_popup_from_eks_description(EksParent *object, Gt
 		gtk_widget_show_all(popup_menu);
 		
 		//show the menu
-		CreatePopupMenu(popup_menu,event);
+		create_popup_menu(popup_menu,event);
 	}
 	
 	return popup_menu;

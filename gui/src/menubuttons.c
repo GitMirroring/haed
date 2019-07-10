@@ -18,7 +18,7 @@
 #include "includes.h"
 
 //MISC BUTTONS SECOND ROW
-void DefineButtonsMenuGui(void)
+void haed_titlebar_init(void)
 {
 	GtkWidget *titlebar=gtk_window_get_titlebar(GTK_WINDOW(GLOBAL_MAIN_WINDOW));
 
@@ -49,17 +49,17 @@ void DefineButtonsMenuGui(void)
 			//EDIT MODES
 			MAIN_EditModes[0]=gtk_button_new();
 				gtk_button_set_image(GTK_BUTTON(MAIN_EditModes[0]),gtk_image_new_from_file("./images/main/storyboard.png"));
-				g_signal_connect (MAIN_EditModes[0], "clicked",G_CALLBACK (SetStoryBoardMode), 0);
+				g_signal_connect (MAIN_EditModes[0], "clicked",G_CALLBACK (haed_set_storyboard_mode), 0);
 			gtk_box_pack_start(GTK_BOX(MAIN_MidSectWidgets),MAIN_EditModes[0],0,0,0);
 			
 			MAIN_EditModes[1]=gtk_button_new();
 				gtk_button_set_image(GTK_BUTTON(MAIN_EditModes[1]),gtk_image_new_from_file("./images/main/level_editor.png"));
-				g_signal_connect (MAIN_EditModes[1], "clicked",G_CALLBACK (SetLevelEditorMode), 0);
+				g_signal_connect (MAIN_EditModes[1], "clicked",G_CALLBACK (haed_set_level_editor_mode), 0);
 			gtk_box_pack_start(GTK_BOX(MAIN_MidSectWidgets),MAIN_EditModes[1],0,0,0);
 			
 			MAIN_EditModes[2]=gtk_button_new();
 				gtk_button_set_image(GTK_BUTTON(MAIN_EditModes[2]),gtk_image_new_from_file("./images/main/event_editor.png"));
-				g_signal_connect (MAIN_EditModes[2], "clicked",G_CALLBACK (SetEventEditorMode), 0);
+				g_signal_connect (MAIN_EditModes[2], "clicked",G_CALLBACK (haed_set_event_editor_mode), 0);
 			gtk_box_pack_start(GTK_BOX(MAIN_MidSectWidgets),MAIN_EditModes[2],0,0,0);
 			
 			//--------

@@ -66,7 +66,7 @@ static char *pgd_string_to_valstr(char *str)
 
 	@only the triggerparent,name and the tempparent are needed. remove/ all the else
 */
-char* generateCProgramFile(EksParent *tempEksParent,EksParent *gameOrLevel)
+char* haed_generate_c_program_file(EksParent *tempEksParent,EksParent *gameOrLevel)
 {
 	GString *output=g_string_sized_new(2000);
 	//char *output;

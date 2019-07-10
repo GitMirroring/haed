@@ -143,10 +143,10 @@ int main(int argc, char *argv[])
 	GLOBAL_MAIN_BOX = gtk_box_new(GTK_ORIENTATION_VERTICAL,4);
 	
 		//Define and place the menu
-		DefineTopMenuGui();
+		haed_top_menu_init();
 		
 		//Define and place the menubuttons (toolbar)
-		DefineButtonsMenuGui();
+		haed_titlebar_init();
 		
 		//THE NOTEBOOK FOR SWITCHING AROUND BETWEEN LEVEL_EDITOR STORYBOARD TRIGGER_EDITOR
 		GLOBAL_MAIN_NOTEBOOK=gtk_notebook_new();

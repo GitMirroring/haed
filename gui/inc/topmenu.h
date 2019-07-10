@@ -19,4 +19,4 @@
 
 #include "includes.h"
 
-void DefineTopMenuGui(void);
+void haed_top_menu_init(void);

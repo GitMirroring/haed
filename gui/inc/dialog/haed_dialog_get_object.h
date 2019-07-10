@@ -20,6 +20,6 @@
 #include "includes.h"
 
 //dont remove, used when creating an object!
-void GetObjectFromSelection_ObjectSelect(GtkWidget *widget,gpointer data);
+void haed_get_object_from_selection_object_select(GtkWidget *widget,gpointer data);
 
-EksParent *GetObjectFromSelection(void);
+EksParent *haed_dialog_get_object_from_selection(void);

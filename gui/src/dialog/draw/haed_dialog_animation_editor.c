@@ -507,7 +507,7 @@ void haed_draw_active_object_frame_editor(GtkWidget *widget,gpointer data)
 			
 			char *objectName=g_strdup_printf("ao_%d_%d_%d_%d_%d_%d",theTime->tm_year-100,theTime->tm_mon,theTime->tm_mday,theTime->tm_hour,theTime->tm_min,theTime->tm_sec);
 			
-			AddEksParentGUI(objectName,bufholder,GLOBAL_ACTIVE_OBJECT_S);
+			haed_object_add_eks_parent_to_gui(objectName,bufholder,GLOBAL_ACTIVE_OBJECT_S);
 			
 			printf("%s WAS SUCCESFULLY CREATED!\n",objectName);
 			

@@ -27,25 +27,25 @@ extern char *PROGRAM_DIR;
 extern char *PROGRAM_DIR_IMG;
 #endif
 
-void SetStoryBoardMode(GtkWidget *widget,gpointer   data);
+void haed_set_storyboard_mode(GtkWidget *widget,gpointer   data);
 
-void SetLevelEditorMode(GtkWidget *widget,gpointer   data);
+void haed_set_level_editor_mode(GtkWidget *widget,gpointer   data);
 
-void SetEventEditorMode(GtkWidget *widget,gpointer   data);
+void haed_set_event_editor_mode(GtkWidget *widget,gpointer   data);
 
-void UpdateEventGrid(GtkWidget *widget,gpointer data);
+void haed_update_event_editor_grid(GtkWidget *widget,gpointer data);
 
-int CreatePopupMenu(GtkWidget *menu,GdkEvent *event);
+int create_popup_menu(GtkWidget *menu,GdkEvent *event);
 
-void SelectMovementActiveObjectButton(GtkWidget *widget,gpointer data);
+void haed_select_movement_active_object_button(GtkWidget *widget,gpointer data);
 
-void SelectPlayerActiveObjectButton(GtkWidget *widget,gpointer data);
+void haed_select_player_active_object_button(GtkWidget *widget,gpointer data);
 
 void haed_level_editor_active_object_remove_from_draw_area(GtkWidget *widget,gpointer data);
 
 void haed_level_editor_active_object_popup_menu(GtkWidget *widget,GdkEvent *event, gpointer data);
 
-void SetCurrentLayoutObjectPointer(GtkWidget *widget,gpointer data);
+void haed_set_current_layout_object_pointer(GtkWidget *widget,gpointer data);
 
 gboolean haed_level_editor_signal_draw(GtkWidget *widget, cairo_t *cr, gpointer data);
 

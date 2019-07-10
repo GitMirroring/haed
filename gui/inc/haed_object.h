@@ -72,7 +72,7 @@ typedef enum HaedObjectCustomData{
 	HAED_OBJECT_CONDITIONS_WIDGET
 }HaedObjectCustomData;
 
-void AddEksParentGUI(char *name,EksParent *holder,const char *type);
+void haed_object_add_eks_parent_to_gui(char *name,EksParent *holder,const char *type);
 
 void haed_object_add_trigger_std(char *name,EksParent *holder,const char *type);
 

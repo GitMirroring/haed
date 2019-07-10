@@ -24,7 +24,7 @@
 		the top-level object-fond to add the object to
 	@param name 
 */
-void AddEksParentGUI(char *name,EksParent *holder,const char *type)
+void haed_object_add_eks_parent_to_gui(char *name,EksParent *holder,const char *type)
 {
 	EksParent *thisObject;
 	
@@ -120,7 +120,7 @@ void haed_object_set_level_editor_icons(EksParent *thisObject)
 	GtkWidget *drawMenuWidget=gtk_toggle_button_new();
 	
 	gtk_button_set_image(GTK_BUTTON(drawMenuWidget),gtk_image_new_from_pixbuf(iconbuff));
-		g_signal_connect(drawMenuWidget, "clicked",G_CALLBACK(SetCurrentLayoutObjectPointer), NULL);
+		g_signal_connect(drawMenuWidget, "clicked",G_CALLBACK(haed_set_current_layout_object_pointer), NULL);
 		g_signal_connect(drawMenuWidget, "button_press_event",G_CALLBACK(haed_level_editor_active_object_popup_menu),NULL);
 		g_object_set_data(G_OBJECT(drawMenuWidget),"haed_object",(void*)(thisObject));
 	gtk_box_pack_start(GTK_BOX(GLOBAL_MAIN_LEVEL_EDITOR_LIST_OBJECTS),drawMenuWidget,0,0,0);
@@ -141,7 +141,7 @@ void haed_object_set_trigger_icons(EksParent *thisObject)
 	GtkWidget *triggerButtonWidget=gtk_button_new();
 	GtkWidget *triggerTopWidget=gtk_toggle_button_new();
 
-	g_signal_connect(triggerButtonWidget,"clicked",G_CALLBACK(GetObjectFromSelection_ObjectSelect),(void*)thisObject);
+	g_signal_connect(triggerButtonWidget,"clicked",G_CALLBACK(haed_get_object_from_selection_object_select),(void*)thisObject);
 	g_object_set_data(G_OBJECT(triggerMenuWidget),"object_struct",thisObject);
 	g_signal_connect(triggerMenuWidget, "button_press_event",G_CALLBACK(trigger_conditions_on_click),"STD_OBJECT");
 

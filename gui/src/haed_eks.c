@@ -386,7 +386,7 @@ int haed_open_filetype_hft(char *filename)
 					
 					//haed_pixbufholder_add_animation_from_pixbuf(bufholderParent,(char*)imagefilename,gdk_pixbuf_loader_get_pixbuf(testLoader));
 					
-					//AddEksParentGUI(explodedName[1],bufholderParent,GLOBAL_ACTIVE_OBJECT_S);
+					//haed_object_add_eks_parent_to_gui(explodedName[1],bufholderParent,GLOBAL_ACTIVE_OBJECT_S);
 					
 					free(contents2);
 				}
@@ -677,7 +677,7 @@ void haed_run(GtkWidget *widget,gpointer data)
 		asprintf(&makecommand,"make run -C %s RUN_LEVEL=-DRUN_LEVEL",GLOBAL_HAED_PGD_PATH);
 	}
 	
-	char *GeneratedFile=generateCProgramFile(GameEksParent,runProgramOrLevel);
+	char *GeneratedFile=haed_generate_c_program_file(GameEksParent,runProgramOrLevel);
 	
 	if(GeneratedFile!=NULL)
 	{
@@ -715,7 +715,7 @@ void haed_run(GtkWidget *widget,gpointer data)
 						
 						b_tm("mkdir:: %s, filename:: %s",mkdir,imgfilename);
 						
-						SaveFile_tl(imgfilename,buffer,buflength);
+						save_file_tl(imgfilename,buffer,buflength);
 					}
 					
 					free(animationstr);

@@ -21,4 +21,4 @@
 
 //void ModifySpeed(GtkWidget *widget,gpointer data);
 
-void MovementAllDirectionsEdit(EksParent *tempAOGUI);
+void haed_dialog_edit_movement_all_directions(EksParent *tempAOGUI);

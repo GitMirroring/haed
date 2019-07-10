@@ -19,4 +19,4 @@
 
 #include "includes.h"
 
-char* generateCProgramFile(EksParent *tempEksParent,EksParent *gameOrLevel);
+char* haed_generate_c_program_file(EksParent *tempEksParent,EksParent *gameOrLevel);

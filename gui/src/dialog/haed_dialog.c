@@ -18,7 +18,7 @@
 #include "includes.h"
 
 //VARIOUS FUNCTIONS
-void DestroyWindowOnly(GtkWidget *widget, gpointer data)
+void haed_destroy_window_only(GtkWidget *widget, gpointer data)
 {
 	gtk_container_remove(GTK_CONTAINER(widget),(GtkWidget*)data);
 	gtk_widget_destroy(widget);

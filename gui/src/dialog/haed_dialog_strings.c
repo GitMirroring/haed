@@ -108,7 +108,7 @@ char *haed_compare_dialog(void)
 
 //==========================Get text====================
 
-char *EnterCode(void)
+char *haed_dialog_enter_code(void)
 {
 	char *ReturnString=NULL;
 	//tempAOGUI_SEND=tempAOGUI;
