@@ -30,7 +30,7 @@ void AddEksParentGUI(char *name,EksParent *holder,const char *type)
 	
 	b_tm("ADDING OBJECT %s",name);
 	
-	EksParent *objects=eks_parent_get_child_from_name(HAED_GLOBAL_INFORMATION.firstProgram->program,"objects");
+	EksParent *objects=eks_parent_get_child_from_name(GLOBAL_HAED_INFORMATION.firstProgram->program,"objects");
 	
 	EksParent *activeObjects=eks_parent_get_child_from_name(objects,"active");
 	
@@ -48,7 +48,7 @@ void AddEksParentGUI(char *name,EksParent *holder,const char *type)
 		haed_object_set_level_editor_icons(thisObject);
 	}
 	//active object s = constant
-	if(type==ACTIVE_OBJECT_S)
+	if(type==GLOBAL_ACTIVE_OBJECT_S)
 	{
 		haed_object_set_trigger_icons(thisObject);
 	}
@@ -78,22 +78,22 @@ void haed_object_add_trigger_std(char *name,EksParent *holder,const char *type)
 	
 	g_object_set_data(G_OBJECT(triggerMenuWidget),"object_struct",thisObject);
 	
-	if(type==TRIGGERS_SPECIAL_S)
+	if(type==GLOBAL_TRIGGERS_SPECIAL_S)
 	{
 		iconbuff=gdk_pixbuf_new_from_file("./images/event_editor/special_conditions.png",NULL);
 		g_signal_connect(triggerMenuWidget, "button_press_event",G_CALLBACK(trigger_conditions_on_click),"STD_SPECIAL");
 	}
-	else if(type==TRIGGERS_SOUND_S)
+	else if(type==GLOBAL_TRIGGERS_SOUND_S)
 	{
 		iconbuff=gdk_pixbuf_new_from_file("./images/event_editor/sound.png",NULL);
 		g_signal_connect(triggerMenuWidget, "button_press_event",G_CALLBACK(trigger_conditions_on_click),"STD_SOUND");
 	}
-	else if(type==TRIGGERS_STORY_S)
+	else if(type==GLOBAL_TRIGGERS_STORY_S)
 	{
 		iconbuff=gdk_pixbuf_new_from_file("./images/event_editor/storyboard_controls.png",NULL);
 		g_signal_connect(triggerMenuWidget, "button_press_event",G_CALLBACK(trigger_conditions_on_click),"STD_STORYBOARD");
 	}
-	else if(type==TRIGGERS_INPUT_S)
+	else if(type==GLOBAL_TRIGGERS_INPUT_S)
 	{
 		iconbuff=gdk_pixbuf_new_from_file("./images/event_editor/input.png",NULL);
 		g_signal_connect(triggerMenuWidget, "button_press_event",G_CALLBACK(trigger_conditions_on_click),"STD_INPUT");
@@ -102,11 +102,11 @@ void haed_object_add_trigger_std(char *name,EksParent *holder,const char *type)
 	gtk_button_set_image(GTK_BUTTON(triggerMenuWidget),gtk_image_new_from_pixbuf(iconbuff));
 	gtk_button_set_image(GTK_BUTTON(triggerTopWidget),gtk_image_new_from_pixbuf(iconbuff));
 	
-	gtk_box_pack_start(GTK_BOX(MAIN_ConditionsBox),triggerMenuWidget,0,0,0);
+	gtk_box_pack_start(GTK_BOX(GLOBAL_MAIN_CONDITIONS_BOX),triggerMenuWidget,0,0,0);
 
 	int curpos=haed_triggerhandler_get_pos_from_object(thisObject);
 	//for the top action objects
-	gtk_grid_attach(GTK_GRID(HAED_GLOBAL_TRIGGER_GRID),triggerTopWidget,curpos+3,1,1,1);
+	gtk_grid_attach(GTK_GRID(GLOBAL_HAED_TRIGGER_GRID),triggerTopWidget,curpos+3,1,1,1);
 	gtk_widget_show_all(triggerTopWidget);
 }
 
@@ -123,7 +123,7 @@ void haed_object_set_level_editor_icons(EksParent *thisObject)
 		g_signal_connect(drawMenuWidget, "clicked",G_CALLBACK(SetCurrentLayoutObjectPointer), NULL);
 		g_signal_connect(drawMenuWidget, "button_press_event",G_CALLBACK(haed_level_editor_active_object_popup_menu),NULL);
 		g_object_set_data(G_OBJECT(drawMenuWidget),"haed_object",(void*)(thisObject));
-	gtk_box_pack_start(GTK_BOX(MAIN_LevelEditor_ListObjects),drawMenuWidget,0,0,0);
+	gtk_box_pack_start(GTK_BOX(GLOBAL_MAIN_LEVEL_EDITOR_LIST_OBJECTS),drawMenuWidget,0,0,0);
 	gtk_widget_show_all(drawMenuWidget);
 	
 	eks_parent_custom_set(thisObject,drawMenuWidget,HAED_OBJECT_DRAW_MENU_WIDGET);
@@ -149,15 +149,15 @@ void haed_object_set_trigger_icons(EksParent *thisObject)
 	gtk_button_set_image(GTK_BUTTON(triggerMenuWidget),gtk_image_new_from_pixbuf(iconbuff));
 	gtk_button_set_image(GTK_BUTTON(triggerTopWidget),gtk_image_new_from_pixbuf(iconbuff));
 	
-	gtk_box_pack_start(GTK_BOX(MAIN_GetObjBox),triggerButtonWidget,0,0,0);
+	gtk_box_pack_start(GTK_BOX(GLOBAL_MAIN_GET_OBJECT_BOX),triggerButtonWidget,0,0,0);
 	
-	gtk_box_pack_start(GTK_BOX(MAIN_ConditionsBox),triggerMenuWidget,0,0,0);
+	gtk_box_pack_start(GTK_BOX(GLOBAL_MAIN_CONDITIONS_BOX),triggerMenuWidget,0,0,0);
 
 	int curpos=haed_triggerhandler_get_pos_from_object(thisObject);
 
 	b_tm("curpos %d",curpos);
 	//for the top action objects
-	gtk_grid_attach(GTK_GRID(HAED_GLOBAL_TRIGGER_GRID),triggerTopWidget,curpos+3,1,1,1);
+	gtk_grid_attach(GTK_GRID(GLOBAL_HAED_TRIGGER_GRID),triggerTopWidget,curpos+3,1,1,1);
 	gtk_widget_show_all(triggerTopWidget);
 	
 	eks_parent_custom_set(thisObject,triggerMenuWidget,HAED_OBJECT_TRIGGER_MENU_WIDGET);
@@ -228,15 +228,15 @@ inline void haed_object_set_double(EksParent *object, const char *assignparam,do
 */
 void haed_object_list_visual_init(void)
 {
-	MAIN_LevelEditor_ListObjects=gtk_box_new(GTK_ORIENTATION_VERTICAL,2);
+	GLOBAL_MAIN_LEVEL_EDITOR_LIST_OBJECTS=gtk_box_new(GTK_ORIENTATION_VERTICAL,2);
 						
 		//This is just definitions for the objects shown in the left row
-		MAIN_LevelEditor_ListObjectsIconsImage[0]=gtk_image_new_from_file("./images/level_editor/active_objects.png");
-		gtk_box_pack_start(GTK_BOX(MAIN_LevelEditor_ListObjects),MAIN_LevelEditor_ListObjectsIconsImage[0],0,0,0);
+		GLOBAL_MAIN_LEVEL_EDITOR_LIST_OBJECTS_ICONS_IMAGE[0]=gtk_image_new_from_file("./images/level_editor/active_objects.png");
+		gtk_box_pack_start(GTK_BOX(GLOBAL_MAIN_LEVEL_EDITOR_LIST_OBJECTS),GLOBAL_MAIN_LEVEL_EDITOR_LIST_OBJECTS_ICONS_IMAGE[0],0,0,0);
 
-	gtk_box_pack_start(GTK_BOX(HAED_GLOBAL_LIST_OBJECTS),MAIN_LevelEditor_ListObjects,0,1,0);
+	gtk_box_pack_start(GTK_BOX(GLOBAL_HAED_LIST_OBJECTS),GLOBAL_MAIN_LEVEL_EDITOR_LIST_OBJECTS,0,1,0);
 	
-	gtk_widget_show_all(HAED_GLOBAL_LIST_OBJECTS);
+	gtk_widget_show_all(GLOBAL_HAED_LIST_OBJECTS);
 }
 
 /**
@@ -246,8 +246,8 @@ void haed_object_list_visual_init(void)
 */
 void haed_object_list_visual_reset(void)
 {
-	if(MAIN_LevelEditor_ListObjects)
-		gtk_widget_destroy(MAIN_LevelEditor_ListObjects);
+	if(GLOBAL_MAIN_LEVEL_EDITOR_LIST_OBJECTS)
+		gtk_widget_destroy(GLOBAL_MAIN_LEVEL_EDITOR_LIST_OBJECTS);
 	
 	haed_object_list_visual_init();
 }

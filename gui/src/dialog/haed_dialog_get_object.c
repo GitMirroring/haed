@@ -44,10 +44,10 @@ EksParent *GetObjectFromSelection(void)
 	
 	//define the window
 	GetObjectFromSelection_Window=gtk_dialog_new();
-	g_signal_connect (GTK_WIDGET (gtk_dialog_get_content_area(GTK_DIALOG(GetObjectFromSelection_Window))), "destroy",G_CALLBACK (DestroyWindowOnly), MAIN_GetObjBox); //will destroy when its box is destroyed
+	g_signal_connect (GTK_WIDGET (gtk_dialog_get_content_area(GTK_DIALOG(GetObjectFromSelection_Window))), "destroy",G_CALLBACK (DestroyWindowOnly), GLOBAL_MAIN_GET_OBJECT_BOX); //will destroy when its box is destroyed
 	gtk_dialog_add_button(GTK_DIALOG(GetObjectFromSelection_Window),_("Cancel"),GTK_RESPONSE_NO);
 	
-	gtk_container_add(GTK_CONTAINER(gtk_dialog_get_content_area(GTK_DIALOG(GetObjectFromSelection_Window))),MAIN_GetObjBox);
+	gtk_container_add(GTK_CONTAINER(gtk_dialog_get_content_area(GTK_DIALOG(GetObjectFromSelection_Window))),GLOBAL_MAIN_GET_OBJECT_BOX);
 	
 	//show the dialog
 	gtk_widget_show_all(GetObjectFromSelection_Window);

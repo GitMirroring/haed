@@ -27,7 +27,7 @@ static void haed_draw_set_background_color(GtkWidget *widget,gpointer data)
 
 	gtk_color_chooser_get_rgba(GTK_COLOR_CHOOSER(widget),&color);
 
-	EksParent *curLevel=haed_programinfo_get_current_level(HAED_GLOBAL_INFORMATION.firstProgram->program);
+	EksParent *curLevel=haed_programinfo_get_current_level(GLOBAL_HAED_INFORMATION.firstProgram->program);
 	
 	haed_set_double_from_pos(curLevel,"background-color",color.red*255,0,0);
 	haed_set_double_from_pos(curLevel,"background-color",color.green*255,0,1);
@@ -41,7 +41,7 @@ void haed_dialog_level_settings(GtkWidget *widget,gpointer data)
 	GtkWidget *mainSettings;
 	GtkWidget *otherSettings;
 	
-	EksParent *curLevel=haed_programinfo_get_current_level(HAED_GLOBAL_INFORMATION.firstProgram->program);
+	EksParent *curLevel=haed_programinfo_get_current_level(GLOBAL_HAED_INFORMATION.firstProgram->program);
 	
 	LEVEL_SETTINGS_WINDOW = gtk_dialog_new();
 	

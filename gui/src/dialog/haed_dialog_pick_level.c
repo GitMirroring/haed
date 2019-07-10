@@ -41,7 +41,7 @@ char *haed_pick_level_dialog(void)
 	
 			levelDropDown=gtk_combo_box_text_new();
 				
-				EksParent *levelsparent=eks_parent_get_child_from_name(HAED_GLOBAL_INFORMATION.firstProgram->program,"levels");
+				EksParent *levelsparent=eks_parent_get_child_from_name(GLOBAL_HAED_INFORMATION.firstProgram->program,"levels");
 				
 				eks_parent_foreach_child_start(levelsparent,looplevel)
 				{

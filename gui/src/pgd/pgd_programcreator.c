@@ -77,8 +77,8 @@ char* generateCProgramFile(EksParent *tempEksParent,EksParent *gameOrLevel)
 	EksParent *screenParent=eks_parent_get_child_from_name(tempEksParent,"screen");
 	EksParent *sizeParent=eks_parent_get_child_from_name(screenParent,"size");
 	
-	intptr_t screenWidth=sizeParent?eks_parent_get_int(eks_parent_get_child_from_type(sizeParent,0,EKS_PARENT_TYPE_VALUE)):SCREEN_WIDTH;
-	intptr_t screenHeight=sizeParent?eks_parent_get_int(eks_parent_get_child_from_type(sizeParent,1,EKS_PARENT_TYPE_VALUE)):SCREEN_HEIGHT;
+	intptr_t screenWidth=sizeParent?eks_parent_get_int(eks_parent_get_child_from_type(sizeParent,0,EKS_PARENT_TYPE_VALUE)):GLOBAL_SCREEN_WIDTH;
+	intptr_t screenHeight=sizeParent?eks_parent_get_int(eks_parent_get_child_from_type(sizeParent,1,EKS_PARENT_TYPE_VALUE)):GLOBAL_SCREEN_HEIGHT;
 	
 	b_tm("getting screen!");
 	
@@ -90,13 +90,13 @@ char* generateCProgramFile(EksParent *tempEksParent,EksParent *gameOrLevel)
 	//generate screen width
 	char *screenWidthStr=b_int_to_string(screenWidth);
 
-	g_string_append_printf(output,"//Program screen width\nconst int SCREEN_WIDTH=%s;\n",screenWidthStr);
+	g_string_append_printf(output,"//Program screen width\nconst int GLOBAL_SCREEN_WIDTH=%s;\n",screenWidthStr);
 	free(screenWidthStr);
 	
 	//generate screen width
 	char *screenHeightStr=b_int_to_string(screenHeight);
 	
-	g_string_append_printf(output,"//Program screen height\nconst int SCREEN_HEIGHT=%s;\n\n",screenHeightStr);
+	g_string_append_printf(output,"//Program screen height\nconst int GLOBAL_SCREEN_HEIGHT=%s;\n\n",screenHeightStr);
 	free(screenHeightStr);
 	
 	//define all active objects

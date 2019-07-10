@@ -32,8 +32,8 @@ EksParent *haed_programinfo_init(const char *programname)
 	
 	EksParent *screen=eks_parent_add_child(programParent,"screen",EKS_PARENT_TYPE_VALUE,NULL);
 	EksParent *size=eks_parent_add_child(screen,"size",EKS_PARENT_TYPE_VALUE,NULL);
-	eks_parent_add_child(size,SCREEN_WIDTH,EKS_PARENT_TYPE_VALUE,NULL);
-	eks_parent_add_child(size,SCREEN_HEIGHT,EKS_PARENT_TYPE_VALUE,NULL);
+	eks_parent_add_child(size,GLOBAL_SCREEN_WIDTH,EKS_PARENT_TYPE_VALUE,NULL);
+	eks_parent_add_child(size,GLOBAL_SCREEN_HEIGHT,EKS_PARENT_TYPE_VALUE,NULL);
 	
 	EksParent *objects=eks_parent_add_child(programParent,"objects",EKS_PARENT_TYPE_VALUE,NULL);
 	

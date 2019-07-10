@@ -59,7 +59,7 @@ void haed_dialog_level_editor_create(GtkWidget *widget,gpointer data)
 		gtk_dialog_set_responce_widget(GTK_DIALOG(newobjectdialog),button,(void*)(intptr_t)3); //text
 		gtk_button_set_image(GTK_BUTTON(button),gtk_image_new_from_file("./images/level_editor/text.png"));
 	gtk_box_pack_start(GTK_BOX(dialogBox),button,0,0,0);
-/*	gtk_grid_attach(GTK_GRID(MAIN_StoryBoard),button,1,5,1,1);*/
+/*	gtk_grid_attach(GTK_GRID(GLOBAL_MAIN_STORYBOARD),button,1,5,1,1);*/
 	
 	gtk_box_pack_start(GTK_BOX(dialogBox),grid,0,0,0);
 	

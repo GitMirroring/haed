@@ -33,23 +33,23 @@
 */
 void haed_triggers_bind_object_to_button(GtkWidget *button,EksParent *condition,EksParent *object)
 {
-	if(strcmp(object->upperEksParent->name,ACTIVE_OBJECT_S)==0)
+	if(strcmp(object->upperEksParent->name,GLOBAL_ACTIVE_OBJECT_S)==0)
 	{
 		g_signal_connect(button, "button_press_event",G_CALLBACK(haed_trigger_action_on_click),"STD_OBJECT");
 	}
-	else if(strcmp(object->upperEksParent->name,TRIGGERS_SPECIAL_S)==0)
+	else if(strcmp(object->upperEksParent->name,GLOBAL_TRIGGERS_SPECIAL_S)==0)
 	{
 		g_signal_connect(button, "button_press_event",G_CALLBACK(haed_trigger_action_on_click),"STD_SPECIAL");
 	}
-	else if(strcmp(object->upperEksParent->name,TRIGGERS_SOUND_S)==0)
+	else if(strcmp(object->upperEksParent->name,GLOBAL_TRIGGERS_SOUND_S)==0)
 	{
 		g_signal_connect(button, "button_press_event",G_CALLBACK(haed_trigger_action_on_click),"STD_SOUND");
 	}
-	else if(strcmp(object->upperEksParent->name,TRIGGERS_STORY_S)==0)
+	else if(strcmp(object->upperEksParent->name,GLOBAL_TRIGGERS_STORY_S)==0)
 	{
 		g_signal_connect(button, "button_press_event",G_CALLBACK(haed_trigger_action_on_click),"STD_STORYBOARD");
 	}
-	else if(strcmp(object->upperEksParent->name,TRIGGERS_INPUT_S)==0)
+	else if(strcmp(object->upperEksParent->name,GLOBAL_TRIGGERS_INPUT_S)==0)
 	{
 		g_signal_connect(button, "button_press_event",G_CALLBACK(haed_trigger_action_on_click),"STD_INPUT");
 	}
@@ -71,7 +71,7 @@ void haed_triggers_bind_object_to_button(GtkWidget *button,EksParent *condition,
 */
 void haed_trigghandler_add_object(EksParent *object)
 {
-	TriggerHandler *triggHandler=HAED_GLOBAL_TRIGGER_HANDLER;
+	TriggerHandler *triggHandler=GLOBAL_HAED_TRIGGER_HANDLER;
 
 	triggHandler->columnAmount++;
 	
@@ -82,7 +82,7 @@ void haed_trigghandler_add_object(EksParent *object)
 		triggHandler->row[i]->ActionButtons=realloc(triggHandler->row[i]->ActionButtons,sizeof(GtkWidget*)*(triggHandler->columnAmount));
 		
 		triggHandler->row[i]->ActionButtons[triggHandler->columnAmount-1]=gtk_button_new_with_label(" ");
-		gtk_grid_attach(GTK_GRID(HAED_GLOBAL_TRIGGER_GRID),triggHandler->row[i]->ActionButtons[triggHandler->columnAmount-1],3+triggHandler->columnAmount-1,2+i,1,1);
+		gtk_grid_attach(GTK_GRID(GLOBAL_HAED_TRIGGER_GRID),triggHandler->row[i]->ActionButtons[triggHandler->columnAmount-1],3+triggHandler->columnAmount-1,2+i,1,1);
 		gtk_widget_show(triggHandler->row[i]->ActionButtons[triggHandler->columnAmount-1]);
  
 		haed_triggers_bind_object_to_button(triggHandler->row[i]->ActionButtons[triggHandler->columnAmount-1],triggHandler->row[i]->toConditionLinker,object);
@@ -103,7 +103,7 @@ void haed_trigghandler_add_object(EksParent *object)
 */
 void haed_trigghandler_clean(void)
 {
-	TriggerHandler *triggHandler=HAED_GLOBAL_TRIGGER_HANDLER;
+	TriggerHandler *triggHandler=GLOBAL_HAED_TRIGGER_HANDLER;
 
 	if(triggHandler)
 	{
@@ -134,7 +134,7 @@ void haed_trigghandler_clean(void)
 */
 int haed_trigghandler_count_objects(const char *objectType)
 {
-	TriggerHandler *triggHandler=HAED_GLOBAL_TRIGGER_HANDLER;
+	TriggerHandler *triggHandler=GLOBAL_HAED_TRIGGER_HANDLER;
 	//b_tm("ERP? %d",triggHandler->columnAmount);
 	int amount=0;
 	
@@ -167,7 +167,7 @@ int haed_trigghandler_count_objects(const char *objectType)
 
 EksParent *haed_trigghandler_get_object(const char *objectType,int pos)
 {
-	TriggerHandler *triggHandler=HAED_GLOBAL_TRIGGER_HANDLER;
+	TriggerHandler *triggHandler=GLOBAL_HAED_TRIGGER_HANDLER;
 
 	int amount=0;
 
@@ -189,7 +189,7 @@ EksParent *haed_trigghandler_get_object(const char *objectType,int pos)
 
 EksParent *haed_triggerhandler_get_object_by_name(char *name)
 {
-	TriggerHandler *triggHandler=HAED_GLOBAL_TRIGGER_HANDLER;
+	TriggerHandler *triggHandler=GLOBAL_HAED_TRIGGER_HANDLER;
 
 	for(int i=0;i<triggHandler->columnAmount;i++)
 	{
@@ -209,14 +209,14 @@ EksParent *haed_triggerhandler_get_object_by_name(char *name)
 */
 void haed_trigghandler_remove_condition(GtkWidget *triggerGrid,EksParent *conditionIn)
 {
-	TriggerHandler *handler=HAED_GLOBAL_TRIGGER_HANDLER;
+	TriggerHandler *handler=GLOBAL_HAED_TRIGGER_HANDLER;
 
 	UITriggRow *currentRow;
 	
 	/*	EksParent *returnObject=NULL;*/
 	/*	*/
-	/*	GList *firstContain=gtk_container_get_children(GTK_CONTAINER(gtk_container_get_children(GTK_CONTAINER(HAED_GLOBAL_TRIGGER_GRID))->data));*/
-	/*	GList *firstChild=firstContain;//gtk_container_get_children(GTK_CONTAINER(HAED_GLOBAL_TRIGGER_GRID));*/
+	/*	GList *firstContain=gtk_container_get_children(GTK_CONTAINER(gtk_container_get_children(GTK_CONTAINER(GLOBAL_HAED_TRIGGER_GRID))->data));*/
+	/*	GList *firstChild=firstContain;//gtk_container_get_children(GTK_CONTAINER(GLOBAL_HAED_TRIGGER_GRID));*/
 	/*	GList *currentChild=firstChild;*/
 	/*	*/
 	/*	do*/
@@ -263,7 +263,7 @@ void haed_trigghandler_remove_condition(GtkWidget *triggerGrid,EksParent *condit
 
 int haed_triggerhandler_get_pos_from_object(EksParent *object)
 {
-	TriggerHandler *triggHandler=HAED_GLOBAL_TRIGGER_HANDLER;
+	TriggerHandler *triggHandler=GLOBAL_HAED_TRIGGER_HANDLER;
 
 	for(int i=0;i<triggHandler->columnAmount;i++)
 	{

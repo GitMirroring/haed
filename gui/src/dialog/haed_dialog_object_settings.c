@@ -19,7 +19,7 @@
 
 /////////////////////////////////////////////////////////////////////////
 
-static GtkWidget *STATIC_ACTIVE_OBJECT_SETTINGS_WINDOW;
+static GtkWidget *STATIC_GLOBAL_ACTIVE_OBJECT_SETTINGS_WINDOW;
 
 static void haed_object_settings_edit_object_image(GtkWidget *widget,gpointer data)
 {
@@ -46,9 +46,9 @@ static void haed_object_change_in_name_entry(GtkWidget *widget, gpointer user_da
 	
 	if(new_value && strlen(new_value))
 	{
-		printf("Pressed key %s -> %s\n%p\n",old_value,new_value,HAED_GLOBAL_INFORMATION.firstProgram->program);
+		printf("Pressed key %s -> %s\n%p\n",old_value,new_value,GLOBAL_HAED_INFORMATION.firstProgram->program);
 		
-		EksParent *levelsparent=eks_parent_get_child_from_name(HAED_GLOBAL_INFORMATION.firstProgram->program,"levels");
+		EksParent *levelsparent=eks_parent_get_child_from_name(GLOBAL_HAED_INFORMATION.firstProgram->program,"levels");
 		
 		eks_parent_foreach_child_start(levelsparent,looplevel)
 		{
@@ -78,7 +78,7 @@ static void haed_object_change_in_name_entry(GtkWidget *widget, gpointer user_da
 		}eks_parent_foreach_child_end(levelsparent,looplevel);
 		
 		eks_parent_set_string(this_obj,new_value);
-	/*	printf("GAME:: %s\n",eks_parent_dump_text(HAED_GLOBAL_INFORMATION.firstProgram->program));*/
+	/*	printf("GAME:: %s\n",eks_parent_dump_text(GLOBAL_HAED_INFORMATION.firstProgram->program));*/
 	}
 	return;
 }
@@ -99,12 +99,12 @@ void haed_object_settings_window(GtkWidget *widget,gpointer data)
 	
 	GdkPixbuf *objimagebuff=eks_parent_custom_get(thisObj,HAED_OBJECT_IMAGEBUFF);
 	
-	STATIC_ACTIVE_OBJECT_SETTINGS_WINDOW = gtk_dialog_new();
+	STATIC_GLOBAL_ACTIVE_OBJECT_SETTINGS_WINDOW = gtk_dialog_new();
 	
-	gtk_dialog_add_button(GTK_DIALOG(STATIC_ACTIVE_OBJECT_SETTINGS_WINDOW),_("Ok"),GTK_RESPONSE_YES);
-	gtk_dialog_add_button(GTK_DIALOG(STATIC_ACTIVE_OBJECT_SETTINGS_WINDOW),_("Cancel"),GTK_RESPONSE_NO);
+	gtk_dialog_add_button(GTK_DIALOG(STATIC_GLOBAL_ACTIVE_OBJECT_SETTINGS_WINDOW),_("Ok"),GTK_RESPONSE_YES);
+	gtk_dialog_add_button(GTK_DIALOG(STATIC_GLOBAL_ACTIVE_OBJECT_SETTINGS_WINDOW),_("Cancel"),GTK_RESPONSE_NO);
 	
-	g_signal_connect (GTK_WIDGET (STATIC_ACTIVE_OBJECT_SETTINGS_WINDOW), "destroy",G_CALLBACK (gtk_widget_destroy), NULL);
+	g_signal_connect (GTK_WIDGET (STATIC_GLOBAL_ACTIVE_OBJECT_SETTINGS_WINDOW), "destroy",G_CALLBACK (gtk_widget_destroy), NULL);
 	
 	thisNotebook=gtk_notebook_new();
 		setImageAndName=gtk_box_new(GTK_ORIENTATION_VERTICAL,1);
@@ -134,11 +134,11 @@ void haed_object_settings_window(GtkWidget *widget,gpointer data)
 		setObjectInformation=gtk_box_new(GTK_ORIENTATION_HORIZONTAL,1);
 			
 		gtk_notebook_insert_page(GTK_NOTEBOOK(thisNotebook),setObjectInformation,gtk_label_new("Set object information"),-1);
-	gtk_container_add(GTK_CONTAINER(gtk_dialog_get_content_area(GTK_DIALOG(STATIC_ACTIVE_OBJECT_SETTINGS_WINDOW))),thisNotebook);
+	gtk_container_add(GTK_CONTAINER(gtk_dialog_get_content_area(GTK_DIALOG(STATIC_GLOBAL_ACTIVE_OBJECT_SETTINGS_WINDOW))),thisNotebook);
 	
-	gtk_widget_show_all(STATIC_ACTIVE_OBJECT_SETTINGS_WINDOW);
+	gtk_widget_show_all(STATIC_GLOBAL_ACTIVE_OBJECT_SETTINGS_WINDOW);
 	
-	if(gtk_dialog_run(GTK_DIALOG(STATIC_ACTIVE_OBJECT_SETTINGS_WINDOW))==GTK_RESPONSE_YES)
+	if(gtk_dialog_run(GTK_DIALOG(STATIC_GLOBAL_ACTIVE_OBJECT_SETTINGS_WINDOW))==GTK_RESPONSE_YES)
 	{
 		const char *nameEntryText=gtk_entry_get_text(GTK_ENTRY(setNameEntryField));
 	
@@ -152,12 +152,12 @@ void haed_object_settings_window(GtkWidget *widget,gpointer data)
 		
 		b_tm("The entry str: %s",nameEntryText);
 	
-		gtk_widget_destroy(STATIC_ACTIVE_OBJECT_SETTINGS_WINDOW);
+		gtk_widget_destroy(STATIC_GLOBAL_ACTIVE_OBJECT_SETTINGS_WINDOW);
 		return;
 	}
 	else
 	{
-		gtk_widget_destroy(STATIC_ACTIVE_OBJECT_SETTINGS_WINDOW);
+		gtk_widget_destroy(STATIC_GLOBAL_ACTIVE_OBJECT_SETTINGS_WINDOW);
 		b_error_message("You pressed NO!\n");
 		return;
 	}

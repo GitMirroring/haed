@@ -21,7 +21,7 @@ void DefineTopMenuGui(void)
 {
 
 	//MENU
-	MAIN_menu=gtk_menu_bar_new();
+	GLOBAL_MAIN_MENU=gtk_menu_bar_new();
 		GtkWidget *haedFileMenu = gtk_menu_new();
 		//FILE AND SUBMENUS
 		GtkWidget *fileMenuItem = gtk_menu_item_new_with_mnemonic("_File");
@@ -99,7 +99,7 @@ void DefineTopMenuGui(void)
 			gtk_menu_shell_append(GTK_MENU_SHELL(haedFileMenu), quitMenuItem);
 				
 		gtk_menu_item_set_submenu(GTK_MENU_ITEM(fileMenuItem), haedFileMenu);
-		gtk_menu_shell_append(GTK_MENU_SHELL(MAIN_menu), fileMenuItem);
+		gtk_menu_shell_append(GTK_MENU_SHELL(GLOBAL_MAIN_MENU), fileMenuItem);
 		
 		GtkWidget *editMenu = gtk_menu_new();
 		GtkWidget *editMenuItem = gtk_menu_item_new_with_label("Edit");
@@ -123,7 +123,7 @@ void DefineTopMenuGui(void)
 			gtk_menu_shell_append(GTK_MENU_SHELL(editMenu), selectAllMenuItem);
 				
 		gtk_menu_item_set_submenu(GTK_MENU_ITEM(editMenuItem), editMenu);
-		gtk_menu_shell_append(GTK_MENU_SHELL(MAIN_menu), editMenuItem);
+		gtk_menu_shell_append(GTK_MENU_SHELL(GLOBAL_MAIN_MENU), editMenuItem);
 		
 		GtkWidget *objectsMenu = gtk_menu_new();
 		GtkWidget *objectsMenuItem = gtk_menu_item_new_with_label("Objects");
@@ -132,7 +132,7 @@ void DefineTopMenuGui(void)
 			gtk_menu_shell_append(GTK_MENU_SHELL(objectsMenu), showObjectMenuItem);
 				
 		gtk_menu_item_set_submenu(GTK_MENU_ITEM(objectsMenuItem), objectsMenu);
-		gtk_menu_shell_append(GTK_MENU_SHELL(MAIN_menu), objectsMenuItem);
+		gtk_menu_shell_append(GTK_MENU_SHELL(GLOBAL_MAIN_MENU), objectsMenuItem);
 		
 		GtkWidget *windowMenu = gtk_menu_new();
 		GtkWidget *windowMenuItem = gtk_menu_item_new_with_label("Window");
@@ -141,7 +141,7 @@ void DefineTopMenuGui(void)
 			gtk_menu_shell_append(GTK_MENU_SHELL(windowMenu), cascadeMenuItem);
 				
 		gtk_menu_item_set_submenu(GTK_MENU_ITEM(windowMenuItem), windowMenu);
-		gtk_menu_shell_append(GTK_MENU_SHELL(MAIN_menu), windowMenuItem);
+		gtk_menu_shell_append(GTK_MENU_SHELL(GLOBAL_MAIN_MENU), windowMenuItem);
 		
 		GtkWidget *runMenu = gtk_menu_new();
 		GtkWidget *runMenuItem = gtk_menu_item_new_with_label("Run");
@@ -153,7 +153,7 @@ void DefineTopMenuGui(void)
 			gtk_menu_shell_append(GTK_MENU_SHELL(runMenu), runLevelMenuItem);
 				
 		gtk_menu_item_set_submenu(GTK_MENU_ITEM(runMenuItem), runMenu);
-		gtk_menu_shell_append(GTK_MENU_SHELL(MAIN_menu), runMenuItem);
+		gtk_menu_shell_append(GTK_MENU_SHELL(GLOBAL_MAIN_MENU), runMenuItem);
 		
 		GtkWidget *helpMenu = gtk_menu_new();
 		GtkWidget *helpMenuItem = gtk_menu_item_new_with_label("Help");
@@ -162,7 +162,7 @@ void DefineTopMenuGui(void)
 			gtk_menu_shell_append(GTK_MENU_SHELL(helpMenu), aboutMenuItem);
 				
 		gtk_menu_item_set_submenu(GTK_MENU_ITEM(helpMenuItem), helpMenu);
-		gtk_menu_shell_append(GTK_MENU_SHELL(MAIN_menu), helpMenuItem);
+		gtk_menu_shell_append(GTK_MENU_SHELL(GLOBAL_MAIN_MENU), helpMenuItem);
 
-	gtk_box_pack_start(GTK_BOX(MAIN_Box),MAIN_menu,0,1,0);
+	gtk_box_pack_start(GTK_BOX(GLOBAL_MAIN_BOX),GLOBAL_MAIN_MENU,0,1,0);
 }

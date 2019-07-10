@@ -37,7 +37,7 @@ void trigger_conditions_on_click(GtkWidget *widget,GdkEvent *event, gpointer use
 	EksParent *conf_conditions_parent=eks_parent_get_child_from_name(conf_trigger_parent,"conditions");
 	EksParent *conf_object_parent=eks_parent_get_child_from_name(conf_conditions_parent,user_data);
 
-	HAED_GLOBAL_TEMP_HAEDOBJECT=(EksParent*)g_object_get_data(G_OBJECT(widget),"object_struct");
+	GLOBAL_HAED_TEMP_HAEDOBJECT=(EksParent*)g_object_get_data(G_OBJECT(widget),"object_struct");
 
 	haed_triggers_create_popup_from_eks_description(conf_object_parent,NULL,event,0,haed_trigger_conditions_add_internal);
 }
@@ -54,8 +54,8 @@ void haed_triggers_remove_action(GtkWidget *widget,gpointer data)
 {
 	b_debug_message("REMOVING ACTION");
 	
-	EksParent *conditionEksParent=g_object_get_data(G_OBJECT(HAED_GLOBAL_INFORMATION.triggerEditorCurrentButton),"haed_condition");;
-	GtkWidget *currentWidget=HAED_GLOBAL_INFORMATION.triggerEditorCurrentButton;
+	EksParent *conditionEksParent=g_object_get_data(G_OBJECT(GLOBAL_HAED_INFORMATION.triggerEditorCurrentButton),"haed_condition");;
+	GtkWidget *currentWidget=GLOBAL_HAED_INFORMATION.triggerEditorCurrentButton;
 	
 	if(conditionEksParent==NULL)
 	{
@@ -194,7 +194,7 @@ void haed_trigger_action_on_click(GtkWidget *widget,GdkEvent *event, gpointer us
 	EksParent *conf_conditions_parent=eks_parent_get_child_from_name(conf_trigger_parent,"actions");
 	EksParent *conf_object_parent=eks_parent_get_child_from_name(conf_conditions_parent,user_data);
 	
-	HAED_GLOBAL_INFORMATION.triggerEditorCurrentButton=widget;
+	GLOBAL_HAED_INFORMATION.triggerEditorCurrentButton=widget;
 	
 	if(strcmp("X",gtk_button_get_label(GTK_BUTTON(widget)))==0)
 	{

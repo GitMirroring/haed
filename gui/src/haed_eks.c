@@ -127,7 +127,7 @@ void haed_eks_set_triggers_from_parent(EksParent *program)
 
 	EksParent *mapConditions=eks_parent_get_child_from_name(curLevel,"triggers");
 
-	TriggerHandler *thishandler=HAED_GLOBAL_TRIGGER_HANDLER;
+	TriggerHandler *thishandler=GLOBAL_HAED_TRIGGER_HANDLER;
 
 	if(!(mapConditions && thishandler))
 	{
@@ -144,7 +144,7 @@ void haed_eks_set_triggers_from_parent(EksParent *program)
 		b_tm("thisname: %s\n",conditionEksParent->name);
 
 		EksParent *condition=conditionEksParent;
-		haed_triggers_insert_row(HAED_GLOBAL_TRIGGER_GRID,condition);
+		haed_triggers_insert_row(GLOBAL_HAED_TRIGGER_GRID,condition);
 
 		//for setting the buttons correctly
 		//go through all condition actions
@@ -170,7 +170,7 @@ void haed_eks_set_triggers_from_parent(EksParent *program)
 				
 				if(theObject)
 				{
-					if(strcmp(theObject->upperEksParent->name,ACTIVE_OBJECT_S)==0)
+					if(strcmp(theObject->upperEksParent->name,GLOBAL_ACTIVE_OBJECT_S)==0)
 					{
 						//if it found the object
 						if(strcmp(theObject->name,unitListString)==0)
@@ -178,7 +178,7 @@ void haed_eks_set_triggers_from_parent(EksParent *program)
 							haed_triggers_add_visual_for_action(thishandler->row[thishandler->rowAmount-1]->ActionButtons[k],actionString);
 						}
 					}
-					else if(strcmp(theObject->name,TRIGGERS_STORY_S)==0 && strcmp(firstFunctionName,"SET_LEVEL")==0)
+					else if(strcmp(theObject->name,GLOBAL_TRIGGERS_STORY_S)==0 && strcmp(firstFunctionName,"SET_LEVEL")==0)
 					{
 						haed_triggers_add_visual_for_action(thishandler->row[thishandler->rowAmount-1]->ActionButtons[k],actionString);
 					}
@@ -386,7 +386,7 @@ int haed_open_filetype_hft(char *filename)
 					
 					//haed_pixbufholder_add_animation_from_pixbuf(bufholderParent,(char*)imagefilename,gdk_pixbuf_loader_get_pixbuf(testLoader));
 					
-					//AddEksParentGUI(explodedName[1],bufholderParent,ACTIVE_OBJECT_S);
+					//AddEksParentGUI(explodedName[1],bufholderParent,GLOBAL_ACTIVE_OBJECT_S);
 					
 					free(contents2);
 				}
@@ -402,7 +402,7 @@ int haed_open_filetype_hft(char *filename)
 		//And close the archive
 		zip_close(z);
 		
-		HAED_GLOBAL_INFORMATION.firstProgram->program=gameEksParent;
+		GLOBAL_HAED_INFORMATION.firstProgram->program=gameEksParent;
 	}
 	
 	haed_storyboard_visual_reset(gameEksParent);
@@ -424,7 +424,7 @@ void haed_clean_everything(GtkWidget *widget,gpointer data)
 {
 	GtkWidget *dialog;
 
-	dialog = gtk_file_chooser_dialog_new (_("Open Project"),GTK_WINDOW(MAIN_WINDOW),GTK_FILE_CHOOSER_ACTION_OPEN,_("_Cancel"), GTK_RESPONSE_CANCEL,_("_Open"), GTK_RESPONSE_ACCEPT,NULL);
+	dialog = gtk_file_chooser_dialog_new (_("Open Project"),GTK_WINDOW(GLOBAL_MAIN_WINDOW),GTK_FILE_CHOOSER_ACTION_OPEN,_("_Cancel"), GTK_RESPONSE_CANCEL,_("_Open"), GTK_RESPONSE_ACCEPT,NULL);
 
 	if(gtk_dialog_run (GTK_DIALOG (dialog)) == GTK_RESPONSE_ACCEPT)
 	{
@@ -457,7 +457,7 @@ void haed_load_program(GtkWidget *widget,gpointer data)
 {
 	GtkWidget *dialog;
 
-	dialog = gtk_file_chooser_dialog_new (_("Open Project"),GTK_WINDOW(MAIN_WINDOW),GTK_FILE_CHOOSER_ACTION_OPEN,_("_Cancel"), GTK_RESPONSE_CANCEL,_("_Open"), GTK_RESPONSE_ACCEPT,NULL);
+	dialog = gtk_file_chooser_dialog_new (_("Open Project"),GTK_WINDOW(GLOBAL_MAIN_WINDOW),GTK_FILE_CHOOSER_ACTION_OPEN,_("_Cancel"), GTK_RESPONSE_CANCEL,_("_Open"), GTK_RESPONSE_ACCEPT,NULL);
 
 	if(gtk_dialog_run (GTK_DIALOG (dialog)) == GTK_RESPONSE_ACCEPT)
 	{
@@ -495,7 +495,7 @@ void haed_save_program(char *fileName)
 	printf("Will now save the game...\n");
 	
 	//do not compress, want all unit info :P
-	GameEksParent=HAED_GLOBAL_INFORMATION.firstProgram->program;
+	GameEksParent=GLOBAL_HAED_INFORMATION.firstProgram->program;
 	
 	printf("GOT TO THE END\n");
 	
@@ -595,7 +595,7 @@ void haed_gui_save_as(GtkWidget *widget,gpointer data)
 {
 	GtkWidget *dialog;
 
-	dialog = gtk_file_chooser_dialog_new (_("Save as"),GTK_WINDOW(MAIN_WINDOW),GTK_FILE_CHOOSER_ACTION_SAVE,_("_Cancel"), GTK_RESPONSE_CANCEL,_("_Save"), GTK_RESPONSE_ACCEPT,NULL);
+	dialog = gtk_file_chooser_dialog_new (_("Save as"),GTK_WINDOW(GLOBAL_MAIN_WINDOW),GTK_FILE_CHOOSER_ACTION_SAVE,_("_Cancel"), GTK_RESPONSE_CANCEL,_("_Save"), GTK_RESPONSE_ACCEPT,NULL);
 
 	if(gtk_dialog_run (GTK_DIALOG (dialog)) == GTK_RESPONSE_ACCEPT)
 	{
@@ -660,7 +660,7 @@ void haed_run(GtkWidget *widget,gpointer data)
 	
 	b_debug_message("Will now generate the game...\n");
 	
-	GameEksParent=HAED_GLOBAL_INFORMATION.firstProgram->program;//haed_eks_generate_program_parent(0);
+	GameEksParent=GLOBAL_HAED_INFORMATION.firstProgram->program;//haed_eks_generate_program_parent(0);
 	
 	printf("GOT TO THE END \n===\n%s\n===\n",eks_parent_dump_text(GameEksParent));
 	
@@ -669,12 +669,12 @@ void haed_run(GtkWidget *widget,gpointer data)
 	if(data==NULL)
 	{
 		runProgramOrLevel=NULL;
-		asprintf(&makecommand,"make run -C %s",HAED_GLOBAL_PGD_PATH);
+		asprintf(&makecommand,"make run -C %s",GLOBAL_HAED_PGD_PATH);
 	}
 	else
 	{
 		runProgramOrLevel=haed_programinfo_get_current_level(GameEksParent);
-		asprintf(&makecommand,"make run -C %s RUN_LEVEL=-DRUN_LEVEL",HAED_GLOBAL_PGD_PATH);
+		asprintf(&makecommand,"make run -C %s RUN_LEVEL=-DRUN_LEVEL",GLOBAL_HAED_PGD_PATH);
 	}
 	
 	char *GeneratedFile=generateCProgramFile(GameEksParent,runProgramOrLevel);
@@ -706,12 +706,12 @@ void haed_run(GtkWidget *widget,gpointer data)
 						gdk_pixbuf_save_to_buffer(eks_parent_custom_get(animationParent,0),&buffer,&buflength,"png",NULL,NULL);
 				
 						g_autofree char *mkdir;
-						asprintf(&mkdir,"%s/img/%s",HAED_GLOBAL_PGD_PATH,object->name);
+						asprintf(&mkdir,"%s/img/%s",GLOBAL_HAED_PGD_PATH,object->name);
 						
 						g_mkdir_with_parents(mkdir,0777);
 						
 						g_autofree char *imgfilename;
-						asprintf(&imgfilename,"%s/img/%s/%s.png",HAED_GLOBAL_PGD_PATH,object->name,animationstr);
+						asprintf(&imgfilename,"%s/img/%s/%s.png",GLOBAL_HAED_PGD_PATH,object->name,animationstr);
 						
 						b_tm("mkdir:: %s, filename:: %s",mkdir,imgfilename);
 						
@@ -725,7 +725,7 @@ void haed_run(GtkWidget *widget,gpointer data)
 		
 		g_autofree char *generated_filename=NULL;
 		
-		asprintf(&generated_filename,"%s/program.c",HAED_GLOBAL_PGD_PATH);
+		asprintf(&generated_filename,"%s/program.c",GLOBAL_HAED_PGD_PATH);
 		
 		SaveFile(generated_filename,GeneratedFile);
 		

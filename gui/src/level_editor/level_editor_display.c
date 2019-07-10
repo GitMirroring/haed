@@ -27,19 +27,19 @@ static int MOV_OBJECT[2]={-1,-1};
 void SetStoryBoardMode(GtkWidget *widget,gpointer   data)
 {
 	printf("set to storyboard\n");
-	gtk_notebook_set_current_page(GTK_NOTEBOOK(MAIN_Notebook),0);
+	gtk_notebook_set_current_page(GTK_NOTEBOOK(GLOBAL_MAIN_NOTEBOOK),0);
 }
 
 void SetLevelEditorMode(GtkWidget *widget,gpointer   data)
 {
 	printf("set to level editor\n");
-	gtk_notebook_set_current_page(GTK_NOTEBOOK(MAIN_Notebook),1);
+	gtk_notebook_set_current_page(GTK_NOTEBOOK(GLOBAL_MAIN_NOTEBOOK),1);
 }
 
 void SetEventEditorMode(GtkWidget *widget,gpointer   data)
 {
 	printf("set to event editor\n");
-	gtk_notebook_set_current_page(GTK_NOTEBOOK(MAIN_Notebook),2);
+	gtk_notebook_set_current_page(GTK_NOTEBOOK(GLOBAL_MAIN_NOTEBOOK),2);
 }
 
 void UpdateEventGrid(GtkWidget *widget,gpointer data)
@@ -97,7 +97,7 @@ void SelectMovementActiveObjectButton(GtkWidget *widget,gpointer data)
 		break;
 	}
 	
-	//HAED_GLOBAL_ACTION_INF=NULL;
+	//GLOBAL_HAED_ACTION_INF=NULL;
 }
 
 void haed_object_modify_movement(GtkWidget *widget,gpointer data)
@@ -115,7 +115,7 @@ void SelectPlayerActiveObjectButton(GtkWidget *widget,gpointer data)
 	
 	if(thisObj==NULL)
 	{
-		thisObj=eks_parent_custom_get(HAED_GLOBAL_INFORMATION.levelEditorSelectedUnits,0);
+		thisObj=eks_parent_custom_get(GLOBAL_HAED_INFORMATION.levelEditorSelectedUnits,0);
 	}
 
 	//EksParent *objectInnerSettings;
@@ -126,7 +126,7 @@ void SelectPlayerActiveObjectButton(GtkWidget *widget,gpointer data)
 	
 	printf("Player set to: %ld\n",player);
 
-	//HAED_GLOBAL_ACTION_INF=NULL;
+	//GLOBAL_HAED_ACTION_INF=NULL;
 }
 
 //REMOVE OBJECT FROM LEVEL EDITOR
@@ -138,7 +138,7 @@ void haed_level_editor_active_object_remove_from_draw_area(GtkWidget *widget,gpo
 	
 	if(obj)
 	{
-		EksParent *curLevel=haed_programinfo_get_current_level(HAED_GLOBAL_INFORMATION.firstProgram->program);
+		EksParent *curLevel=haed_programinfo_get_current_level(GLOBAL_HAED_INFORMATION.firstProgram->program);
 		EksParent *firstUnit=haed_unitlist_get_positions(curLevel)->firstChild;//curLevel->firstUnit->firstChild;
 		haed_unitlist_remove(firstUnit,obj);
 		
@@ -167,7 +167,7 @@ void haed_level_editor_active_object_popup_menu(GtkWidget *widget,GdkEvent *even
 	
 	if(thisObj==NULL)
 	{
-		thisObj=eks_parent_custom_get(HAED_GLOBAL_INFORMATION.levelEditorSelectedUnits,0);
+		thisObj=eks_parent_custom_get(GLOBAL_HAED_INFORMATION.levelEditorSelectedUnits,0);
 		buttonOrOnField=0;
 	}
 	
@@ -176,16 +176,16 @@ void haed_level_editor_active_object_popup_menu(GtkWidget *widget,GdkEvent *even
 	GtkMenuListInner placedObject;
 	GtkMenuListInner playerType;
 
-	if(MAIN_ActiveObjectMenu!=NULL)
+	if(GLOBAL_MAIN_ACTIVE_OBJECT_MENU!=NULL)
 	{
-		gtk_widget_destroy(MAIN_ActiveObjectMenu);
-		MAIN_ActiveObjectMenu=NULL;
+		gtk_widget_destroy(GLOBAL_MAIN_ACTIVE_OBJECT_MENU);
+		GLOBAL_MAIN_ACTIVE_OBJECT_MENU=NULL;
 	}
 	
 	//the side widget is NOT selected
 	if(!buttonOrOnField)
 	{
-		placedObject=(GtkMenuListInner){"Remove",haed_level_editor_active_object_remove_from_draw_area,HAED_GLOBAL_INFORMATION.levelEditorSelectedUnits};
+		placedObject=(GtkMenuListInner){"Remove",haed_level_editor_active_object_remove_from_draw_area,GLOBAL_HAED_INFORMATION.levelEditorSelectedUnits};
 	}
 	else
 	{
@@ -210,7 +210,7 @@ void haed_level_editor_active_object_popup_menu(GtkWidget *widget,GdkEvent *even
 	}
 	
 	//general stuff
-	GtkMenuListInner MAIN_ActiveObjectMenuList[]=
+	GtkMenuListInner GLOBAL_MAIN_ACTIVE_OBJECT_MENUList[]=
 	{
 		{"Movement",NULL,NULL,
 		(GtkMenuListInner[]){
@@ -227,10 +227,10 @@ void haed_level_editor_active_object_popup_menu(GtkWidget *widget,GdkEvent *even
 		placedObject
 	};
 
-	MAIN_ActiveObjectMenu=gtk_menu_new_from_list(MAIN_ActiveObjectMenuList,sizeof(MAIN_ActiveObjectMenuList)/sizeof(MAIN_ActiveObjectMenuList[0]));
-	gtk_widget_show_all(MAIN_ActiveObjectMenu);
+	GLOBAL_MAIN_ACTIVE_OBJECT_MENU=gtk_menu_new_from_list(GLOBAL_MAIN_ACTIVE_OBJECT_MENUList,sizeof(GLOBAL_MAIN_ACTIVE_OBJECT_MENUList)/sizeof(GLOBAL_MAIN_ACTIVE_OBJECT_MENUList[0]));
+	gtk_widget_show_all(GLOBAL_MAIN_ACTIVE_OBJECT_MENU);
 	
-	CreatePopupMenu(MAIN_ActiveObjectMenu,event);
+	CreatePopupMenu(GLOBAL_MAIN_ACTIVE_OBJECT_MENU,event);
 }
 //==============================================
 
@@ -248,13 +248,13 @@ void SetCurrentLayoutObjectPointer(GtkWidget *widget,gpointer data)
 {
 	b_debug_message("set layout pointer");
 
-	if(HAED_GLOBAL_INFORMATION.levelEditorSelectedSideBarWidget!=NULL && widget!=HAED_GLOBAL_INFORMATION.levelEditorSelectedSideBarWidget)
+	if(GLOBAL_HAED_INFORMATION.levelEditorSelectedSideBarWidget!=NULL && widget!=GLOBAL_HAED_INFORMATION.levelEditorSelectedSideBarWidget)
 	{
-		gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(HAED_GLOBAL_INFORMATION.levelEditorSelectedSideBarWidget),0);
-		HAED_GLOBAL_INFORMATION.levelEditorSelectedSideBarWidget=NULL;
+		gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(GLOBAL_HAED_INFORMATION.levelEditorSelectedSideBarWidget),0);
+		GLOBAL_HAED_INFORMATION.levelEditorSelectedSideBarWidget=NULL;
 	}
-	HAED_GLOBAL_INFORMATION.levelEditorSelectedSideBarWidget=widget;
-	EksParent *temp=g_object_get_data(G_OBJECT(HAED_GLOBAL_INFORMATION.levelEditorSelectedSideBarWidget),"haed_object");
+	GLOBAL_HAED_INFORMATION.levelEditorSelectedSideBarWidget=widget;
+	EksParent *temp=g_object_get_data(G_OBJECT(GLOBAL_HAED_INFORMATION.levelEditorSelectedSideBarWidget),"haed_object");
 	
 	b_debug_message("set pointer to:%s",temp->name);
 }
@@ -284,20 +284,20 @@ gboolean haed_level_editor_signal_draw(GtkWidget *widget, cairo_t *cr, gpointer 
 		widgetWidth=gtk_widget_get_allocated_width(widget);
 		widgetHeight=gtk_widget_get_allocated_height(widget);
 		
-		curLevel=haed_programinfo_get_current_level(HAED_GLOBAL_INFORMATION.firstProgram->program);
+		curLevel=haed_programinfo_get_current_level(GLOBAL_HAED_INFORMATION.firstProgram->program);
 	}
 	else
 	{
-		widgetWidth=SCREEN_WIDTH*1.3;
-		widgetHeight=SCREEN_HEIGHT*1.3;
+		widgetWidth=GLOBAL_SCREEN_WIDTH*1.3;
+		widgetHeight=GLOBAL_SCREEN_HEIGHT*1.3;
 		
 		cairo_scale(cr, (double)gtk_widget_get_allocated_width(widget)/widgetWidth, (double)gtk_widget_get_allocated_height(widget)/widgetHeight);
 		
 		curLevel=data;
 	}
 	
-	MARGIN_SCREEN_WIDTH=widgetWidth-SCREEN_WIDTH>0?(widgetWidth-SCREEN_WIDTH)/2:MARGIN_SCREEN_WIDTH_MIN;
-	MARGIN_SCREEN_HEIGHT=widgetHeight-SCREEN_HEIGHT>0?(widgetHeight-SCREEN_HEIGHT)/2:MARGIN_SCREEN_HEIGHT_MIN;
+	GLOBAL_MARGIN_SCREEN_WIDTH=widgetWidth-GLOBAL_SCREEN_WIDTH>0?(widgetWidth-GLOBAL_SCREEN_WIDTH)/2:GLOBAL_MARGIN_SCREEN_WIDTH_MIN;
+	GLOBAL_MARGIN_SCREEN_HEIGHT=widgetHeight-GLOBAL_SCREEN_HEIGHT>0?(widgetHeight-GLOBAL_SCREEN_HEIGHT)/2:GLOBAL_MARGIN_SCREEN_HEIGHT_MIN;
 	
 	cairo_rectangle(cr,0,0,widgetWidth,widgetHeight);
 	
@@ -319,11 +319,11 @@ gboolean haed_level_editor_signal_draw(GtkWidget *widget, cairo_t *cr, gpointer 
 	cairo_set_source_rgba (cr, 0.9, 0.9, 0.9, 1.0);
 	cairo_fill (cr);
 	//draw the area that will be shown
-	cairo_rectangle(cr,MARGIN_SCREEN_WIDTH-PLACER_SCREEN_RANGE_X,MARGIN_SCREEN_HEIGHT-PLACER_SCREEN_RANGE_Y,SCREEN_WIDTH,SCREEN_HEIGHT);
+	cairo_rectangle(cr,GLOBAL_MARGIN_SCREEN_WIDTH-GLOBAL_PLACER_SCREEN_RANGE_X,GLOBAL_MARGIN_SCREEN_HEIGHT-GLOBAL_PLACER_SCREEN_RANGE_Y,GLOBAL_SCREEN_WIDTH,GLOBAL_SCREEN_HEIGHT);
 	cairo_set_source_rgba (cr, (double)bRed/255, (double)bGreen/255, (double)bBlue/255, 1.0);
 	cairo_fill (cr);
 	
-	//b_tm("GOT_HERE! %p %d",HAED_GLOBAL_INFORMATION.firstProgram->program,haed_trigghandler_count_objects(ACTIVE_OBJECT_S));
+	//b_tm("GOT_HERE! %p %d",GLOBAL_HAED_INFORMATION.firstProgram->program,haed_trigghandler_count_objects(GLOBAL_ACTIVE_OBJECT_S));
 	
 	EksParent *firstUnit=NULL;
 	
@@ -342,7 +342,7 @@ gboolean haed_level_editor_signal_draw(GtkWidget *widget, cairo_t *cr, gpointer 
 	{
 		EksParent *unitObject=eks_parent_custom_get(loopUnit,0);
 		
-		gdk_cairo_set_source_pixbuf(cr,eks_parent_custom_get(unitObject,HAED_OBJECT_IMAGEBUFF),haed_unit_get_coord_x(loopUnit)-PLACER_SCREEN_RANGE_X+MARGIN_SCREEN_WIDTH,haed_unit_get_coord_y(loopUnit)-PLACER_SCREEN_RANGE_Y+MARGIN_SCREEN_HEIGHT);
+		gdk_cairo_set_source_pixbuf(cr,eks_parent_custom_get(unitObject,HAED_OBJECT_IMAGEBUFF),haed_unit_get_coord_x(loopUnit)-GLOBAL_PLACER_SCREEN_RANGE_X+GLOBAL_MARGIN_SCREEN_WIDTH,haed_unit_get_coord_y(loopUnit)-GLOBAL_PLACER_SCREEN_RANGE_Y+GLOBAL_MARGIN_SCREEN_HEIGHT);
 	
 		cairo_paint (cr);
 		cairo_fill (cr);
@@ -396,7 +396,7 @@ gboolean haed_level_editor_signal_draw(GtkWidget *widget, cairo_t *cr, gpointer 
 void haed_level_editor_signal_event(GtkWidget *widget,GdkEvent *event,gpointer data)
 {
 	//b_tm("event");
-	EksParent *curLevel=haed_programinfo_get_current_level(HAED_GLOBAL_INFORMATION.firstProgram->program);
+	EksParent *curLevel=haed_programinfo_get_current_level(GLOBAL_HAED_INFORMATION.firstProgram->program);
 	EksParent *positions=haed_unitlist_get_positions(curLevel);
 	EksParent *firstUnit=positions->firstChild;
 
@@ -415,13 +415,13 @@ void haed_level_editor_signal_event(GtkWidget *widget,GdkEvent *event,gpointer d
 				
 				GdkPixbuf *objimagebuff=eks_parent_custom_get((EksParent*)eks_parent_custom_get(loopUnit,0),HAED_OBJECT_IMAGEBUFF);
 				
-				if((double)(currX-PLACER_SCREEN_RANGE_X+MARGIN_SCREEN_WIDTH)<=event->motion.x && (double)(currX-PLACER_SCREEN_RANGE_X+MARGIN_SCREEN_WIDTH+gdk_pixbuf_get_width(objimagebuff))>=event->motion.x && 
-					(double)(currY-PLACER_SCREEN_RANGE_Y+MARGIN_SCREEN_HEIGHT)<=event->motion.y && (double)(currY-PLACER_SCREEN_RANGE_Y+MARGIN_SCREEN_HEIGHT+gdk_pixbuf_get_height(objimagebuff))>=event->motion.y)
+				if((double)(currX-GLOBAL_PLACER_SCREEN_RANGE_X+GLOBAL_MARGIN_SCREEN_WIDTH)<=event->motion.x && (double)(currX-GLOBAL_PLACER_SCREEN_RANGE_X+GLOBAL_MARGIN_SCREEN_WIDTH+gdk_pixbuf_get_width(objimagebuff))>=event->motion.x && 
+					(double)(currY-GLOBAL_PLACER_SCREEN_RANGE_Y+GLOBAL_MARGIN_SCREEN_HEIGHT)<=event->motion.y && (double)(currY-GLOBAL_PLACER_SCREEN_RANGE_Y+GLOBAL_MARGIN_SCREEN_HEIGHT+gdk_pixbuf_get_height(objimagebuff))>=event->motion.y)
 				{
 					gtk_widget_grab_focus(widget);
 					
 					//temp solution, should support multiple objects
-					HAED_GLOBAL_INFORMATION.levelEditorSelectedUnits=loopUnit;
+					GLOBAL_HAED_INFORMATION.levelEditorSelectedUnits=loopUnit;
 				
 					if(event->button.button==3)
 					{
@@ -443,7 +443,7 @@ void haed_level_editor_signal_event(GtkWidget *widget,GdkEvent *event,gpointer d
 	}
 	
 	
-	if(HAED_GLOBAL_INFORMATION.levelEditorSelectedUnits && event->type==GDK_KEY_PRESS)
+	if(GLOBAL_HAED_INFORMATION.levelEditorSelectedUnits && event->type==GDK_KEY_PRESS)
 	{
 		int px=0,py=0;
 		
@@ -456,7 +456,7 @@ void haed_level_editor_signal_event(GtkWidget *widget,GdkEvent *event,gpointer d
 		if(event->key.keyval==GDK_KEY_Right)
 			px=1;
 		
-		EksParent *currUnit=HAED_GLOBAL_INFORMATION.levelEditorSelectedUnits;
+		EksParent *currUnit=GLOBAL_HAED_INFORMATION.levelEditorSelectedUnits;
 		
 		EksParent *xParent=eks_parent_get_child_from_type(currUnit,0,EKS_PARENT_TYPE_VALUE);
 		EksParent *yParent=eks_parent_get_child_from_type(currUnit,1,EKS_PARENT_TYPE_VALUE);
@@ -471,7 +471,7 @@ void haed_level_editor_signal_event(GtkWidget *widget,GdkEvent *event,gpointer d
 	{
 		if(MOV_OBJECT[0]!=-1)
 		{
-			EksParent *currUnit=HAED_GLOBAL_INFORMATION.levelEditorSelectedUnits;
+			EksParent *currUnit=GLOBAL_HAED_INFORMATION.levelEditorSelectedUnits;
 			
 			EksParent *xParent=eks_parent_get_child_from_type(currUnit,0,EKS_PARENT_TYPE_VALUE);
 			EksParent *yParent=eks_parent_get_child_from_type(currUnit,1,EKS_PARENT_TYPE_VALUE);
@@ -507,31 +507,31 @@ void haed_level_editor_signal_event(GtkWidget *widget,GdkEvent *event,gpointer d
 		}
 		
 		//for the output of objects
-		if(HAED_GLOBAL_INFORMATION.levelEditorSelectedSideBarWidget!=NULL && gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(HAED_GLOBAL_INFORMATION.levelEditorSelectedSideBarWidget)))
+		if(GLOBAL_HAED_INFORMATION.levelEditorSelectedSideBarWidget!=NULL && gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(GLOBAL_HAED_INFORMATION.levelEditorSelectedSideBarWidget)))
 		{
 			
-			if(HAED_GLOBAL_INFORMATION.levelEditorSelectedSideBarWidget)
-				haed_unitlist_add(positions,(EksParent*)g_object_get_data(G_OBJECT(HAED_GLOBAL_INFORMATION.levelEditorSelectedSideBarWidget),"haed_object"),(int)event->motion.x-MARGIN_SCREEN_WIDTH+PLACER_SCREEN_RANGE_X,(int)event->motion.y-MARGIN_SCREEN_HEIGHT+PLACER_SCREEN_RANGE_Y);
+			if(GLOBAL_HAED_INFORMATION.levelEditorSelectedSideBarWidget)
+				haed_unitlist_add(positions,(EksParent*)g_object_get_data(G_OBJECT(GLOBAL_HAED_INFORMATION.levelEditorSelectedSideBarWidget),"haed_object"),(int)event->motion.x-GLOBAL_MARGIN_SCREEN_WIDTH+GLOBAL_PLACER_SCREEN_RANGE_X,(int)event->motion.y-GLOBAL_MARGIN_SCREEN_HEIGHT+GLOBAL_PLACER_SCREEN_RANGE_Y);
 			
 			if(event->button.button==1)
 			{
-				gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(HAED_GLOBAL_INFORMATION.levelEditorSelectedSideBarWidget),0);
-				HAED_GLOBAL_INFORMATION.levelEditorSelectedSideBarWidget=NULL;
+				gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(GLOBAL_HAED_INFORMATION.levelEditorSelectedSideBarWidget),0);
+				GLOBAL_HAED_INFORMATION.levelEditorSelectedSideBarWidget=NULL;
 			}
 			
 			gtk_widget_queue_draw(GLOBAL_LEVEL_EDITOR_DRAWING_AREA);
 		}
 	}
 	//unfocus?
-	//gtk_widget_grab_focus(MAIN_WINDOW);
+	//gtk_widget_grab_focus(GLOBAL_MAIN_WINDOW);
 }
 
 void haed_update_event_editor_placer(GtkRange *range,gpointer  user_data)
 {
 	gtk_widget_queue_draw(GLOBAL_LEVEL_EDITOR_DRAWING_AREA);
 	
-	PLACER_SCREEN_RANGE_X=((gtk_range_get_value(GTK_RANGE(MAIN_LevelEditor_Scrollbars[1]))*abs(MARGIN_SCREEN_WIDTH*2+SCREEN_WIDTH-gtk_widget_get_allocated_width(GLOBAL_LEVEL_EDITOR_DRAWING_AREA)))/100);
-	PLACER_SCREEN_RANGE_Y=((gtk_range_get_value(GTK_RANGE(MAIN_LevelEditor_Scrollbars[0]))*abs(MARGIN_SCREEN_HEIGHT*2+SCREEN_HEIGHT-gtk_widget_get_allocated_height(GLOBAL_LEVEL_EDITOR_DRAWING_AREA)))/100);
+	GLOBAL_PLACER_SCREEN_RANGE_X=((gtk_range_get_value(GTK_RANGE(GLOBAL_MAIN_LEVEL_EDITOR_SCROLLBARS[1]))*abs(GLOBAL_MARGIN_SCREEN_WIDTH*2+GLOBAL_SCREEN_WIDTH-gtk_widget_get_allocated_width(GLOBAL_LEVEL_EDITOR_DRAWING_AREA)))/100);
+	GLOBAL_PLACER_SCREEN_RANGE_Y=((gtk_range_get_value(GTK_RANGE(GLOBAL_MAIN_LEVEL_EDITOR_SCROLLBARS[0]))*abs(GLOBAL_MARGIN_SCREEN_HEIGHT*2+GLOBAL_SCREEN_HEIGHT-gtk_widget_get_allocated_height(GLOBAL_LEVEL_EDITOR_DRAWING_AREA)))/100);
 	
-	//printf("%f %f\n",PLACER_SCREEN_RANGE_X,PLACER_SCREEN_RANGE_Y);
+	//printf("%f %f\n",GLOBAL_PLACER_SCREEN_RANGE_X,GLOBAL_PLACER_SCREEN_RANGE_Y);
 }

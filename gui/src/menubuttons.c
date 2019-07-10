@@ -20,7 +20,7 @@
 //MISC BUTTONS SECOND ROW
 void DefineButtonsMenuGui(void)
 {
-	GtkWidget *titlebar=gtk_window_get_titlebar(GTK_WINDOW(MAIN_WINDOW));
+	GtkWidget *titlebar=gtk_window_get_titlebar(GTK_WINDOW(GLOBAL_MAIN_WINDOW));
 
 /*	MAIN_MidSectWidgets=gtk_box_new(GTK_ORIENTATION_HORIZONTAL,1);*/
 			//QUICK SAVE & LOAD & NEW - BUTTONS
@@ -129,5 +129,5 @@ void DefineButtonsMenuGui(void)
 			gtk_header_bar_pack_end(GTK_HEADER_BAR(titlebar),runLevelButton);
 			
 			
-/*		gtk_box_pack_start(GTK_BOX(MAIN_Box),MAIN_MidSectWidgets,0,1,0);*/
+/*		gtk_box_pack_start(GTK_BOX(GLOBAL_MAIN_BOX),MAIN_MidSectWidgets,0,1,0);*/
 }

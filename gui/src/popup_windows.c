@@ -20,12 +20,12 @@
 //NEW CONDITION WINDOW
 void NewCondition(GtkWidget *widget,gpointer data)
 {
-	ConWindow = gtk_window_new (GTK_WINDOW_TOPLEVEL);
-	gtk_window_set_title(GTK_WINDOW(ConWindow), "New Condition");
-	gtk_window_set_default_size(GTK_WINDOW(ConWindow), 300, 200);
-	g_signal_connect (GTK_WIDGET (ConWindow), "destroy",G_CALLBACK (DestroyWindowOnly), MAIN_ConditionsBox);
+	GLOBAL_CONDITIONS_WINDOW = gtk_window_new (GTK_WINDOW_TOPLEVEL);
+	gtk_window_set_title(GTK_WINDOW(GLOBAL_CONDITIONS_WINDOW), "New Condition");
+	gtk_window_set_default_size(GTK_WINDOW(GLOBAL_CONDITIONS_WINDOW), 300, 200);
+	g_signal_connect (GTK_WIDGET (GLOBAL_CONDITIONS_WINDOW), "destroy",G_CALLBACK (DestroyWindowOnly), GLOBAL_MAIN_CONDITIONS_BOX);
 
-	gtk_container_add(GTK_CONTAINER(ConWindow),MAIN_ConditionsBox);
+	gtk_container_add(GTK_CONTAINER(GLOBAL_CONDITIONS_WINDOW),GLOBAL_MAIN_CONDITIONS_BOX);
 	
-	gtk_widget_show_all(ConWindow);
+	gtk_widget_show_all(GLOBAL_CONDITIONS_WINDOW);
 }
