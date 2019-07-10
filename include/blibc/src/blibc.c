@@ -788,7 +788,7 @@ int b_is_file(char *fileName)
 	@return
 		void
 */
-void SaveFile_tl(char *Name, char *Text,size_t textlen)
+void save_file_tl(char *Name, char *Text,size_t textlen)
 {
 	FILE *fp;
 	

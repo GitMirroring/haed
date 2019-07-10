@@ -23,11 +23,9 @@
 */
 #pragma once
 
-/*
-TODO:
-GÖR OM TILL B-LIB
+#ifndef USE_BLIBC
+#define USE_BLIBC
 
-*/
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -100,10 +98,14 @@ char **b_explode_char_vector_tl(char *text,int textLength,int *returnLength,cons
 int b_is_dir(char *fileName);
 int b_is_file(char *fileName);
 
-void SaveFile_tl(char *Name, char *Text,size_t textlen);
+void save_file_tl(char *Name, char *Text,size_t textlen);
+#define save_file(name,text) save_file_tl(name,text,strlen(text)) 
+
 char *get_file_contents(char *filename,long *contentsLength);
 char *get_file_type(const char *filename);
 
 int *GetIntVector(char* text,int *returnL);
 
 float *GetFloatVector(char* text,int *returnL);
+
+#endif

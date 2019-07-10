@@ -571,7 +571,7 @@ void haed_save_program(char *fileName)
 	/*
 	if(textHaedTextFile!=NULL)
 	{
-		SaveFile("./../hattis/program.haed",textHaedTextFile);
+		save_file("./../hattis/program.haed",textHaedTextFile);
 	}
 	else
 	{
@@ -727,7 +727,7 @@ void haed_run(GtkWidget *widget,gpointer data)
 		
 		asprintf(&generated_filename,"%s/program.c",GLOBAL_HAED_PGD_PATH);
 		
-		SaveFile(generated_filename,GeneratedFile);
+		save_file(generated_filename,GeneratedFile);
 		
 		system(makecommand);
 	}

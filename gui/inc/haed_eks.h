@@ -32,10 +32,6 @@ extern const char *MOV_TYPES[2];
 
 void haed_visual_add_all_objects(EksParent *programParent);
 
-void save_file_tl(char *Name, char *Text,size_t textlen);
-
-#define SaveFile(name,text) save_file_tl(name,text,strlen(text)) 
-
 char *zip_get_file_contents(char *filename,struct zip *z,struct zip_stat *st,int *contentsLength);
 
 char *get_file_contents(char *filename,long *contentsLength);
