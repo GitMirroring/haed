@@ -925,7 +925,7 @@ GtkWidget *haed_triggers_create_popup_from_eks_description(EksParent *object, Gt
 		{
 			//delete
 			GtkWidget *menu_item=gtk_menu_item_new_with_label("Remove action");
-			g_signal_connect(menu_item, "activate",G_CALLBACK(funct),haed_triggers_remove_action);
+			g_signal_connect(menu_item, "activate",G_CALLBACK(haed_triggers_remove_action),NULL);
 			gtk_menu_shell_append(GTK_MENU_SHELL(popup_menu), menu_item);
 		}
 	
