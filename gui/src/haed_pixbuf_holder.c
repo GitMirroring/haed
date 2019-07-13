@@ -144,12 +144,13 @@ void haed_pixbufholder_fix_object(EksParent *holder, const char *holderObjName, 
 		{
 			if(strcmp(loopUnit->name,holderObjName)==0)
 			{
-				haed_trigghandler_add_object(loopUnit);
+/*				haed_trigghandler_add_object(loopUnit);*/
 				eks_parent_custom_set(loopUnit,holder,HAED_OBJECT_BUFFHOLDER);
 				b_tm("GOT IT!");
 				haed_object_set_imagebuff_from_bufholder(loopUnit);
 				haed_object_set_level_editor_icons(loopUnit);
-				haed_object_set_trigger_icons(loopUnit);
+/*				haed_object_set_trigger_icons(loopUnit);*/
+///TODO OBJ_UPD
 			}
 		}
 	}eks_parent_foreach_child_end(activeParent,loopUnit);

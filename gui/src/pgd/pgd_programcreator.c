@@ -90,13 +90,13 @@ char* haed_generate_c_program_file(EksParent *tempEksParent,EksParent *gameOrLev
 	//generate screen width
 	char *screenWidthStr=b_int_to_string(screenWidth);
 
-	g_string_append_printf(output,"//Program screen width\nconst int GLOBAL_SCREEN_WIDTH=%s;\n",screenWidthStr);
+	g_string_append_printf(output,"//Program screen width\nconst int SCREEN_WIDTH=%s;\n",screenWidthStr);
 	free(screenWidthStr);
 	
 	//generate screen width
 	char *screenHeightStr=b_int_to_string(screenHeight);
 	
-	g_string_append_printf(output,"//Program screen height\nconst int GLOBAL_SCREEN_HEIGHT=%s;\n\n",screenHeightStr);
+	g_string_append_printf(output,"//Program screen height\nconst int SCREEN_HEIGHT=%s;\n\n",screenHeightStr);
 	free(screenHeightStr);
 	
 	//define all active objects

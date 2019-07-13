@@ -17,6 +17,9 @@
 */
 #pragma once
 
+#ifndef HAED_EKS_SOURCE
+#define HAED_EKS_SOURCE
+
 #include "includes.h"
 
 /*
@@ -31,29 +34,15 @@ extern const char *MOV_TYPES[2];
 #endif
 
 void haed_visual_add_all_objects(EksParent *programParent);
-
+void haed_visual_clean_other(void);
 char *zip_get_file_contents(char *filename,struct zip *z,struct zip_stat *st,int *contentsLength);
-
-char *get_file_contents(char *filename,long *contentsLength);
-
-EksParent *haed_eks_generate_program_parent(int compress);
-
-void haed_eks_set_triggers_from_parent(EksParent *program);
-
-void haed_eks_set_objects_from_parent(EksParent *AOEksParent);
-
+void haed_eks_set_objects_from_parent(EksParent *rootParent);
 int haed_open_filetype_hft(char *filename);
-
-int haed_open_filetype_eks_program(char *filename);
-
 void haed_clean_everything(GtkWidget *widget,gpointer data);
-
 void haed_load_program(GtkWidget *widget,gpointer data);
-
 void haed_save_program(char *fileName);
-
 void haed_gui_save_as(GtkWidget *widget,gpointer data);
-
 void haed_gui_save(GtkWidget *widget,gpointer data);
-
 void haed_run(GtkWidget *widget,gpointer data);
+
+#endif

@@ -249,7 +249,7 @@ int main(int argc, char *argv[])
 	gtk_container_add(GTK_CONTAINER(GLOBAL_MAIN_WINDOW),GLOBAL_MAIN_BOX);
 
 	haed_storyboard_visual_reset(GLOBAL_HAED_INFORMATION.firstProgram->program);
-	haed_triggers_visual_reset();
+	haed_triggers_visual_update();
 	haed_object_list_visual_reset();
 	
 	gtk_widget_show_all(GLOBAL_MAIN_WINDOW);

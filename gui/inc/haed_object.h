@@ -17,6 +17,9 @@
 */
 #pragma once
 
+#ifndef HAED_OBJECT_SOURCE
+#define HAED_OBJECT_SOURCE
+
 #include "includes.h"
 
 //UiActiveObject
@@ -73,21 +76,15 @@ typedef enum HaedObjectCustomData{
 }HaedObjectCustomData;
 
 void haed_object_add_eks_parent_to_gui(char *name,EksParent *holder,const char *type);
-
-void haed_object_add_trigger_std(char *name,EksParent *holder,const char *type);
-
-void haed_object_set_imagebuff_from_bufholder(EksParent *thisObject);
 void haed_object_set_level_editor_icons(EksParent *thisObject);
-void haed_object_set_trigger_icons(EksParent *thisObject);
-
-char *haed_object_get_string(EksParent *object, const char *assignparam);
-void haed_object_set_string(EksParent *object, const char *assignparam,const char *setparam, int delete);
-
-intptr_t haed_object_get_int(EksParent *object, const char *assignparam);
-void haed_object_set_int(EksParent *object, const char *assignparam,int setparam, int delete);
-
-double haed_object_get_double(EksParent *object, const char *assignparam);
-void haed_object_set_double(EksParent *object, const char *assignparam,double setparam, int delete);
-
+void haed_object_set_imagebuff_from_bufholder(EksParent *thisObject);
+char *haed_object_get_string(EksParent *object,const char *assignparam);
+void haed_object_set_string(EksParent *object,const char *assignparam,const char *setparam,int delete);
+intptr_t haed_object_get_int(EksParent *object,const char *assignparam);
+void haed_object_set_int(EksParent *object,const char *assignparam,int setparam,int delete);
+double haed_object_get_double(EksParent *object,const char *assignparam);
+void haed_object_set_double(EksParent *object,const char *assignparam,double setparam,int delete);
 void haed_object_list_visual_init(void);
 void haed_object_list_visual_reset(void);
+
+#endif

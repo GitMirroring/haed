@@ -35,9 +35,10 @@ void haed_visual_add_all_objects(EksParent *programParent)
 	{
 		if(eks_parent_compare_type(loopUnit,EKS_PARENT_TYPE_VALUE))
 		{
-			haed_trigghandler_add_object(loopUnit);
+/*			haed_trigghandler_add_object(loopUnit);*/
 			haed_object_set_level_editor_icons(loopUnit);
-			haed_object_set_trigger_icons(loopUnit);
+/*			haed_object_set_trigger_icons(loopUnit);*/
+///TODO OBJ_UPD
 		}
 	}eks_parent_foreach_child_end(activeParent,loopUnit);
 }
@@ -87,105 +88,6 @@ char *zip_get_file_contents(char *filename,struct zip *z,struct zip_stat *st,int
 	zip_fclose(f);
 	
 	return contents;
-}
-
-/**
-	Used by lexca to extract a list of objects found
-	
-	@param str
-		used from function
-	@param type
-		type returned
-	@param inparam
-		a structure list, see below
-*/
-static int haed_eks_lexca_get_unit_data(const char *str,LexcaStrType type, size_t index,void *user_data)
-{
-	void **inparam=user_data;
-	intptr_t pos=(intptr_t)inparam[0];
-
-	if(type==LEXCA_TYPE_IDENTIFIER)
-	{
-		inparam[pos]=g_strdup(str);
-		
-		inparam[0]=(void*)(pos+1);
-	}
-	
-	return 0;
-}
-
-/**
-	Load triggers from a parent structure. This will load all triggers, and add them to the global structure.
-
-	@param program
-		the parent structure to load from
-*/
-void haed_eks_set_triggers_from_parent(EksParent *program)
-{
-	b_tm("%s",eks_parent_dump_text(program));
-	EksParent *curLevel=haed_programinfo_get_current_level(program);
-
-	EksParent *mapConditions=eks_parent_get_child_from_name(curLevel,"triggers");
-
-	TriggerHandler *thishandler=GLOBAL_HAED_TRIGGER_HANDLER;
-
-	if(!(mapConditions && thishandler))
-	{
-		b_error_message("no map conditions or triggers to modify!");
-		return;
-	}
-	
-	b_tm("GETTING TRIGGERS! %ld %s",eks_parent_get_child_amount(mapConditions),eks_parent_dump_text(curLevel));
-
-	for(int i=0;i<eks_parent_get_child_amount(mapConditions);i++)
-	{
-		EksParent *conditionEksParent=eks_parent_get_child(mapConditions,i);
-		
-		b_tm("thisname: %s\n",conditionEksParent->name);
-
-		EksParent *condition=conditionEksParent;
-		haed_triggers_insert_row(GLOBAL_HAED_TRIGGER_GRID,condition);
-
-		//for setting the buttons correctly
-		//go through all condition actions
-		for(int j=0;j<eks_parent_get_child_amount(conditionEksParent);j++)
-		{
-			char *actionString=eks_parent_get_string(eks_parent_get_child(conditionEksParent,j));
-			
-			b_tm("actionString: %s",actionString);
-			
-			//
-			void *inout[]={(void*)(intptr_t)1,NULL,NULL};
-			
-			lexca_for_each(actionString,haed_eks_lexca_get_unit_data,inout);
-			
-			//should get a list of objects
-			char *firstFunctionName=inout[1];
-			char *unitListString=inout[2];
-
-			//to find the object
-			for(int k=0;k<thishandler->columnAmount;k++)
-			{
-				EksParent *theObject=thishandler->objects[k];
-				
-				if(theObject)
-				{
-					if(strcmp(theObject->upperEksParent->name,GLOBAL_ACTIVE_OBJECT_S)==0)
-					{
-						//if it found the object
-						if(strcmp(theObject->name,unitListString)==0)
-						{
-							haed_triggers_add_visual_for_action(thishandler->row[thishandler->rowAmount-1]->ActionButtons[k],actionString);
-						}
-					}
-					else if(strcmp(theObject->name,GLOBAL_TRIGGERS_STORY_S)==0 && strcmp(firstFunctionName,"SET_LEVEL")==0)
-					{
-						haed_triggers_add_visual_for_action(thishandler->row[thishandler->rowAmount-1]->ActionButtons[k],actionString);
-					}
-				}
-			}
-		}
-	}
 }
 
 /**
@@ -276,7 +178,7 @@ int haed_open_filetype_hft(char *filename)
 	
 	EksParent *gameEksParent=NULL;
 	
-	haed_triggers_visual_reset();
+/*	haed_triggers_visual_reset();*/
 	
 	z = zip_open(filename, 0, &err);
 	
@@ -301,6 +203,7 @@ int haed_open_filetype_hft(char *filename)
 		zip_fread(f, contents, st->size);
 		
 		gameEksParent=eks_parent_parse_text(contents,"Program");
+		GLOBAL_HAED_INFORMATION.firstProgram->program=gameEksParent;
 		
 		haed_eks_set_objects_from_parent(gameEksParent);
 		
@@ -393,7 +296,7 @@ int haed_open_filetype_hft(char *filename)
 			}
 		}
 		
-		haed_eks_set_triggers_from_parent(gameEksParent);
+/*		haed_eks_set_triggers_from_parent(gameEksParent);*/
 		
 		//b_tm("→→→%s\n%d\n%d",contents,strlen(contents),st->size);
 		
@@ -401,11 +304,10 @@ int haed_open_filetype_hft(char *filename)
 		
 		//And close the archive
 		zip_close(z);
-		
-		GLOBAL_HAED_INFORMATION.firstProgram->program=gameEksParent;
 	}
 	
 	haed_storyboard_visual_reset(gameEksParent);
+	haed_triggers_visual_update();
 	
 	b_tm("DONE LOADING!");
 	

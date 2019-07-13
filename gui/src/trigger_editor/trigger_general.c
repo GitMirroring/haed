@@ -17,10 +17,202 @@
 */
 #include "includes.h"
 
+static void haed_object_set_trigger_icons(EksParent *thisObject)
+{
+	GdkPixbuf *imagebuff=eks_parent_custom_get(thisObject,HAED_OBJECT_IMAGEBUFF);
+	//set the icon
+	GdkPixbuf *iconbuff=gdk_pixbuf_scale_simple(imagebuff,32,32,GDK_INTERP_NEAREST);
+	
+	GtkWidget *triggerMenuWidget=gtk_toggle_button_new();
+	GtkWidget *triggerButtonWidget=gtk_button_new();
+	GtkWidget *triggerTopWidget=gtk_toggle_button_new();
+
+	g_signal_connect(triggerButtonWidget,"clicked",G_CALLBACK(haed_get_object_from_selection_object_select),(void*)thisObject);
+	g_object_set_data(G_OBJECT(triggerMenuWidget),"object_struct",thisObject);
+	g_signal_connect(triggerMenuWidget, "button_press_event",G_CALLBACK(trigger_conditions_on_click),"STD_OBJECT");
+
+	gtk_button_set_image(GTK_BUTTON(triggerButtonWidget),gtk_image_new_from_pixbuf(iconbuff));
+	gtk_button_set_image(GTK_BUTTON(triggerMenuWidget),gtk_image_new_from_pixbuf(iconbuff));
+	gtk_button_set_image(GTK_BUTTON(triggerTopWidget),gtk_image_new_from_pixbuf(iconbuff));
+	
+	gtk_box_pack_start(GTK_BOX(GLOBAL_MAIN_GET_OBJECT_BOX),triggerButtonWidget,0,0,0);
+	
+	gtk_box_pack_start(GTK_BOX(GLOBAL_MAIN_CONDITIONS_BOX),triggerMenuWidget,0,0,0);
+
+	int curpos=haed_triggerhandler_get_pos_from_object(thisObject);
+
+	b_tm("curpos %d",curpos);
+	//for the top action objects
+	gtk_grid_attach(GTK_GRID(GLOBAL_HAED_TRIGGER_GRID),triggerTopWidget,curpos+3,1,1,1);
+	gtk_widget_show_all(triggerTopWidget);
+	
+	eks_parent_custom_set(thisObject,triggerMenuWidget,HAED_OBJECT_TRIGGER_MENU_WIDGET);
+	eks_parent_custom_set(thisObject,triggerButtonWidget,HAED_OBJECT_TRIGGER_BUTTON_WIDGET);
+	eks_parent_custom_set(thisObject,triggerTopWidget,HAED_OBJECT_TRIGGER_TOP_WIDGET);
+	g_object_unref(iconbuff);
+}
+
+/**
+	Adding trigger object
+*/
+static void haed_object_add_trigger_std(char *name,EksParent *holder,const char *type)
+{
+	EksParent *thisObject;
+	GdkPixbuf *iconbuff=NULL;
+	
+	b_tm("ADDING OBJECT %s",name);
+	
+	thisObject=eks_parent_new(name,EKS_PARENT_TYPE_VALUE,NULL,NULL);
+	
+	eks_parent_custom_set(thisObject,holder,HAED_OBJECT_BUFFHOLDER);
+	
+	haed_trigghandler_add_object(thisObject);
+
+	GtkWidget *triggerMenuWidget,*triggerTopWidget;
+	
+	//only create the widgets to display it along triggers and to make a condition from it
+	triggerMenuWidget=gtk_toggle_button_new();
+	triggerTopWidget=gtk_toggle_button_new();
+	
+	g_object_set_data(G_OBJECT(triggerMenuWidget),"object_struct",thisObject);
+	
+	if(type==GLOBAL_TRIGGERS_SPECIAL_S)
+	{
+		iconbuff=gdk_pixbuf_new_from_file("./images/event_editor/special_conditions.png",NULL);
+		g_signal_connect(triggerMenuWidget, "button_press_event",G_CALLBACK(trigger_conditions_on_click),"STD_SPECIAL");
+	}
+	else if(type==GLOBAL_TRIGGERS_SOUND_S)
+	{
+		iconbuff=gdk_pixbuf_new_from_file("./images/event_editor/sound.png",NULL);
+		g_signal_connect(triggerMenuWidget, "button_press_event",G_CALLBACK(trigger_conditions_on_click),"STD_SOUND");
+	}
+	else if(type==GLOBAL_TRIGGERS_STORY_S)
+	{
+		iconbuff=gdk_pixbuf_new_from_file("./images/event_editor/storyboard_controls.png",NULL);
+		g_signal_connect(triggerMenuWidget, "button_press_event",G_CALLBACK(trigger_conditions_on_click),"STD_STORYBOARD");
+	}
+	else if(type==GLOBAL_TRIGGERS_INPUT_S)
+	{
+		iconbuff=gdk_pixbuf_new_from_file("./images/event_editor/input.png",NULL);
+		g_signal_connect(triggerMenuWidget, "button_press_event",G_CALLBACK(trigger_conditions_on_click),"STD_INPUT");
+	}
+
+	gtk_button_set_image(GTK_BUTTON(triggerMenuWidget),gtk_image_new_from_pixbuf(iconbuff));
+	gtk_button_set_image(GTK_BUTTON(triggerTopWidget),gtk_image_new_from_pixbuf(iconbuff));
+	
+	gtk_box_pack_start(GTK_BOX(GLOBAL_MAIN_CONDITIONS_BOX),triggerMenuWidget,0,0,0);
+
+	int curpos=haed_triggerhandler_get_pos_from_object(thisObject);
+	b_tm("curpos %d",curpos);
+	//for the top action objects
+	gtk_grid_attach(GTK_GRID(GLOBAL_HAED_TRIGGER_GRID),triggerTopWidget,curpos+3,1,1,1);
+	
+	gtk_widget_show_all(triggerTopWidget);
+}
+
+/**
+	Used by lexca to extract a list of objects found
+	
+	@param str
+		used from function
+	@param type
+		type returned
+	@param inparam
+		a structure list, see below
+*/
+static int haed_eks_lexca_get_unit_data(const char *str,LexcaStrType type, size_t index,void *user_data)
+{
+	void **inparam=user_data;
+	intptr_t pos=(intptr_t)inparam[0];
+
+	if(type==LEXCA_TYPE_IDENTIFIER)
+	{
+		inparam[pos]=g_strdup(str);
+		
+		inparam[0]=(void*)(pos+1);
+	}
+	
+	return 0;
+}
+
+/**
+	Load triggers from a parent structure. This will load all triggers, and add them to the global structure.
+
+	@param program
+		the parent structure to load from
+*/
+static void haed_eks_set_triggers_from_parent(EksParent *program)
+{
+	b_tm("%s",eks_parent_dump_text(program));
+	EksParent *curLevel=haed_programinfo_get_current_level(program);
+
+	EksParent *mapConditions=eks_parent_get_child_from_name(curLevel,"triggers");
+
+	TriggerHandler *thishandler=GLOBAL_HAED_TRIGGER_HANDLER;
+
+	if(!(mapConditions && thishandler))
+	{
+		b_error_message("no map conditions or triggers to modify!");
+		return;
+	}
+	
+	b_tm("GETTING TRIGGERS! %ld %s",eks_parent_get_child_amount(mapConditions),eks_parent_dump_text(curLevel));
+
+	for(int i=0;i<eks_parent_get_child_amount(mapConditions);i++)
+	{
+		EksParent *conditionEksParent=eks_parent_get_child(mapConditions,i);
+		
+		b_tm("thisname: %s\n",conditionEksParent->name);
+
+		EksParent *condition=conditionEksParent;
+		haed_triggers_insert_row(GLOBAL_HAED_TRIGGER_GRID,condition);
+
+		//for setting the buttons correctly
+		//go through all condition actions
+		for(int j=0;j<eks_parent_get_child_amount(conditionEksParent);j++)
+		{
+			char *actionString=eks_parent_get_string(eks_parent_get_child(conditionEksParent,j));
+			
+			b_tm("actionString: %s",actionString);
+			
+			//
+			void *inout[]={(void*)(intptr_t)1,NULL,NULL};
+			
+			lexca_for_each(actionString,haed_eks_lexca_get_unit_data,inout);
+			
+			//should get a list of objects
+			char *firstFunctionName=inout[1];
+			char *unitListString=inout[2];
+
+			//to find the object
+			for(int k=0;k<thishandler->columnAmount;k++)
+			{
+				EksParent *theObject=thishandler->objects[k];
+				
+				if(theObject)
+				{
+					if(strcmp(theObject->upperEksParent->name,GLOBAL_ACTIVE_OBJECT_S)==0)
+					{
+						//if it found the object
+						if(strcmp(theObject->name,unitListString)==0)
+						{
+							haed_triggers_add_visual_for_action(thishandler->row[thishandler->rowAmount-1]->ActionButtons[k],actionString);
+						}
+					}
+					else if(strcmp(theObject->name,GLOBAL_TRIGGERS_STORY_S)==0 && strcmp(firstFunctionName,"SET_LEVEL")==0)
+					{
+						haed_triggers_add_visual_for_action(thishandler->row[thishandler->rowAmount-1]->ActionButtons[k],actionString);
+					}
+				}
+			}
+		}
+	}
+}
+
 /**
 	This function is supposed to initiate the entire GLOBAL_HAED_TRIGGER_GRID.
 */
-void haed_triggers_visual_init(void)
+static void haed_triggers_visual_init(void)
 {
 	//Define the box for the conditionswindow
 	GLOBAL_MAIN_CONDITIONS_BOX=gtk_box_new(GTK_ORIENTATION_HORIZONTAL,1);
@@ -44,13 +236,35 @@ void haed_triggers_visual_init(void)
 	gtk_box_pack_start(GTK_BOX(GLOBAL_HAED_TRIGGER_BOX),GLOBAL_HAED_TRIGGER_GRID,0,0,0);
 
 	haed_object_add_trigger_std((char*)GLOBAL_TRIGGERS_SPECIAL_S,NULL,GLOBAL_TRIGGERS_SPECIAL_S);
-	b_tm("ADDED ONE");
 	haed_object_add_trigger_std((char*)GLOBAL_TRIGGERS_SOUND_S,NULL,GLOBAL_TRIGGERS_SOUND_S);
 	haed_object_add_trigger_std((char*)GLOBAL_TRIGGERS_STORY_S,NULL,GLOBAL_TRIGGERS_STORY_S);
 	haed_object_add_trigger_std((char*)GLOBAL_TRIGGERS_INPUT_S,NULL,GLOBAL_TRIGGERS_INPUT_S);
+	
+	///UPDATE OBJECTS
+	if(GLOBAL_HAED_INFORMATION.firstProgram && GLOBAL_HAED_INFORMATION.firstProgram->program)
+	{
+		printf("got first program:: %p\n",GLOBAL_HAED_INFORMATION.firstProgram);
+	
+		EksParent *objectsParent=eks_parent_get_child_from_name(GLOBAL_HAED_INFORMATION.firstProgram->program,"objects");
+		EksParent *activeParent=eks_parent_get_child_from_name(objectsParent,"active");
+		
+		printf("got first program2:: %p\n",activeParent);
+		
+		eks_parent_foreach_child_start(activeParent,loopUnit)
+		{
+			if(eks_parent_compare_type(loopUnit,EKS_PARENT_TYPE_VALUE))
+			{
+				printf("got first program3:: %s\n",loopUnit->name);
+				haed_trigghandler_add_object(loopUnit);
+				haed_object_set_trigger_icons(loopUnit);
+			}
+		}eks_parent_foreach_child_end(activeParent,loopUnit);
+		
+		haed_eks_set_triggers_from_parent(GLOBAL_HAED_INFORMATION.firstProgram->program);
+	}
 }
 
-void haed_triggers_visual_destroy(void)
+static void haed_triggers_visual_destroy(void)
 {
 	//Define the box for the conditionswindow
 	if(GLOBAL_MAIN_CONDITIONS_BOX)
@@ -67,7 +281,7 @@ void haed_triggers_visual_destroy(void)
 /**
 	Needs to be run before the eksparent is read
 */
-void haed_triggers_visual_reset(void)
+void haed_triggers_visual_update(void)
 {
 	haed_trigghandler_clean();
 	b_tm("free ok");
@@ -79,20 +293,16 @@ void haed_triggers_visual_reset(void)
 	haed_triggers_visual_init();
 	b_tm("add objects to triggers");
 	
-	//b_tm("visual init ok");
-	//haed_eks_set_triggers_from_parent(program);
-	
 	gtk_widget_show_all(GLOBAL_HAED_TRIGGER_GRID);
 }
 
-//never tested
-void haed_triggers_visual_reload(void)
-{
-	haed_triggers_visual_reset();
-	b_tm("visual destroy ok");
-
-	haed_eks_set_triggers_from_parent(GLOBAL_HAED_INFORMATION.firstProgram->program);
-}
+/*//never tested*/
+/*void haed_triggers_visual_reload(void)*/
+/*{*/
+/*	haed_eks_set_triggers_from_parent(GLOBAL_HAED_INFORMATION.firstProgram->program);*/
+/*	*/
+/*	haed_triggers_visual_reset();*/
+/*}*/
 
 void haed_triggers_remove_condition_press(GtkWidget *widget, gpointer data)
 {
@@ -164,7 +374,7 @@ static void haed_triggers_change_object(GtkWidget *widget, gpointer data)
 	
 	printf("changed condition to:: %s\n",new_condition_str);
 	
-	haed_triggers_visual_reload();
+	haed_triggers_visual_update();
 }
 
 static void haed_triggers_change_object_destroy(GtkWidget *widget, gpointer data)
