@@ -48,6 +48,7 @@ void haed_top_menu_init(void)
 			
 			GtkWidget *label = gtk_label_new_with_mnemonic(_("_New"));
 			//gtk_entry_set_icon_from_icon_name (GTK_ENTRY(label),GTK_ENTRY_ICON_PRIMARY,"document-new");
+			g_signal_connect (documentNewMenuItem, "activate",G_CALLBACK (haed_new_program), NULL);
 			gtk_box_pack_start( GTK_BOX( hbox ), label, FALSE, FALSE, 2 );
 			
 			/*

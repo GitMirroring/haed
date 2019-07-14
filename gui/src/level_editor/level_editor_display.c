@@ -56,6 +56,33 @@ int create_popup_menu(GtkWidget *menu,GdkEvent *event)
 	}
 	return 0;
 }
+
+/**
+	Add all objects visually to the different areas in the current ''level''?
+	
+	@todo
+		move this elsewhere?
+
+	@param programParent
+		programparent to read from
+*/
+void haed_level_editor_update(void)
+{
+	if(GLOBAL_HAED_INFORMATION.firstProgram && GLOBAL_HAED_INFORMATION.firstProgram->program)
+	{
+		EksParent *objectsParent=eks_parent_get_child_from_name(GLOBAL_HAED_INFORMATION.firstProgram->program,"objects");
+		EksParent *activeParent=eks_parent_get_child_from_name(objectsParent,"active");
+		
+		eks_parent_foreach_child_start(activeParent,loopUnit)
+		{
+			if(eks_parent_compare_type(loopUnit,EKS_PARENT_TYPE_VALUE))
+			{
+				haed_object_set_level_editor_icons(loopUnit);
+			}
+		}eks_parent_foreach_child_end(activeParent,loopUnit);
+	}
+}
+
 //===================EDIT ACTIVE OBJECT MENU=====================
 //SELECT MOVEMENT WINDOW
 void haed_select_movement_active_object_button(GtkWidget *widget,gpointer data)

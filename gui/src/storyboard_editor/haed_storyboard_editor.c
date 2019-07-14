@@ -29,7 +29,7 @@ void haed_storyboard_change_level(GtkWidget *widget, gpointer data)
 	
 	//we dont need to reset the storyboard
 	haed_object_list_visual_reset();
-	haed_visual_add_all_objects(GLOBAL_HAED_INFORMATION.firstProgram->program);
+	haed_level_editor_update();
 	
 	haed_triggers_visual_update();
 	

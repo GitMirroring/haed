@@ -18,38 +18,6 @@
 #include "includes.h"
 
 /**
-	Add all objects visually to the different areas in the current ''level''?
-	
-	@todo
-		move this elsewhere?
-
-	@param programParent
-		programparent to read from
-*/
-void haed_visual_add_all_objects(EksParent *programParent)
-{
-	EksParent *objectsParent=eks_parent_get_child_from_name(programParent,"objects");
-	EksParent *activeParent=eks_parent_get_child_from_name(objectsParent,"active");
-	
-	eks_parent_foreach_child_start(activeParent,loopUnit)
-	{
-		if(eks_parent_compare_type(loopUnit,EKS_PARENT_TYPE_VALUE))
-		{
-/*			haed_trigghandler_add_object(loopUnit);*/
-			haed_object_set_level_editor_icons(loopUnit);
-/*			haed_object_set_trigger_icons(loopUnit);*/
-///TODO OBJ_UPD
-		}
-	}eks_parent_foreach_child_end(activeParent,loopUnit);
-}
-
-//move this elsewhere?
-void haed_visual_clean_other(void)
-{
-	
-}
-
-/**
 	Get file contents from zipfile.
 	
 	@todo 
@@ -307,6 +275,7 @@ int haed_open_filetype_hft(char *filename)
 	}
 	
 	haed_storyboard_visual_reset(gameEksParent);
+	haed_level_editor_update();
 	haed_triggers_visual_update();
 	
 	b_tm("DONE LOADING!");
@@ -322,29 +291,19 @@ int haed_open_filetype_hft(char *filename)
 	@param input NO_FREE
 		the input data
 */
-void haed_clean_everything(GtkWidget *widget,gpointer data)
+void haed_clean_everything(void)
 {
-	GtkWidget *dialog;
+	eks_parent_destroy(GLOBAL_HAED_INFORMATION.firstProgram->program,TRUE);
+	GLOBAL_HAED_INFORMATION.firstProgram->program=haed_programinfo_init("untitled");
+	haed_storyboard_visual_reset(GLOBAL_HAED_INFORMATION.firstProgram->program);
+	haed_triggers_visual_update();
+	haed_object_list_visual_reset();
+}
 
-	dialog = gtk_file_chooser_dialog_new (_("Open Project"),GTK_WINDOW(GLOBAL_MAIN_WINDOW),GTK_FILE_CHOOSER_ACTION_OPEN,_("_Cancel"), GTK_RESPONSE_CANCEL,_("_Open"), GTK_RESPONSE_ACCEPT,NULL);
-
-	if(gtk_dialog_run (GTK_DIALOG (dialog)) == GTK_RESPONSE_ACCEPT)
-	{
-		g_autofree char *tmp_filename=gtk_file_chooser_get_filename(GTK_FILE_CHOOSER(dialog));
-		haed_global_filename_set(tmp_filename);
-		
-		g_autofree char *extension=get_file_type(GLOBAL_CURRENT_FILE_NAME);
-		
-		b_tm("FileExtension=%s\n",extension);
-
-		if(g_strcmp0(extension,"hft")==0)
-		{
-			haed_open_filetype_hft(GLOBAL_CURRENT_FILE_NAME);
-		}
-	}
-
-	gtk_widget_destroy (dialog);
-
+void haed_new_program(GtkWidget *widget,gpointer data)
+{
+	b_tm("New program\n");
+	haed_clean_everything();
 }
 
 /**
