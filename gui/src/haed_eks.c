@@ -75,7 +75,7 @@ void haed_eks_set_objects_from_parent(EksParent *rootParent)
 	haed_programinfo_set_current_level(rootParent,currLevelParent);
 	
 	TriggerHandler *thandler=calloc(1,sizeof(TriggerHandler));
-	eks_parent_custom_set(currLevelParent,thandler,0);
+	eks_parent_custom_set(currLevelParent,HAED_LEVEL_TRIGGHANDLER,thandler);
 
 	//set linkage for all position objects
 	eks_parent_foreach_child_start(levelsParent,thisLevel)
@@ -96,7 +96,8 @@ void haed_eks_set_objects_from_parent(EksParent *rootParent)
 				
 							if(strcmp(loopUnit->name,loopObject->name)==0)
 							{
-								eks_parent_custom_set(loopUnit,loopObject,0);
+								eks_parent_custom_set(loopUnit,HAED_POS_OBJECT_DECLARE,loopObject);
+								eks_parent_custom_set(loopUnit,HAED_POS_OBJECT_MARKED,HAED_UNIT_IS_UNMARKED);
 							}
 						}
 					}eks_parent_foreach_child_end(AOEksParent,loopObject);

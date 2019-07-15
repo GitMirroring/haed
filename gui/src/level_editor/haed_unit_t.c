@@ -28,8 +28,8 @@ void haed_unitlist_add(EksParent *firstUnit, EksParent *object, int x,int y)
 
 	EksParent *unit=eks_parent_add_child(firstUnit,object->name,EKS_PARENT_TYPE_VALUE,NULL);
 	
-	eks_parent_custom_set(unit,object,0);
-	eks_parent_custom_set(unit,HAED_UNIT_IS_UNMARKED,1);
+	eks_parent_custom_set(unit,HAED_POS_OBJECT_DECLARE,object);
+	eks_parent_custom_set(unit,HAED_POS_OBJECT_MARKED,HAED_UNIT_IS_UNMARKED);
 	
 	eks_parent_add_child(unit,x,EKS_PARENT_TYPE_VALUE,NULL);
 	eks_parent_add_child(unit,y,EKS_PARENT_TYPE_VALUE,NULL);

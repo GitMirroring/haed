@@ -27,28 +27,20 @@ extern char *PROGRAM_DIR;
 extern char *PROGRAM_DIR_IMG;
 #endif
 
+typedef enum HaedLevelInformation{
+	HAED_LEVEL_TRIGGHANDLER
+}HaedLevelInformation;
+
 void haed_set_storyboard_mode(GtkWidget *widget,gpointer   data);
-
 void haed_set_level_editor_mode(GtkWidget *widget,gpointer   data);
-
 void haed_set_event_editor_mode(GtkWidget *widget,gpointer   data);
-
 void haed_update_event_editor_grid(GtkWidget *widget,gpointer data);
-
 int create_popup_menu(GtkWidget *menu,GdkEvent *event);
-
 void haed_select_movement_active_object_button(GtkWidget *widget,gpointer data);
-
 void haed_select_player_active_object_button(GtkWidget *widget,gpointer data);
-
 void haed_level_editor_active_object_remove_from_draw_area(GtkWidget *widget,gpointer data);
-
 void haed_level_editor_active_object_popup_menu(GtkWidget *widget,GdkEvent *event, gpointer data);
-
 void haed_set_current_layout_object_pointer(GtkWidget *widget,gpointer data);
-
 gboolean haed_level_editor_signal_draw(GtkWidget *widget, cairo_t *cr, gpointer data);
-
 void haed_level_editor_signal_event(GtkWidget *widget,GdkEvent *event,gpointer data);
-
 void haed_update_event_editor_placer(GtkRange *range,gpointer  user_data);

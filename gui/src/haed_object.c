@@ -36,7 +36,7 @@ void haed_object_add_eks_parent_to_gui(char *name,EksParent *holder,const char *
 	
 	thisObject=eks_parent_add_child(activeObjects,name,EKS_PARENT_TYPE_VALUE,NULL);
 	
-	eks_parent_custom_set(thisObject,holder,HAED_OBJECT_BUFFHOLDER);
+	eks_parent_custom_set(thisObject,HAED_OBJECT_BUFFHOLDER,holder);
 	
 	haed_trigghandler_add_object(thisObject);
 	
@@ -71,7 +71,7 @@ void haed_object_set_level_editor_icons(EksParent *thisObject)
 	gtk_box_pack_start(GTK_BOX(GLOBAL_MAIN_LEVEL_EDITOR_LIST_OBJECTS),drawMenuWidget,0,0,0);
 	gtk_widget_show_all(drawMenuWidget);
 	
-	eks_parent_custom_set(thisObject,drawMenuWidget,HAED_OBJECT_DRAW_MENU_WIDGET);
+	eks_parent_custom_set(thisObject,HAED_OBJECT_DRAW_MENU_WIDGET,drawMenuWidget);
 	
 	g_object_unref(iconbuff);
 }
@@ -96,7 +96,7 @@ void haed_object_set_imagebuff_from_bufholder(EksParent *thisObject)
 	//get only the corner for the icon
 	GdkPixbuf *imagebuff=gdk_pixbuf_new(GDK_COLORSPACE_RGB,1,8,framewidth,frameheight);
 	gdk_pixbuf_copy_area(testPixbuf,framex,framey,framewidth,frameheight,imagebuff,0,0);
-	eks_parent_custom_set(thisObject,imagebuff,HAED_OBJECT_IMAGEBUFF);
+	eks_parent_custom_set(thisObject,HAED_OBJECT_IMAGEBUFF,imagebuff);
 }
 
 

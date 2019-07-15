@@ -21,8 +21,13 @@
 
 #define haed_unit_is_marked(obj) (obj->params & 1)
 
-#define HAED_UNIT_IS_UNMARKED 0
-#define HAED_UNIT_IS_MARKED 1
+typedef enum HaedPosObjectCustomData{
+	HAED_POS_OBJECT_DECLARE,
+	HAED_POS_OBJECT_MARKED
+}HaedPosObjectCustomData;
+
+#define HAED_UNIT_IS_UNMARKED ((void*)(intptr_t)0)
+#define HAED_UNIT_IS_MARKED ((void*)(intptr_t)1)
 
 /*
 typedef struct _EksParent

@@ -23,6 +23,7 @@
 
 static int GLOBAL_DRAG_BOX_POS[4]={-1,-1,-1,-1};
 static int MOV_OBJECT[2]={-1,-1};
+static int JUST_MARKED=0;
 
 void haed_set_storyboard_mode(GtkWidget *widget,gpointer   data)
 {
@@ -286,6 +287,45 @@ void haed_set_current_layout_object_pointer(GtkWidget *widget,gpointer data)
 	b_debug_message("set pointer to:%s",temp->name);
 }
 
+static void haed_level_get_dimensions(int pos_a_x, int pos_a_y, int pos_b_x, int pos_b_y, int *pos_top_left_x, int *pos_top_left_y, int *width, int *height)
+{
+	if(GLOBAL_DRAG_BOX_POS[2]-GLOBAL_DRAG_BOX_POS[0]<0 && GLOBAL_DRAG_BOX_POS[3]-GLOBAL_DRAG_BOX_POS[1]<0)
+	{
+		*pos_top_left_x=GLOBAL_DRAG_BOX_POS[2];
+		*pos_top_left_y=GLOBAL_DRAG_BOX_POS[3];
+		*width=GLOBAL_DRAG_BOX_POS[0]-GLOBAL_DRAG_BOX_POS[2];
+		*height=GLOBAL_DRAG_BOX_POS[1]-GLOBAL_DRAG_BOX_POS[3];
+	}
+	else if(GLOBAL_DRAG_BOX_POS[2]-GLOBAL_DRAG_BOX_POS[0]>0 && GLOBAL_DRAG_BOX_POS[3]-GLOBAL_DRAG_BOX_POS[1]>0)
+	{
+		*pos_top_left_x=GLOBAL_DRAG_BOX_POS[0];
+		*pos_top_left_y=GLOBAL_DRAG_BOX_POS[1];
+		*width=GLOBAL_DRAG_BOX_POS[2]-GLOBAL_DRAG_BOX_POS[0];
+		*height=GLOBAL_DRAG_BOX_POS[3]-GLOBAL_DRAG_BOX_POS[1];
+	}
+	else if(GLOBAL_DRAG_BOX_POS[2]-GLOBAL_DRAG_BOX_POS[0]<0 && GLOBAL_DRAG_BOX_POS[3]-GLOBAL_DRAG_BOX_POS[1]>0)
+	{
+		*pos_top_left_x=GLOBAL_DRAG_BOX_POS[2];
+		*pos_top_left_y=GLOBAL_DRAG_BOX_POS[1];
+		*width=GLOBAL_DRAG_BOX_POS[0]-GLOBAL_DRAG_BOX_POS[2];
+		*height=GLOBAL_DRAG_BOX_POS[3]-GLOBAL_DRAG_BOX_POS[1];
+	}
+	else if(GLOBAL_DRAG_BOX_POS[2]-GLOBAL_DRAG_BOX_POS[0]>0 && GLOBAL_DRAG_BOX_POS[3]-GLOBAL_DRAG_BOX_POS[1]<0)
+	{
+		*pos_top_left_x=GLOBAL_DRAG_BOX_POS[0];
+		*pos_top_left_y=GLOBAL_DRAG_BOX_POS[3];
+		*width=GLOBAL_DRAG_BOX_POS[2]-GLOBAL_DRAG_BOX_POS[0];
+		*height=GLOBAL_DRAG_BOX_POS[1]-GLOBAL_DRAG_BOX_POS[3];
+	}
+	else
+	{
+		*pos_top_left_x=0;
+		*pos_top_left_y=0;
+		*width=0;
+		*height=0;
+	}
+}
+
 /**
 	Drawing events
 
@@ -352,51 +392,44 @@ gboolean haed_level_editor_signal_draw(GtkWidget *widget, cairo_t *cr, gpointer 
 	
 	//b_tm("GOT_HERE! %p %d",GLOBAL_HAED_INFORMATION.firstProgram->program,haed_trigghandler_count_objects(GLOBAL_ACTIVE_OBJECT_S));
 	
-	EksParent *firstUnit=NULL;
-	
-	if(curLevel)
-		firstUnit=haed_unitlist_get_positions(curLevel)->firstChild;//curLevel->firstUnit->firstChild;
-	
-	if(!firstUnit)
-	{
-		//b_error_message("No first child?");
-		goto skip_draw;
-	}
-	
-	EksParent *loopUnit=firstUnit;
+	EksParent *firstUnit=haed_unitlist_get_positions(curLevel);
 
-	do
+	eks_parent_foreach_child_start(firstUnit,loopUnit)
 	{
 		EksParent *unitObject=eks_parent_custom_get(loopUnit,0);
+		GdkPixbuf *obj_pixbuff=eks_parent_custom_get(unitObject,HAED_OBJECT_IMAGEBUFF);
 		
-		gdk_cairo_set_source_pixbuf(cr,eks_parent_custom_get(unitObject,HAED_OBJECT_IMAGEBUFF),haed_unit_get_coord_x(loopUnit)-GLOBAL_PLACER_SCREEN_RANGE_X+GLOBAL_MARGIN_SCREEN_WIDTH,haed_unit_get_coord_y(loopUnit)-GLOBAL_PLACER_SCREEN_RANGE_Y+GLOBAL_MARGIN_SCREEN_HEIGHT);
+		int obj_x=haed_unit_get_coord_x(loopUnit);
+		int obj_y=haed_unit_get_coord_y(loopUnit);
+		int frame_width=gdk_pixbuf_get_width(obj_pixbuff);
+		int frame_height=gdk_pixbuf_get_height(obj_pixbuff);
+		
+		void *is_marked=eks_parent_custom_get(loopUnit,HAED_POS_OBJECT_MARKED);
+		
+		if(is_marked==HAED_UNIT_IS_MARKED)
+		{
+			cairo_rectangle(cr,obj_x-GLOBAL_PLACER_SCREEN_RANGE_X+GLOBAL_MARGIN_SCREEN_WIDTH-2, obj_y-GLOBAL_PLACER_SCREEN_RANGE_Y+GLOBAL_MARGIN_SCREEN_HEIGHT-2,
+				            frame_width+4, frame_height+4);
+			cairo_set_source_rgba (cr, 0, 0, 0,0.5);
+			cairo_fill (cr);
+		}
+		
+		gdk_cairo_set_source_pixbuf(cr,obj_pixbuff,obj_x-GLOBAL_PLACER_SCREEN_RANGE_X+GLOBAL_MARGIN_SCREEN_WIDTH,obj_y-GLOBAL_PLACER_SCREEN_RANGE_Y+GLOBAL_MARGIN_SCREEN_HEIGHT);
 	
 		cairo_paint (cr);
 		cairo_fill (cr);
-	
-		loopUnit=loopUnit->nextChild;
-	}while(loopUnit!=firstUnit);
-
-	skip_draw:
+		
+	}eks_parent_foreach_child_end(firstUnit,loopUnit);
 	
 	if(GLOBAL_DRAG_BOX_POS[0]!=-1)
 	{
-		if(GLOBAL_DRAG_BOX_POS[2]-GLOBAL_DRAG_BOX_POS[0]<0 && GLOBAL_DRAG_BOX_POS[3]-GLOBAL_DRAG_BOX_POS[1]<0)
-		{
-			cairo_rectangle(cr,GLOBAL_DRAG_BOX_POS[2],GLOBAL_DRAG_BOX_POS[3],GLOBAL_DRAG_BOX_POS[0]-GLOBAL_DRAG_BOX_POS[2],GLOBAL_DRAG_BOX_POS[1]-GLOBAL_DRAG_BOX_POS[3]);
-		}
-		else if(GLOBAL_DRAG_BOX_POS[2]-GLOBAL_DRAG_BOX_POS[0]>0 && GLOBAL_DRAG_BOX_POS[3]-GLOBAL_DRAG_BOX_POS[1]>0)
-		{
-			cairo_rectangle(cr,GLOBAL_DRAG_BOX_POS[0],GLOBAL_DRAG_BOX_POS[1],GLOBAL_DRAG_BOX_POS[2]-GLOBAL_DRAG_BOX_POS[0],GLOBAL_DRAG_BOX_POS[3]-GLOBAL_DRAG_BOX_POS[1]);
-		}
-		else if(GLOBAL_DRAG_BOX_POS[2]-GLOBAL_DRAG_BOX_POS[0]<0 && GLOBAL_DRAG_BOX_POS[3]-GLOBAL_DRAG_BOX_POS[1]>0)
-		{
-			cairo_rectangle(cr,GLOBAL_DRAG_BOX_POS[2],GLOBAL_DRAG_BOX_POS[1],GLOBAL_DRAG_BOX_POS[0]-GLOBAL_DRAG_BOX_POS[2],GLOBAL_DRAG_BOX_POS[3]-GLOBAL_DRAG_BOX_POS[1]);
-		}
-		else if(GLOBAL_DRAG_BOX_POS[2]-GLOBAL_DRAG_BOX_POS[0]>0 && GLOBAL_DRAG_BOX_POS[3]-GLOBAL_DRAG_BOX_POS[1]<0)
-		{
-			cairo_rectangle(cr,GLOBAL_DRAG_BOX_POS[0],GLOBAL_DRAG_BOX_POS[3],GLOBAL_DRAG_BOX_POS[2]-GLOBAL_DRAG_BOX_POS[0],GLOBAL_DRAG_BOX_POS[1]-GLOBAL_DRAG_BOX_POS[3]);
-		}
+		int box_pos_top_left_x=0;
+		int box_pos_top_left_y=0;
+		int box_width=0;
+		int box_height=0;
+		haed_level_get_dimensions(GLOBAL_DRAG_BOX_POS[0],GLOBAL_DRAG_BOX_POS[1],GLOBAL_DRAG_BOX_POS[2],GLOBAL_DRAG_BOX_POS[3],&box_pos_top_left_x,&box_pos_top_left_y,&box_width,&box_height);
+	
+		cairo_rectangle(cr,box_pos_top_left_x,box_pos_top_left_y,box_width,box_height);
 		
 		//b_tm("HIT!");
 		
@@ -406,6 +439,91 @@ gboolean haed_level_editor_signal_draw(GtkWidget *widget, cairo_t *cr, gpointer 
 	}
 	
 	return 1;
+}
+
+int haed_level_editor_move_marked_relative_shift(int shift_x,int shift_y)
+{
+	EksParent *curLevel=haed_programinfo_get_current_level(GLOBAL_HAED_INFORMATION.firstProgram->program);
+	EksParent *positions=haed_unitlist_get_positions(curLevel);
+	
+	eks_parent_foreach_child_start(positions,loopUnit)
+	{
+		void *is_marked=eks_parent_custom_get(loopUnit,HAED_POS_OBJECT_MARKED);
+		
+		if(is_marked==HAED_UNIT_IS_MARKED)
+		{
+			EksParent *x_parent=eks_parent_get_child_from_type(loopUnit,0,EKS_PARENT_TYPE_VALUE);
+			EksParent *y_parent=eks_parent_get_child_from_type(loopUnit,1,EKS_PARENT_TYPE_VALUE);
+			
+			x_parent->iname+=shift_x;
+			y_parent->iname+=shift_y;
+		}
+	}eks_parent_foreach_child_end(positions,loopUnit);
+	
+	return 0;
+}
+
+int haed_level_editor_move_marked_relative_object(EksParent *object,int pos_x, int pos_y)
+{
+	EksParent *x_parent=eks_parent_get_child_from_type(object,0,EKS_PARENT_TYPE_VALUE);
+	EksParent *y_parent=eks_parent_get_child_from_type(object,1,EKS_PARENT_TYPE_VALUE);
+
+	int obj_now_x=x_parent->iname;
+	int obj_now_y=y_parent->iname;
+	
+	int shift_x=pos_x-obj_now_x;
+	int shift_y=pos_y-obj_now_y;
+
+	haed_level_editor_move_marked_relative_shift(shift_x,shift_y);
+}
+
+int haed_level_editor_reset_all_marked(void)
+{
+	if(JUST_MARKED==0)
+	{
+		EksParent *curLevel=haed_programinfo_get_current_level(GLOBAL_HAED_INFORMATION.firstProgram->program);
+		EksParent *positions=haed_unitlist_get_positions(curLevel);
+		
+		eks_parent_foreach_child_start(positions,loopUnit)
+		{
+			eks_parent_custom_set(loopUnit,HAED_POS_OBJECT_MARKED,HAED_UNIT_IS_UNMARKED);
+		}eks_parent_foreach_child_end(positions,loopUnit);
+	}
+	return 0;
+}
+
+///TODO
+int haed_level_editor_mark_objects(GdkEvent *event, int box_top_x, int box_top_y, int box_width, int box_height)
+{
+	haed_level_editor_reset_all_marked();
+
+	b_tm("mark release3 :: %d %d -> %d %d",box_top_x,box_top_y,box_width,box_height);
+	
+	EksParent *curLevel=haed_programinfo_get_current_level(GLOBAL_HAED_INFORMATION.firstProgram->program);
+	EksParent *positions=haed_unitlist_get_positions(curLevel);
+	
+	eks_parent_foreach_child_start(positions,loopUnit)
+	{
+		GdkPixbuf *objimagebuff=eks_parent_custom_get((EksParent*)eks_parent_custom_get(loopUnit,0),HAED_OBJECT_IMAGEBUFF);
+/*		EksParent *holder=eks_parent_custom_get(thisObject,HAED_OBJECT_BUFFHOLDER);*/
+/*		EksParent *buf_settings=eks_parent_get_child(eks_parent_get_child_from_name(eks_parent_get_child_from_name(eks_parent_get_child_from_name(holder,GLOBAL_ANIMATION_STOPPED),"ALL_MIRROR"),"FRAMES"),0);*/
+	
+		int curr_x=haed_unit_get_coord_x(loopUnit);
+		int curr_y=haed_unit_get_coord_y(loopUnit);
+/*		int frame_width=eks_parent_get_int(eks_parent_get_child(buf_settings,2));*/
+/*		int frame_height=eks_parent_get_int(eks_parent_get_child(buf_settings,3));*/
+		int frame_width=gdk_pixbuf_get_width(objimagebuff);
+		int frame_height=gdk_pixbuf_get_height(objimagebuff);
+		
+		if((double)(curr_x-GLOBAL_PLACER_SCREEN_RANGE_X+GLOBAL_MARGIN_SCREEN_WIDTH)>=box_top_x && (double)(curr_x-GLOBAL_PLACER_SCREEN_RANGE_X+GLOBAL_MARGIN_SCREEN_WIDTH+frame_width)<=box_top_x+box_width && 
+			(double)(curr_y-GLOBAL_PLACER_SCREEN_RANGE_Y+GLOBAL_MARGIN_SCREEN_HEIGHT)>=box_top_y && (double)(curr_y-GLOBAL_PLACER_SCREEN_RANGE_Y+GLOBAL_MARGIN_SCREEN_HEIGHT+frame_height)<=box_top_y+box_height)
+		{
+			printf("LOOP_OBJ:: %p marked\n",loopUnit);
+			eks_parent_custom_set(loopUnit,HAED_POS_OBJECT_MARKED,HAED_UNIT_IS_MARKED);
+		}
+	}eks_parent_foreach_child_end(positions,loopUnit);
+	
+	return 0;
 }
 
 /**
@@ -425,48 +543,43 @@ void haed_level_editor_signal_event(GtkWidget *widget,GdkEvent *event,gpointer d
 	//b_tm("event");
 	EksParent *curLevel=haed_programinfo_get_current_level(GLOBAL_HAED_INFORMATION.firstProgram->program);
 	EksParent *positions=haed_unitlist_get_positions(curLevel);
-	EksParent *firstUnit=positions->firstChild;
 
 	if(event->button.type==GDK_BUTTON_PRESS)
 	{
-		if(firstUnit)
+		eks_parent_foreach_child_start(positions,loopUnit)
 		{
-			EksParent *loopUnit=firstUnit;
-
-			do
+			int currX=haed_unit_get_coord_x(loopUnit);
+			int currY=haed_unit_get_coord_y(loopUnit);
+			
+			b_tm("TESTEST: mx=%g my=%g",event->motion.x,event->motion.y);
+			
+			GdkPixbuf *objimagebuff=eks_parent_custom_get((EksParent*)eks_parent_custom_get(loopUnit,0),HAED_OBJECT_IMAGEBUFF);
+			
+			if((double)(currX-GLOBAL_PLACER_SCREEN_RANGE_X+GLOBAL_MARGIN_SCREEN_WIDTH)<=event->motion.x && (double)(currX-GLOBAL_PLACER_SCREEN_RANGE_X+GLOBAL_MARGIN_SCREEN_WIDTH+gdk_pixbuf_get_width(objimagebuff))>=event->motion.x && 
+				(double)(currY-GLOBAL_PLACER_SCREEN_RANGE_Y+GLOBAL_MARGIN_SCREEN_HEIGHT)<=event->motion.y && (double)(currY-GLOBAL_PLACER_SCREEN_RANGE_Y+GLOBAL_MARGIN_SCREEN_HEIGHT+gdk_pixbuf_get_height(objimagebuff))>=event->motion.y)
 			{
-				int currX=haed_unit_get_coord_x(loopUnit);
-				int currY=haed_unit_get_coord_y(loopUnit);
+				gtk_widget_grab_focus(widget);
+				eks_parent_custom_set(loopUnit,HAED_POS_OBJECT_MARKED,HAED_UNIT_IS_MARKED);
+				JUST_MARKED=1;
 				
-				b_tm("TESTEST: mx=%g my=%g",event->motion.x,event->motion.y);
-				
-				GdkPixbuf *objimagebuff=eks_parent_custom_get((EksParent*)eks_parent_custom_get(loopUnit,0),HAED_OBJECT_IMAGEBUFF);
-				
-				if((double)(currX-GLOBAL_PLACER_SCREEN_RANGE_X+GLOBAL_MARGIN_SCREEN_WIDTH)<=event->motion.x && (double)(currX-GLOBAL_PLACER_SCREEN_RANGE_X+GLOBAL_MARGIN_SCREEN_WIDTH+gdk_pixbuf_get_width(objimagebuff))>=event->motion.x && 
-					(double)(currY-GLOBAL_PLACER_SCREEN_RANGE_Y+GLOBAL_MARGIN_SCREEN_HEIGHT)<=event->motion.y && (double)(currY-GLOBAL_PLACER_SCREEN_RANGE_Y+GLOBAL_MARGIN_SCREEN_HEIGHT+gdk_pixbuf_get_height(objimagebuff))>=event->motion.y)
+				//temp solution, should support multiple objects
+				GLOBAL_HAED_INFORMATION.levelEditorSelectedUnits=loopUnit;
+			
+				if(event->button.button==3)
 				{
-					gtk_widget_grab_focus(widget);
-					
-					//temp solution, should support multiple objects
-					GLOBAL_HAED_INFORMATION.levelEditorSelectedUnits=loopUnit;
-				
-					if(event->button.button==3)
-					{
-						haed_level_editor_active_object_popup_menu(NULL,event,NULL);
-						MOV_OBJECT[0]=-1;
-						GLOBAL_DRAG_BOX_POS[0]=-1;
-						return;
-					}
-					else if(event->button.button==1)
-					{
-						MOV_OBJECT[0]=event->motion.x-currX;
-						MOV_OBJECT[1]=event->motion.y-currY;
-					}
+					haed_level_editor_active_object_popup_menu(NULL,event,NULL);
+					MOV_OBJECT[0]=-1;
+/*						b_tm("mark release1 :: %d %d -> %d %d",GLOBAL_DRAG_BOX_POS[0],GLOBAL_DRAG_BOX_POS[1],GLOBAL_DRAG_BOX_POS[2],GLOBAL_DRAG_BOX_POS[3]);*/
+					GLOBAL_DRAG_BOX_POS[0]=-1;
+					return;
 				}
-		
-				loopUnit=loopUnit->nextChild;
-			}while(loopUnit!=firstUnit);
-		}
+				else if(event->button.button==1)
+				{
+					MOV_OBJECT[0]=event->motion.x-currX;
+					MOV_OBJECT[1]=event->motion.y-currY;
+				}
+			}
+		}eks_parent_foreach_child_end(positions,loopUnit);
 	}
 	
 	
@@ -485,11 +598,13 @@ void haed_level_editor_signal_event(GtkWidget *widget,GdkEvent *event,gpointer d
 		
 		EksParent *currUnit=GLOBAL_HAED_INFORMATION.levelEditorSelectedUnits;
 		
-		EksParent *xParent=eks_parent_get_child_from_type(currUnit,0,EKS_PARENT_TYPE_VALUE);
-		EksParent *yParent=eks_parent_get_child_from_type(currUnit,1,EKS_PARENT_TYPE_VALUE);
-		
-		xParent->iname+=px;
-		yParent->iname+=py;
+		gtk_widget_grab_focus(widget);
+/*		EksParent *xParent=eks_parent_get_child_from_type(currUnit,0,EKS_PARENT_TYPE_VALUE);*/
+/*		EksParent *yParent=eks_parent_get_child_from_type(currUnit,1,EKS_PARENT_TYPE_VALUE);*/
+/*		*/
+/*		xParent->iname+=px;*/
+/*		yParent->iname+=py;*/
+		haed_level_editor_move_marked_relative_shift(px,py);
 		
 		gtk_widget_queue_draw(GLOBAL_LEVEL_EDITOR_DRAWING_AREA);
 	}
@@ -500,12 +615,15 @@ void haed_level_editor_signal_event(GtkWidget *widget,GdkEvent *event,gpointer d
 		{
 			EksParent *currUnit=GLOBAL_HAED_INFORMATION.levelEditorSelectedUnits;
 			
-			EksParent *xParent=eks_parent_get_child_from_type(currUnit,0,EKS_PARENT_TYPE_VALUE);
-			EksParent *yParent=eks_parent_get_child_from_type(currUnit,1,EKS_PARENT_TYPE_VALUE);
-			
-			xParent->iname=event->motion.x-MOV_OBJECT[0];
-			yParent->iname=event->motion.y-MOV_OBJECT[1];
+/*			EksParent *xParent=eks_parent_get_child_from_type(currUnit,0,EKS_PARENT_TYPE_VALUE);*/
+/*			EksParent *yParent=eks_parent_get_child_from_type(currUnit,1,EKS_PARENT_TYPE_VALUE);*/
+/*			*/
+/*			xParent->iname=event->motion.x-MOV_OBJECT[0];*/
+/*			yParent->iname=event->motion.y-MOV_OBJECT[1];*/
+/*			*/
+			haed_level_editor_move_marked_relative_object(currUnit,event->motion.x-MOV_OBJECT[0],event->motion.y-MOV_OBJECT[1]);
 			//MOV_OBJECT[0]=-1;
+/*			b_tm("mark release2 :: %d %d -> %d %d",GLOBAL_DRAG_BOX_POS[0],GLOBAL_DRAG_BOX_POS[1],GLOBAL_DRAG_BOX_POS[2],GLOBAL_DRAG_BOX_POS[3]);*/
 			GLOBAL_DRAG_BOX_POS[0]=-1;
 		}
 		else
@@ -519,9 +637,17 @@ void haed_level_editor_signal_event(GtkWidget *widget,GdkEvent *event,gpointer d
 	
 	if(event->button.type==GDK_BUTTON_RELEASE)
 	{
+		int box_pos_top_left_x=0;
+		int box_pos_top_left_y=0;
+		int box_width=0;
+		int box_height=0;
+		haed_level_get_dimensions(GLOBAL_DRAG_BOX_POS[0],GLOBAL_DRAG_BOX_POS[1],GLOBAL_DRAG_BOX_POS[2],GLOBAL_DRAG_BOX_POS[3],&box_pos_top_left_x,&box_pos_top_left_y,&box_width,&box_height);
+	
+		haed_level_editor_mark_objects(event, box_pos_top_left_x,box_pos_top_left_y,box_width,box_height);
 		GLOBAL_DRAG_BOX_POS[0]=-1;
 		MOV_OBJECT[0]=-1;
 		gtk_widget_queue_draw(GLOBAL_LEVEL_EDITOR_DRAWING_AREA);
+		JUST_MARKED=0;
 	}
 	
 	if(event->button.type==GDK_BUTTON_PRESS)

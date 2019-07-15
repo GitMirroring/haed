@@ -106,7 +106,7 @@ EksParent *haed_pixbufholder_add_animation(EksParent *holder,const char *animati
 
 	GdkPixbuf *customBuf=gdk_pixbuf_copy(inbuf);
 
-	eks_parent_custom_set(parentanimation,customBuf,0);
+	eks_parent_custom_set(parentanimation,HAED_OBJECT_BUFFHOLDER,customBuf);
 	
 	b_tm("customBuf: %s %p %p",animationname,parentanimation,customBuf);
 	
@@ -128,7 +128,7 @@ void haed_pixbufholder_set_animation_from_pixbuf(EksParent *holder,char *animati
 	
 	customBuf=gdk_pixbuf_copy(inbuf);
 	
-	eks_parent_custom_set(thisParent,customBuf,0);
+	eks_parent_custom_set(thisParent,HAED_OBJECT_BUFFHOLDER,customBuf);
 }
 
 void haed_pixbufholder_fix_object(EksParent *holder, const char *holderObjName, EksParent *programParent)
@@ -144,7 +144,7 @@ void haed_pixbufholder_fix_object(EksParent *holder, const char *holderObjName, 
 		{
 			if(strcmp(loopUnit->name,holderObjName)==0)
 			{
-				eks_parent_custom_set(loopUnit,holder,HAED_OBJECT_BUFFHOLDER);
+				eks_parent_custom_set(loopUnit,HAED_OBJECT_BUFFHOLDER,holder);
 				haed_object_set_imagebuff_from_bufholder(loopUnit);
 			}
 		}

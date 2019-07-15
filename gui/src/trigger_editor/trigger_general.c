@@ -46,9 +46,9 @@ static void haed_object_set_trigger_icons(EksParent *thisObject)
 	gtk_grid_attach(GTK_GRID(GLOBAL_HAED_TRIGGER_GRID),triggerTopWidget,curpos+3,1,1,1);
 	gtk_widget_show_all(triggerTopWidget);
 	
-	eks_parent_custom_set(thisObject,triggerMenuWidget,HAED_OBJECT_TRIGGER_MENU_WIDGET);
-	eks_parent_custom_set(thisObject,triggerButtonWidget,HAED_OBJECT_TRIGGER_BUTTON_WIDGET);
-	eks_parent_custom_set(thisObject,triggerTopWidget,HAED_OBJECT_TRIGGER_TOP_WIDGET);
+	eks_parent_custom_set(thisObject,HAED_OBJECT_TRIGGER_MENU_WIDGET,triggerMenuWidget);
+	eks_parent_custom_set(thisObject,HAED_OBJECT_TRIGGER_BUTTON_WIDGET,triggerButtonWidget);
+	eks_parent_custom_set(thisObject,HAED_OBJECT_TRIGGER_TOP_WIDGET,triggerTopWidget);
 	g_object_unref(iconbuff);
 }
 
@@ -64,7 +64,7 @@ static void haed_object_add_trigger_std(char *name,EksParent *holder,const char 
 	
 	thisObject=eks_parent_new(name,EKS_PARENT_TYPE_VALUE,NULL,NULL);
 	
-	eks_parent_custom_set(thisObject,holder,HAED_OBJECT_BUFFHOLDER);
+	eks_parent_custom_set(thisObject,HAED_OBJECT_BUFFHOLDER,holder);
 	
 	haed_trigghandler_add_object(thisObject);
 

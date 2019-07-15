@@ -55,7 +55,7 @@ EksParent *haed_programinfo_init(const char *programname)
 void haed_programinfo_set_current_level(EksParent *programParent,EksParent *id)
 {
 	//EksParent *levels=eks_parent_get_child_from_name(programParent,"levels");
-	eks_parent_custom_set(programParent,(void*)id,HAED_PROGRAM_CURRENT_LEVEL);
+	eks_parent_custom_set(programParent,HAED_PROGRAM_CURRENT_LEVEL,(void*)id);
 }
 
 /**
