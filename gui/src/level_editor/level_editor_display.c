@@ -520,6 +520,7 @@ int haed_level_editor_mark_objects(GdkEvent *event, int box_top_x, int box_top_y
 		{
 			printf("LOOP_OBJ:: %p marked\n",loopUnit);
 			eks_parent_custom_set(loopUnit,HAED_POS_OBJECT_MARKED,HAED_UNIT_IS_MARKED);
+			GLOBAL_HAED_INFORMATION.levelEditorSelectedUnits=loopUnit;
 		}
 	}eks_parent_foreach_child_end(positions,loopUnit);
 	
@@ -558,7 +559,7 @@ void haed_level_editor_signal_event(GtkWidget *widget,GdkEvent *event,gpointer d
 			if((double)(currX-GLOBAL_PLACER_SCREEN_RANGE_X+GLOBAL_MARGIN_SCREEN_WIDTH)<=event->motion.x && (double)(currX-GLOBAL_PLACER_SCREEN_RANGE_X+GLOBAL_MARGIN_SCREEN_WIDTH+gdk_pixbuf_get_width(objimagebuff))>=event->motion.x && 
 				(double)(currY-GLOBAL_PLACER_SCREEN_RANGE_Y+GLOBAL_MARGIN_SCREEN_HEIGHT)<=event->motion.y && (double)(currY-GLOBAL_PLACER_SCREEN_RANGE_Y+GLOBAL_MARGIN_SCREEN_HEIGHT+gdk_pixbuf_get_height(objimagebuff))>=event->motion.y)
 			{
-				gtk_widget_grab_focus(widget);
+/*				gtk_widget_grab_focus(widget);*/
 				eks_parent_custom_set(loopUnit,HAED_POS_OBJECT_MARKED,HAED_UNIT_IS_MARKED);
 				JUST_MARKED=1;
 				
@@ -588,17 +589,24 @@ void haed_level_editor_signal_event(GtkWidget *widget,GdkEvent *event,gpointer d
 		int px=0,py=0;
 		
 		if(event->key.keyval==GDK_KEY_Up)
+		{
 			py=-1;
+		}
 		if(event->key.keyval==GDK_KEY_Down)
+		{
 			py=1;
+		}
 		if(event->key.keyval==GDK_KEY_Left)
+		{
 			px=-1;
+		}
 		if(event->key.keyval==GDK_KEY_Right)
+		{
 			px=1;
+		}
 		
 		EksParent *currUnit=GLOBAL_HAED_INFORMATION.levelEditorSelectedUnits;
-		
-		gtk_widget_grab_focus(widget);
+
 /*		EksParent *xParent=eks_parent_get_child_from_type(currUnit,0,EKS_PARENT_TYPE_VALUE);*/
 /*		EksParent *yParent=eks_parent_get_child_from_type(currUnit,1,EKS_PARENT_TYPE_VALUE);*/
 /*		*/
@@ -677,6 +685,8 @@ void haed_level_editor_signal_event(GtkWidget *widget,GdkEvent *event,gpointer d
 	}
 	//unfocus?
 	//gtk_widget_grab_focus(GLOBAL_MAIN_WINDOW);
+	if(!gtk_widget_is_focus(widget))
+		gtk_widget_grab_focus(widget);
 }
 
 void haed_update_event_editor_placer(GtkRange *range,gpointer  user_data)
