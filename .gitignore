@@ -11,9 +11,12 @@
 /gui/haed
 /gui/hft
 
+/gui/test/eks_lexca1/main
+
 *.o
 *.so*
 *.gen.h
 *.a
+*.d
 
 *TAGS*

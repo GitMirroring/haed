@@ -19,4 +19,9 @@
 
 #include "includes.h"
 
+#ifndef PGD_PROGRAMCREATOR
+#define PGD_PROGRAMCREATOR
+
 char* haed_generate_c_program_file(EksParent *tempEksParent,EksParent *gameOrLevel);
+
+#endif

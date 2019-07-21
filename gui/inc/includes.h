@@ -46,6 +46,7 @@
 //relating to gui
 #include "haed_pixbuf_holder.h"
 #include "haed_object.h"
+#include "pgd_trigger_lexca_buffer.h"
 #include "haed_trigghandler.h"
 #include "trigger_general.h"
 

@@ -1,0 +1,172 @@
+/**
+	Haed a free program maker and generator
+	Copyright (C) 2018  Florian Evaldsson
+
+	This program is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 3 of the License, or
+	(at your option) any later version.
+
+	This program is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
+
+	You should have received a copy of the GNU General Public License
+	along with this program.  If not, see <https://www.gnu.org/licenses/>.
+*/
+
+#include "includes.h"
+
+/**
+	Constructor for Pgd_trigger_lexca_buffer
+	
+	@param self
+		reset or initialize the Pgd_trigger_lexca_buffer struct.
+	@returns
+		initialized Pgd_trigger_lexca_buffer struct.
+*/
+static Pgd_trigger_lexca_buffer_node *pgd_trigger_lexca_buffer_node_init(Pgd_trigger_lexca_buffer_node *self, const char *obj, LexcaStrType type)
+{
+	memset(self,'\0',sizeof(Pgd_trigger_lexca_buffer_node));
+	
+	self->obj=g_strdup(obj);
+	self->type=type;
+
+	return self;
+}
+
+/**
+	De-initialize the struct but does not free the input.
+	
+	@param self
+		Struct to handle
+*/
+static void pgd_trigger_lexca_buffer_node_finalize(Pgd_trigger_lexca_buffer_node *self)
+{
+	g_free(self->obj);
+}
+
+/////////////////////////////
+
+static int pgd_trigger_lexca_buffer_create_internal(const char *obj,LexcaStrType type,size_t index, void *user_data)
+{
+	GArray *buffer=user_data;
+	
+	Pgd_trigger_lexca_buffer_node node;
+	pgd_trigger_lexca_buffer_node_init(&node,obj,type);
+	g_array_append_val(buffer,node);
+	
+	return 0;
+}
+
+GArray *pgd_trigger_lexca_buffer_create(const char *c_code)
+{
+	GArray *buffer=g_array_sized_new(FALSE,FALSE,sizeof(Pgd_trigger_lexca_buffer_node),3);
+	if(buffer)
+	{
+		g_array_set_clear_func(buffer,(void (*)(void *))pgd_trigger_lexca_buffer_node_finalize);
+		
+		lexca_for_each(c_code,pgd_trigger_lexca_buffer_create_internal,buffer);
+	}
+	
+	return buffer;
+}
+
+int pgd_trigger_lexca_buffer_print(GArray *obj)
+{
+	for(size_t i=0;i<obj->len;i++)
+	{
+		Pgd_trigger_lexca_buffer_node *node=&g_array_index(obj,Pgd_trigger_lexca_buffer_node,i);
+		
+		printf("FOUND:: [%s] {%d}\n",node->obj,node->type);
+	}
+	return 0;
+}
+
+/////////////////////////////
+
+static int type_is_equals(int type)
+{
+	if(type==LEXCA_TYPE_LE_OP || type==LEXCA_TYPE_GE_OP || type==LEXCA_TYPE_EQ_OP || type==LEXCA_TYPE_NE_OP || type=='<' || type=='>')
+	{
+		return 1;
+	}
+	
+	return 0;
+}
+
+static int contains_variable_letters(const char *string)
+{
+	char *tmp=(char *)string;
+	
+	while(*tmp)
+	{
+		char c=*tmp;
+		
+		if(!((c>='A' && c<='Z') || (c>='a' && c<='z') || (c>='0' && c<='9') || c=='_'))
+		{
+			return 0;
+		}
+		
+		tmp++;
+	}
+	
+	return 1;
+}
+
+/**
+	Compare code with a object,
+	@param obj1
+		is a code_conversion
+	@param obj2
+		is a parameter file reference, may have __OBJECT for example
+*/
+int pgd_trigger_lexca_buffer_compare(GArray *obj1, GArray *obj2)
+{
+	int res=0;
+	
+	if(obj1->len>=obj2->len)
+	{
+		for(size_t i=0;i<obj2->len;i++)
+		{
+			Pgd_trigger_lexca_buffer_node *node1=&g_array_index(obj1,Pgd_trigger_lexca_buffer_node,i);
+			Pgd_trigger_lexca_buffer_node *node2=&g_array_index(obj2,Pgd_trigger_lexca_buffer_node,i);
+			
+			if(strcmp(node1->obj,node2->obj)==0 && node2->type==node1->type)
+			{
+				printf("MM1\n");
+				continue;
+			}
+			
+			if((type_is_equals(node1->type) && (type_is_equals(node2->type))) || strcmp(node2->obj,"__EQUIV")==0 || strcmp(node2->obj,"__EQUIV_CALCULATION")==0)
+			{
+				printf("MM2\n");
+				continue;
+			}
+			
+			if(contains_variable_letters(node1->obj) && (strcmp(node2->obj,"__OBJECT")==0 || strcmp(node2->obj,"__LEVEL")==0) && node1->type == LEXCA_TYPE_IDENTIFIER)
+			{
+				printf("MM3\n");
+				continue;
+			}
+			
+			if((strcmp(node2->obj,"__COORD")==0 || strcmp(node2->obj,"__COORD_X")==0 || strcmp(node2->obj,"__COORD_Y")==0 || strcmp(node2->obj,"__LENGTH")==0
+			   || strcmp(node2->obj,"__DIRECTION")==0)
+			   && (node1->type == LEXCA_TYPE_I_CONSTANT || node1->type == LEXCA_TYPE_F_CONSTANT))
+			{
+				continue;
+			}
+			
+			res=1;
+			break;
+		}
+	}
+	else
+	{
+		res=1;
+	}
+	
+	return res;
+}
+

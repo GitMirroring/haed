@@ -33,10 +33,11 @@
 	* __OBJECT:: will turn into the object picking dialog
 	* ==,>=,<=,!=,__EQUIV:: will turn into the equivalence dialog
 	* __CALCULATION:: will turn into the calculation dialog
-	* __EQUIV_CALCULATION:: will turn into the equiv calculation dialog
-	* __COORD:: Will turn into the X,Y coordinate dialog
+	* __EQUIV_CALCULATION:: will turn into the equiv calculation dialog (turns into __EQUIV __CALCULATION)
+	* __COORD:: Will turn into the X,Y coordinate dialog (turns into __COORD_X, __COORD_Y)
 	* __COORD_X, __COORD_Y:: will turn into the X or Y dialog.
-	* __AREA:: Mark an area on the screen.
+	* __LENGTH:: Length of something.
+	* __AREA:: Mark an area on the screen. (turns into __COORD_X, __COORD_Y, __LENGTH, __LENGTH)
 	* __EDGE_AREA:: Mark edges or similar on the screen.
 	* __LEVEL:: pick a level dialog.
 	* __DIRECTION:: direction selection dialog.

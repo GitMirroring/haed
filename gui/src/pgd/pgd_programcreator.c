@@ -329,8 +329,10 @@ char* haed_generate_c_program_file(EksParent *tempEksParent,EksParent *gameOrLev
 				EksParent *thisActiveObject=eks_parent_get_child_from_type(ActiveObjects,i,EKS_PARENT_TYPE_VALUE);
 		
 				EksParent *movparent=eks_parent_get_child_from_name(thisActiveObject,"mov");
-		
-				if(movparent && eks_parent_get_child_from_type(movparent,0,EKS_PARENT_TYPE_VALUE) && strcmp(eks_parent_get_string(eks_parent_get_child_from_type(movparent,0,EKS_PARENT_TYPE_VALUE)),"none")!=0)
+				
+				EksParent *movtypeparent=eks_parent_get_child_from_type(movparent,0,EKS_PARENT_TYPE_VALUE);
+				
+				if(movparent && movtypeparent && strcmp(eks_parent_get_string(movtypeparent),"none")!=0)
 				{
 					g_string_append_printf(output,"\n\thage_move_objects(%s_init,Player%sInput);\n",thisActiveObject->name,eks_parent_get_string(eks_parent_get_child_from_type(eks_parent_get_child_from_name(thisActiveObject,"player"),0,EKS_PARENT_TYPE_VALUE)));
 					g_string_append_printf(output,"\n\thage_apply_movement(%s_init);\n",thisActiveObject->name);
