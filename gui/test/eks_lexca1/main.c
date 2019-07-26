@@ -7,8 +7,11 @@
 
 int main(int argc, char ** argv)
 {
+	const char *ref_s="COLLISION(__OBJECT,__OBJECT)";
+/*	const char *ref_s="COUNT(__OBJECT) __EQUIV_CALCULATION";*/
+
 	GArray *test=pgd_trigger_lexca_buffer_create("COLLISION(obj1,obj2) && COUNT(obj1) >= 100");
-	GArray *ref=pgd_trigger_lexca_buffer_create("COLLISION(__OBJECT,__OBJECT)");
+	GArray *ref=pgd_trigger_lexca_buffer_create(ref_s);
 
 	printf("CREATED:: %p\n",test);
 
@@ -17,7 +20,7 @@ int main(int argc, char ** argv)
 
 	int res=pgd_trigger_lexca_buffer_compare(test,ref);
 	
-	printf("RES:: %d\n",res);
+	printf("RES:: %d %s\n",res,res>=0?"found":"not found");
 
 	return 0;
 }

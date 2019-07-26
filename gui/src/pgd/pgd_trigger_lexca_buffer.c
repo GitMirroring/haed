@@ -125,46 +125,79 @@ static int contains_variable_letters(const char *string)
 int pgd_trigger_lexca_buffer_compare(GArray *obj1, GArray *obj2)
 {
 	int res=0;
+	int node2_i=0;
+	int node2_i_start=0;
+	int hit=0;
 	
 	if(obj1->len>=obj2->len)
 	{
-		for(size_t i=0;i<obj2->len;i++)
+		for(size_t i=0;i<obj1->len;i++)
 		{
 			Pgd_trigger_lexca_buffer_node *node1=&g_array_index(obj1,Pgd_trigger_lexca_buffer_node,i);
-			Pgd_trigger_lexca_buffer_node *node2=&g_array_index(obj2,Pgd_trigger_lexca_buffer_node,i);
+			Pgd_trigger_lexca_buffer_node *node2=&g_array_index(obj2,Pgd_trigger_lexca_buffer_node,node2_i);
+			
+			hit=0;
+			
+			printf("COMPARE:: [%s][%s]\n",node1->obj,node2->obj);
 			
 			if(strcmp(node1->obj,node2->obj)==0 && node2->type==node1->type)
 			{
-				printf("MM1\n");
-				continue;
+				hit=1;
+				goto do_hit;
 			}
 			
 			if((type_is_equals(node1->type) && (type_is_equals(node2->type))) || strcmp(node2->obj,"__EQUIV")==0 || strcmp(node2->obj,"__EQUIV_CALCULATION")==0)
 			{
-				printf("MM2\n");
-				continue;
+				hit=2;
+				goto do_hit;
 			}
 			
 			if(contains_variable_letters(node1->obj) && (strcmp(node2->obj,"__OBJECT")==0 || strcmp(node2->obj,"__LEVEL")==0) && node1->type == LEXCA_TYPE_IDENTIFIER)
 			{
-				printf("MM3\n");
-				continue;
+				hit=3;
+				goto do_hit;
 			}
 			
 			if((strcmp(node2->obj,"__COORD")==0 || strcmp(node2->obj,"__COORD_X")==0 || strcmp(node2->obj,"__COORD_Y")==0 || strcmp(node2->obj,"__LENGTH")==0
 			   || strcmp(node2->obj,"__DIRECTION")==0)
 			   && (node1->type == LEXCA_TYPE_I_CONSTANT || node1->type == LEXCA_TYPE_F_CONSTANT))
 			{
-				continue;
+				hit=4;
+				goto do_hit;
 			}
 			
-			res=1;
-			break;
+		do_hit:
+			
+			if(hit>0)
+			{
+				printf("HIT::%d %d\n",hit,i);
+				
+				if(node2_i==0)
+				{
+					node2_i_start=i;
+				}
+				
+				node2_i++;
+				
+				if(node2_i<obj2->len)
+				{
+					continue;
+				}
+				else
+				{
+					res=node2_i_start;
+					break;
+				}
+			}
+			
+			res=-1;
+			node2_i=0;
+/*			break;*/
 		}
 	}
 	else
 	{
-		res=1;
+		res=-1;
 	}
 	
 	return res;
