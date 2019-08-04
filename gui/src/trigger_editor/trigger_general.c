@@ -617,7 +617,7 @@ static int haed_triggers_populate_code_internal(const char *input, LexcaStrType 
 	EksParent *refered_object=real_user_data[2];
 	int *ref_counter=real_user_data[3];
 
-	if(strcmp(input,"__OBJECT")==0)
+	if(g_str_has_prefix(input,"__OBJECT"))
 	{
 		if(*ref_counter==refers)
 		{

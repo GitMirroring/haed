@@ -115,8 +115,36 @@ static int contains_variable_letters(const char *string)
 	return 1;
 }
 
+int pgd_trigger_lexca_buffer_get_object_from_pos(GArray *obj, int object_pos)
+{
+	int res=-1;
+	
+	int obj_pos=0;
+	int curr_obj_obj=1;
+	
+	for(size_t i=0;i<obj->len;i++)
+	{
+		Pgd_trigger_lexca_buffer_node *node=&g_array_index(obj,Pgd_trigger_lexca_buffer_node,i);
+		
+		if(node->obj && strcmp(node->obj,"__OBJECT")==0)
+		{
+			if(curr_obj_obj>=object_pos)
+			{
+				obj_pos=i;
+			}
+		
+			curr_obj_obj++;
+		}
+	}
+	
+	return res;
+}
+
 /**
 	Compare code with a object,
+	
+	@TODO fix if something like COLLISION(RAND(__OBJECT1),__OBJECT2) ... etc
+	
 	@param obj1
 		is a code_conversion
 	@param obj2
@@ -152,7 +180,7 @@ int pgd_trigger_lexca_buffer_compare(GArray *obj1, GArray *obj2)
 				goto do_hit;
 			}
 			
-			if(contains_variable_letters(node1->obj) && (strcmp(node2->obj,"__OBJECT")==0 || strcmp(node2->obj,"__LEVEL")==0) && node1->type == LEXCA_TYPE_IDENTIFIER)
+			if(contains_variable_letters(node1->obj) && (g_str_has_prefix(node2->obj,"__OBJECT") || strcmp(node2->obj,"__LEVEL")==0) && node1->type == LEXCA_TYPE_IDENTIFIER)
 			{
 				hit=3;
 				goto do_hit;

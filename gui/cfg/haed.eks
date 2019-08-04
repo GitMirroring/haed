@@ -31,6 +31,8 @@
 	FUNCTION(__OBJECT, __OBJECT) == __CALCULATION;
 	where:
 	* __OBJECT:: will turn into the object picking dialog
+	*# Attributes:
+	** NOITR -> will not produce a foreach every time its generated
 	* ==,>=,<=,!=,__EQUIV:: will turn into the equivalence dialog
 	* __CALCULATION:: will turn into the calculation dialog
 	* __EQUIV_CALCULATION:: will turn into the equiv calculation dialog (turns into __EQUIV __CALCULATION)
@@ -173,7 +175,7 @@
 					#_DESC
 						Number of __OBJECT is __EQUIV_CALCULATION
 					#_CODE
-						COUNT(__OBJECT) __EQUIV_CALCULATION
+						COUNT(__OBJECT__NOITR) __EQUIV_CALCULATION
 					#_REFERS
 						1
 				}

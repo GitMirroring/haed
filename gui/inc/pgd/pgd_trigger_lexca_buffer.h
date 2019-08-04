@@ -30,6 +30,7 @@ typedef struct Pgd_trigger_lexca_buffer_node
 
 GArray *pgd_trigger_lexca_buffer_create(const char *c_code);
 int pgd_trigger_lexca_buffer_print(GArray *obj);
+int pgd_trigger_lexca_buffer_get_object_from_pos(GArray *obj, int object_pos);
 int pgd_trigger_lexca_buffer_compare(GArray *obj1,GArray *obj2);
 
 #endif

@@ -121,6 +121,59 @@ int pgd_infvect_trigg_obj_add_from_trigger_handle(const char* valStr, LexcaStrTy
 	return 0;
 }
 
+static void pgd_infvect_trigg_obj_add_from_trigger_foreach(PgdTriggObjInfVect *objInfVect,const char *trigger,EksParent *topEksParent, GArray *triggera, const char *codestr, EksParent *loop_object)
+{
+	g_autoptr(GArray) refa=pgd_trigger_lexca_buffer_create(codestr);
+			
+	int res=pgd_trigger_lexca_buffer_compare(triggera,refa);
+	
+	printf("RES:: %d %s -> %s\n",res,trigger,codestr);
+	
+	if(res>=0)
+	{
+		int added=0;
+	
+		for(size_t i=res;i<refa->len;i++)
+		{
+			Pgd_trigger_lexca_buffer_node *refa_node=&g_array_index(refa,Pgd_trigger_lexca_buffer_node,i);
+		
+			if(refa_node->obj && strcmp(refa_node->obj,"__OBJECT")==0)
+			{
+				if(i<triggera->len)
+				{
+					Pgd_trigger_lexca_buffer_node *node=&g_array_index(triggera,Pgd_trigger_lexca_buffer_node,i);
+					
+					b_tm("REAL ADDING OBJ:: %s [%s] {%s}",node->obj,trigger,codestr);
+					
+/*					pgd_infvect_trigg_obj_add(objInfVect,node->obj,0,FALSE);*/
+					pgd_infvect_trigg_obj_add(objInfVect,node->obj,-1,TRUE);
+					
+					added++;
+				}
+			}
+			else if(refa_node->obj && strcmp(refa_node->obj,"__OBJECT__NOITR")==0)
+			{
+				if(i<triggera->len)
+				{
+					Pgd_trigger_lexca_buffer_node *node=&g_array_index(triggera,Pgd_trigger_lexca_buffer_node,i);
+					
+					b_tm("ITRREAL ADDING OBJ:: %s [%s] {%s}",node->obj,trigger,codestr);
+					
+					pgd_infvect_trigg_obj_add(objInfVect,node->obj,0,FALSE);
+/*					pgd_infvect_trigg_obj_add(objInfVect,node->obj,-1,TRUE);*/
+					
+					added++;
+				}
+			}
+		}
+		
+		if(added>0)
+		{
+			return;
+		}
+	}
+}
+
 /**
 	Make a treatable structure which can be used to create the do{}while loops.
 */
@@ -153,9 +206,59 @@ void pgd_infvect_trigg_obj_add_from_trigger(PgdTriggObjInfVect *objInfVect,const
 /*	*/
 /*	hams_destroy(objects);*/
 /*	*/
-	void *params[]={aoEksParent,objInfVect,0,NULL};
 
+
+/*	
+	//old
+	void *params[]={aoEksParent,objInfVect,0,NULL};
 	lexca_for_each(trigger,pgd_infvect_trigg_obj_add_from_trigger_handle,params);
+*/
+
+	g_autoptr(GArray) triggera=pgd_trigger_lexca_buffer_create(trigger);
+
+	EksParent *conf_trigger_parent=eks_parent_get_child_from_name(GLOBAL_HAED_CONFIGURATION->data,"triggers");
+	EksParent *conf_conditions_parent=eks_parent_get_child_from_name(conf_trigger_parent,"conditions");
+	EksParent *conf_object_parent=eks_parent_get_child_from_name(conf_conditions_parent,"STD_OBJECT");
+	
+	eks_parent_foreach_child_start(conf_object_parent,loop_object)
+	{
+		EksParent *trigger_check_parent=eks_parent_get_child_from_name(loop_object,"_CODE");
+		g_autofree char *check_str=eks_parent_get_string(eks_parent_get_child(trigger_check_parent,0));
+		
+		if(check_str)
+		{
+			pgd_infvect_trigg_obj_add_from_trigger_foreach(objInfVect,trigger,topEksParent,triggera,check_str,loop_object);
+		}
+		else
+		{
+			eks_parent_foreach_child_start(loop_object,loop_object2)
+			{
+				EksParent *trigger_check_parent2=eks_parent_get_child_from_name(loop_object2,"_CODE");
+				g_autofree char *check_str2=eks_parent_get_string(eks_parent_get_child(trigger_check_parent2,0));
+				
+				if(check_str2)
+				{
+					pgd_infvect_trigg_obj_add_from_trigger_foreach(objInfVect,trigger,topEksParent,triggera,check_str2,loop_object2);
+				}
+			}eks_parent_foreach_child_end(loop_object,loop_object2);
+		}
+	}eks_parent_foreach_child_end(conf_object_parent,loop_object);
+	
+	eks_parent_foreach_child_start(aoEksParent,loopObject)
+	{
+		for(size_t i=0;i<triggera->len;i++)
+		{
+			Pgd_trigger_lexca_buffer_node *node=&g_array_index(triggera,Pgd_trigger_lexca_buffer_node,i);
+			
+			if(node->obj && loopObject->name && strcmp(node->obj,loopObject->name)==0 && eks_parent_compare_type(loopObject,EKS_PARENT_TYPE_VALUE) && 
+			   node->type==LEXCA_TYPE_IDENTIFIER)
+			{
+				b_tm("ADDING OBJ:: %s [%s]",node->obj,trigger);
+				
+				pgd_infvect_trigg_obj_add(objInfVect,node->obj,-1,TRUE);
+			}
+		}
+	}eks_parent_foreach_child_end(aoEksParent,loopObject);
 }
 
 
