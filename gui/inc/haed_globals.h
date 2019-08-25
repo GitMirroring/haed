@@ -37,14 +37,26 @@ typedef struct _HaedGlobalinfo
 	TriggerHandler *triggerHandler;
 }HaedGlobalinfo;
 
+
+typedef enum HaedBuildPolicy
+{
+	GLOBAL_HAED_BUILD_POLICY_PROJECT_NAME, /// Standard, will generate a new folder for the project name in the USER_PATH.
+	GLOBAL_HAED_BUILD_POLICY_USER_PATH, ///Use the haed_game directory only.
+	GLOBAL_HAED_BUILD_POLICY_PGD_PATH ///Use pgd as-is
+}HaedBuildPolicy;
+
 #ifdef  MAIN_FILE
 HaedGlobalinfo GLOBAL_HAED_INFORMATION={0};
 
 char *GLOBAL_HAED_PGD_PATH=NULL;
+extern char *GLOBAL_HAED_USER_PATH=NULL;
+extern int GLOBAL_HAED_BUILD_POLICY=NULL;
 #else
 extern HaedGlobalinfo GLOBAL_HAED_INFORMATION;
 
 extern char *GLOBAL_HAED_PGD_PATH;
+extern char *GLOBAL_HAED_USER_PATH;
+extern int GLOBAL_HAED_BUILD_POLICY;
 #endif
 
 //======================DEFINITION OF OBJECTS=====================

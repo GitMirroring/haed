@@ -531,12 +531,39 @@ void haed_run(GtkWidget *widget,gpointer data)
 	if(data==NULL)
 	{
 		runProgramOrLevel=NULL;
-		asprintf(&makecommand,"make run -C %s",GLOBAL_HAED_PGD_PATH);
+		if(GLOBAL_HAED_BUILD_POLICY==GLOBAL_HAED_BUILD_POLICY_PGD_PATH)
+		{
+			asprintf(&makecommand,"make run -C %s",GLOBAL_HAED_PGD_PATH);
+		}
+		else if(GLOBAL_HAED_BUILD_POLICY==GLOBAL_HAED_BUILD_POLICY_USER_PATH)
+		{
+			asprintf(&makecommand,"mkdir -p %s/game && cp -ruf %s/* %s/game && make run -C %s/game",
+			         GLOBAL_HAED_USER_PATH,GLOBAL_HAED_PGD_PATH,GLOBAL_HAED_USER_PATH,GLOBAL_HAED_USER_PATH);
+		}
+		else
+		{
+			asprintf(&makecommand,"mkdir -p %s/%s && cp -ruf %s/* %s/%s && make run -C %s/%s",
+			         GLOBAL_HAED_USER_PATH,"test",GLOBAL_HAED_PGD_PATH,GLOBAL_HAED_USER_PATH,"test",GLOBAL_HAED_USER_PATH,"test");
+		}
 	}
 	else
 	{
 		runProgramOrLevel=haed_programinfo_get_current_level(GameEksParent);
-		asprintf(&makecommand,"make run -C %s RUN_LEVEL=-DRUN_LEVEL",GLOBAL_HAED_PGD_PATH);
+		
+		if(GLOBAL_HAED_BUILD_POLICY==GLOBAL_HAED_BUILD_POLICY_PGD_PATH)
+		{
+			asprintf(&makecommand,"make run -C %s RUN_LEVEL=-DRUN_LEVEL",GLOBAL_HAED_PGD_PATH);
+		}
+		else if(GLOBAL_HAED_BUILD_POLICY==GLOBAL_HAED_BUILD_POLICY_USER_PATH)
+		{
+			asprintf(&makecommand,"mkdir -p %s/game && cp -ruf %s/* %s/game && make run -C %s/game RUN_LEVEL=-DRUN_LEVEL",
+			         GLOBAL_HAED_USER_PATH,GLOBAL_HAED_PGD_PATH,GLOBAL_HAED_USER_PATH,GLOBAL_HAED_USER_PATH);
+		}
+		else
+		{
+			asprintf(&makecommand,"mkdir -p %s/%s && cp -ruf %s/* %s/%s && make run -C %s/%s RUN_LEVEL=-DRUN_LEVEL",
+			         GLOBAL_HAED_USER_PATH,"test",GLOBAL_HAED_PGD_PATH,GLOBAL_HAED_USER_PATH,"test",GLOBAL_HAED_USER_PATH,"test");
+		}
 	}
 	
 	char *GeneratedFile=haed_generate_c_program_file(GameEksParent,runProgramOrLevel);

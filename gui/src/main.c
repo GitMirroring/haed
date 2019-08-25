@@ -36,6 +36,12 @@ int main(int argc, char *argv[])
 	int digit_optind = 0;
 
 	char *tmp_pgd=NULL;
+	char *tmp_user_path=NULL;
+	char *tmp_build_policy=NULL;
+	
+	g_autofree char *build_policy_str=NULL;
+	int build_policy=0;
+	
 	g_autofree char *tmp_config=NULL;
 
 	while (1)
@@ -44,6 +50,8 @@ int main(int argc, char *argv[])
 		int option_index = 0;
 		static struct option long_options[] = {
 			{"pgd-path", required_argument, 0,  'p' },
+			{"user-path", required_argument, 0,  'u' },
+			{"build-policy", required_argument, 0,  'b' },
 			{"config",   required_argument, 0,  'c' },
 			{"help",     no_argument,       0,  'h' },
 			{0,          0,                 0,  0 }
@@ -65,14 +73,23 @@ int main(int argc, char *argv[])
 		case 'h':
 			printf("Haed GUI\n");
 			printf("Usage:\n");
-			printf("-h --help       Print this information\n");
-			printf("-p --pgd-path   Path to pgd, default \"./../pgd\"\n");
-			printf("-c --config     Configuration file to use, default \"./cfg/haed.eks\"\n");
+			printf("%-3s %-20s %s\n","-h","--help","Print this information");
+			printf("%-3s %-20s %s\n","-p","--pgd-path","Path to pgd, default \"./../pgd\"");
+			printf("%-3s %-20s %s\n","-u","--user-path","Path to user-path, default \"~/.haed\"");
+			printf("%-3s %-20s %s\n","-b","--build-policy","Build policy to use. Pick between: PROJECT_NAME, USER_PATH, PGD_PATH, default \"PROJECT_NAME\"");
+			printf("%-3s %-20s %s\n","-c","--config","Configuration file to use, default \"./cfg/haed.eks\"\n");
 			return 0;
 			
 		case 'p':
-/*			printf("option c with value '%s'\n", optarg);*/
 			tmp_pgd=strdup(optarg);
+			break;
+			
+		case 'u':
+			tmp_user_path=strdup(optarg);
+			break;
+			
+		case 'b':
+			tmp_build_policy=strdup(optarg);
 			break;
 			
 		case 'c':
@@ -108,14 +125,64 @@ int main(int argc, char *argv[])
 		GLOBAL_HAED_CONFIGURATION=haed_config_new("./cfg/haed.eks");
 	}
 	
+	EksParent *conf_general_parent=eks_parent_get_child_from_name(GLOBAL_HAED_CONFIGURATION->data,"general");
+	g_autofree char *conf_pgd=eks_parent_get_string(eks_parent_get_child_from_type(eks_parent_get_child_from_name(conf_general_parent,"pgd_dir"),0,EKS_PARENT_TYPE_VALUE));
+	g_autofree char *conf_user_path=eks_parent_get_string(eks_parent_get_child_from_type(eks_parent_get_child_from_name(conf_general_parent,"haed_user_dir"),0,EKS_PARENT_TYPE_VALUE));
+	g_autofree char *conf_build_policy=eks_parent_get_string(eks_parent_get_child_from_type(eks_parent_get_child_from_name(conf_general_parent,"haed_build_policy"),0,EKS_PARENT_TYPE_VALUE));
+	
 	if(tmp_pgd)
 	{
 		GLOBAL_HAED_PGD_PATH=tmp_pgd;
+	}
+	else if(conf_pgd)
+	{
+		GLOBAL_HAED_PGD_PATH=g_steal_pointer(&conf_pgd);
 	}
 	else
 	{
 		GLOBAL_HAED_PGD_PATH=strdup("./../pgd");
 	}
+	
+	if(tmp_user_path)
+	{
+		GLOBAL_HAED_USER_PATH=tmp_user_path;
+	}
+	else if(conf_user_path)
+	{
+		GLOBAL_HAED_USER_PATH=g_steal_pointer(&conf_user_path);
+	}
+	else
+	{
+		GLOBAL_HAED_USER_PATH=strdup("~/.haed");
+	}
+	
+	if(tmp_build_policy)
+	{
+		build_policy_str=tmp_build_policy;
+	}
+	else if(conf_build_policy)
+	{
+		build_policy_str=g_steal_pointer(&conf_build_policy);
+	}
+	else
+	{
+		build_policy_str=strdup("PROJECT_NAME");
+	}
+	
+	if(g_strcmp0(build_policy_str,"USER_PATH")==0)
+	{
+		GLOBAL_HAED_BUILD_POLICY=GLOBAL_HAED_BUILD_POLICY_USER_PATH;
+	}
+	else if(g_strcmp0(build_policy_str,"PGD_PATH")==0)
+	{
+		GLOBAL_HAED_BUILD_POLICY=GLOBAL_HAED_BUILD_POLICY_PGD_PATH;
+	}
+	//if(g_strcmp0(build_policy_str,"PROJECT_NAME")==0)
+	else
+	{
+		GLOBAL_HAED_BUILD_POLICY=GLOBAL_HAED_BUILD_POLICY_PROJECT_NAME;
+	}
+	
 	
 	//init the global information
 	haed_globalinfo_add_program(&GLOBAL_HAED_INFORMATION,"untitled");

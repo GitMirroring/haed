@@ -140,6 +140,46 @@ int pgd_trigger_lexca_buffer_get_object_from_pos(GArray *obj, int object_pos)
 	return res;
 }
 
+int pgd_trigger_lexca_buffer_get_next_nestling(GArray *object, int curr)
+{
+	int nestling=0;
+	int ret=curr;
+	
+	for(int i=curr;i<object->len;i++)
+	{
+		Pgd_trigger_lexca_buffer_node *node=&g_array_index(object,Pgd_trigger_lexca_buffer_node,i);
+		
+		printf("SEARCH %s %d %d (%d)\n",node->obj,node->type,i,nestling);
+		
+		if(node->type=='(')
+		{
+			nestling++;
+		}
+		else if((node->type==',' || node->type==')') && nestling==0)
+		{
+			printf("NORMAL FOUND %d\n",i);
+			return i;
+		}
+		else if(node->type==')' && nestling>0)
+		{
+			nestling--;
+		}
+	}
+	
+	return -2;
+}
+
+int pgd_trigger_lexca_buffer_get_pos_relative(GArray *obj1, GArray *obj2, int obj2_pos, int index)
+{
+	if(obj1->len>=obj2->len)
+	{
+		for(size_t i=0;i<obj1->len;i++)
+		{
+		
+		}
+	}
+}
+
 /**
 	Compare code with a object,
 	
@@ -156,6 +196,7 @@ int pgd_trigger_lexca_buffer_compare(GArray *obj1, GArray *obj2)
 	int node2_i=0;
 	int node2_i_start=0;
 	int hit=0;
+	int inside_function=0;
 	
 	if(obj1->len>=obj2->len)
 	{
@@ -167,6 +208,15 @@ int pgd_trigger_lexca_buffer_compare(GArray *obj1, GArray *obj2)
 			hit=0;
 			
 			printf("COMPARE:: [%s][%s]\n",node1->obj,node2->obj);
+			
+			if(node1->type=='(')
+			{
+				inside_function++;
+			}
+			else if(node1->type==')')
+			{
+				inside_function--;
+			}
 			
 			if(strcmp(node1->obj,node2->obj)==0 && node2->type==node1->type)
 			{
@@ -192,6 +242,20 @@ int pgd_trigger_lexca_buffer_compare(GArray *obj1, GArray *obj2)
 			{
 				hit=4;
 				goto do_hit;
+			}
+			
+			if(inside_function>0 && (obj2->len-node2_i)>1)
+			{
+				int found=pgd_trigger_lexca_buffer_get_next_nestling(obj1,i);
+				
+				printf("FOUND-- %d (%d %d)\n",found,obj2->len,node2_i);
+				
+				if(found>=0 || found==-2)
+				{
+					hit=5;
+					i=found;
+					goto do_hit;
+				}
 			}
 			
 		do_hit:

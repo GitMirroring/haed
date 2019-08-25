@@ -48,8 +48,12 @@
 #general
 {
 	#pgd_dir
-		../../pgd
-	
+		../pgd
+	#haed_user_dir
+		~/.haed/
+	#haed_build_policy
+		USER_PATH
+		/*PGD_PATH*/
 }
 
 #triggers
@@ -286,6 +290,15 @@
 					...
 			}
 		}
+		
+		#STD_TEXT
+		{
+			#"Is text"
+			{
+				#_DESC
+					...
+			}
+		}
 	}
 	
 	/*
@@ -492,6 +505,49 @@
 					RESTART_PROGRAM
 			}
 			#"End the game"
+			{
+				#_DESC
+					...
+			}
+		}
+		
+		#STD_TEXT
+		{
+			#"Set text"
+			{
+				#_DESC
+					...
+			}
+			#"Set font"
+			{
+				#_DESC
+					...
+			}
+			#"Set size"
+			{
+				#_DESC
+					...
+			}
+			#"Set position"
+			{
+				#_DESC
+					...
+			}
+		}
+		
+		#STD_LIVES
+		{
+			#"Set lives"
+			{
+				#_DESC
+					...
+			}
+			#"Set life picture"
+			{
+				#_DESC
+					...
+			}
+			#"Set position"
 			{
 				#_DESC
 					...
