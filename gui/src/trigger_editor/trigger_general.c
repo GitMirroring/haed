@@ -652,9 +652,11 @@ static int haed_triggers_populate_code_internal(const char *input, LexcaStrType 
 	}
 	else if(strcmp(input,"__EQUIV_CALCULATION")==0)
 	{
-		char *operator;
+		char *operator=NULL;
 	
 		char *other_string=haed_window_compare_field(&operator);
+		
+		b_tm("recieved:: %s %s",operator,other_string);
 		
 		if(operator && other_string)
 		{

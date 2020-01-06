@@ -17,94 +17,23 @@
 */
 #include "includes.h"
 
-//==========================Get Number=======================
-
-char *haed_compare_dialog(void)
+typedef struct Compare_dialog
 {
-	char *ReturnString=NULL;
-	//tempAOGUI_SEND=tempAOGUI;
-	
-	//GtkWidget *AllDirectionsNotebook;
-	//GtkWidget *SetDirectionsGird;
-	GtkWidget *TypeWindow;
-	GtkWidget *SetSpeedGird;
-	
-	GtkWidget *EntryField;
-	GtkWidget *SetSpeedInfo;
-	GtkWidget *animationDropDown;
-	
-	const char *eq="== (equals)";
-	const char *neq="!= (not equal)";
-	const char *gr="< (greater)";
-	const char *sm="> (smaller)";
-	const char *greq="<= (greater and equal)";
-	const char *smeq=">= (smaller and equal)";
-	
-	
-	TypeWindow = gtk_dialog_new();
-	//gtk_window_set_title(GTK_WINDOW(TypeWindow), "Edit Movement (All Directions)");
-	//gtk_window_set_default_size(GTK_WINDOW(TypeWindow), 300, 200);
-	g_signal_connect (GTK_WIDGET (TypeWindow), "destroy",G_CALLBACK (gtk_widget_destroy), NULL);
-	
-	gtk_dialog_add_button(GTK_DIALOG(TypeWindow),_("Ok"),GTK_RESPONSE_YES);
-	gtk_dialog_add_button(GTK_DIALOG(TypeWindow),_("Cancel"),GTK_RESPONSE_NO);
-	//AllDirectionsNotebook=gtk_notebook_new();
-		SetSpeedGird=gtk_dialog_get_content_area(GTK_DIALOG(TypeWindow));
-			
-			//SET SPEED
-			SetSpeedInfo=gtk_label_new("Type something");
-			gtk_box_pack_start(GTK_BOX(SetSpeedGird),SetSpeedInfo,0,0,0);
-	
-			animationDropDown=gtk_combo_box_text_new();
-				gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(animationDropDown),NULL,eq);
-				gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(animationDropDown),NULL,neq);
-				gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(animationDropDown),NULL,gr);
-				gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(animationDropDown),NULL,sm);
-				gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(animationDropDown),NULL,greq);
-				gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(animationDropDown),NULL,smeq);
-			
-				gtk_combo_box_set_active(GTK_COMBO_BOX(animationDropDown),0);
-				//g_signal_connect (animationDropDown, "changed",G_CALLBACK (haed_draw_change_move_type), NULL);
-			gtk_box_pack_start(GTK_BOX(SetSpeedGird),animationDropDown,0,0,0);
-	
-			EntryField = gtk_entry_new();
-			gtk_box_pack_start(GTK_BOX(SetSpeedGird),EntryField,0,0,0);
+	const char *use;
+	const char *description;
+}Compare_dialog;
 
-	gtk_widget_show_all(TypeWindow);
-	
-	if(gtk_dialog_run(GTK_DIALOG(TypeWindow))==GTK_RESPONSE_YES)
-	{
-		char *comptext=gtk_combo_box_text_get_active_text(GTK_COMBO_BOX_TEXT(animationDropDown));
-		const char *compres=NULL;
-		
-		if(strcmp(comptext,eq)==0)
-			compres="==";
-		else if(strcmp(comptext,neq)==0)
-			compres="!=";
-		else if(strcmp(comptext,gr)==0)
-			compres="<";
-		else if(strcmp(comptext,sm)==0)
-			compres=">";
-		else if(strcmp(comptext,greq)==0)
-			compres="<=";
-		else if(strcmp(comptext,smeq)==0)
-			compres=">=";
-		
-		ReturnString=concat(compres,(char*)gtk_entry_get_text(GTK_ENTRY(EntryField)),NULL);
-		gtk_widget_destroy(TypeWindow);
+static const Compare_dialog GLOBAL_COMPARE_FUNCTIONS[]=
+{
+	{"==","== (equals)"},
+	{"!=","!= (not equals)"},
+	{"<","< (greater)"},
+	{">","> (smaller)"},
+	{"<=","<= (greater or equals)"},
+	{">=",">= (smaller or equals)"}
+};
 
-		return ReturnString;
-		//return SelectMovementReturn;
-	}
-	else
-	{
-		gtk_widget_destroy(TypeWindow);
-		b_error_message("Could not get object!\n");
-		//tempAOGUI_SEND=NULL;
-		return NULL;
-		//return NULL;
-	}
-}
+#define GLOBAL_COMPARE_FUNCTIONS_LEN (sizeof(GLOBAL_COMPARE_FUNCTIONS)/sizeof(GLOBAL_COMPARE_FUNCTIONS[0]))
 
 //==========================Get text====================
 
@@ -184,6 +113,7 @@ char *haed_window_compare_field(char **operator)
 	GtkWidget *SetSpeedInfo;
 	
 	GtkWidget *tempWidget;
+	GtkWidget *operation_selection_dropdown;
 	
 	//1=active object
 	//tempAOGUI->movType=1;
@@ -196,28 +126,46 @@ char *haed_window_compare_field(char **operator)
 	//AllDirectionsNotebook=gtk_notebook_new();
 	SetSpeedGird=gtk_dialog_get_content_area(GTK_DIALOG(TypeWindow));
 			
-			//SET SPEED
+		//SET SPEED
 		SetSpeedInfo=gtk_label_new("Type something");
-			
 		gtk_box_pack_start(GTK_BOX(SetSpeedGird),SetSpeedInfo,0,0,0);
 
 		EntryField = gtk_entry_new();
 
 		gtk_box_pack_start(GTK_BOX(SetSpeedGird),EntryField,0,0,0);
 		
-		tempWidget=gtk_button_new_with_label("EQUALS (==)");
-		gtk_box_pack_start(GTK_BOX(SetSpeedGird),tempWidget,0,0,0);
+		operation_selection_dropdown=gtk_combo_box_text_new();
+			for(int i=0;i<GLOBAL_COMPARE_FUNCTIONS_LEN;i++)
+			{
+				gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(operation_selection_dropdown),NULL,GLOBAL_COMPARE_FUNCTIONS[i].description);
+			}
+		
+			gtk_combo_box_set_active(GTK_COMBO_BOX(operation_selection_dropdown),0);
+			//g_signal_connect (operation_selection_dropdown, "changed",G_CALLBACK (haed_draw_change_move_type), NULL);
+		gtk_box_pack_start(GTK_BOX(SetSpeedGird),operation_selection_dropdown,0,0,0);
 	
 	gtk_widget_show_all(TypeWindow);
 	
 	if(gtk_dialog_run(GTK_DIALOG(TypeWindow))==GTK_RESPONSE_YES)
 	{
-		ReturnString=g_strndup((char*)gtk_entry_get_text(GTK_ENTRY(EntryField)),strlen((char*)gtk_entry_get_text(GTK_ENTRY(EntryField))));
-		gtk_widget_destroy(TypeWindow);
+		ReturnString=g_strdup(gtk_entry_get_text(GTK_ENTRY(EntryField)));
 		//tempAOGUI_SEND=NULL;
 		
 		if(operator)
-			(*operator) = "==";
+		{
+			char *comptext=gtk_combo_box_text_get_active_text(GTK_COMBO_BOX_TEXT(operation_selection_dropdown));
+			
+			for(int i=0;i<GLOBAL_COMPARE_FUNCTIONS_LEN;i++)
+			{
+				if(g_strcmp0(comptext,GLOBAL_COMPARE_FUNCTIONS[i].description)==0)
+				{
+					(*operator) = g_strdup(GLOBAL_COMPARE_FUNCTIONS[i].use);
+					break;
+				}
+			}
+		}
+		
+		gtk_widget_destroy(TypeWindow);
 		return ReturnString;
 		//return SelectMovementReturn;
 	}

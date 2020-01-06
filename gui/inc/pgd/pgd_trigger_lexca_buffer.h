@@ -26,6 +26,7 @@ typedef struct Pgd_trigger_lexca_buffer_node
 {
 	char *obj;
 	LexcaStrType type;
+	size_t index;
 }Pgd_trigger_lexca_buffer_node;
 
 GArray *pgd_trigger_lexca_buffer_create(const char *c_code);

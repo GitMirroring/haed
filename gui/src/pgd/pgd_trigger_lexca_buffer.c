@@ -26,12 +26,13 @@
 	@returns
 		initialized Pgd_trigger_lexca_buffer struct.
 */
-static Pgd_trigger_lexca_buffer_node *pgd_trigger_lexca_buffer_node_init(Pgd_trigger_lexca_buffer_node *self, const char *obj, LexcaStrType type)
+static Pgd_trigger_lexca_buffer_node *pgd_trigger_lexca_buffer_node_init(Pgd_trigger_lexca_buffer_node *self, const char *obj, LexcaStrType type, size_t index)
 {
 	memset(self,'\0',sizeof(Pgd_trigger_lexca_buffer_node));
 	
 	self->obj=g_strdup(obj);
 	self->type=type;
+	self->index=index;
 
 	return self;
 }
@@ -49,12 +50,12 @@ static void pgd_trigger_lexca_buffer_node_finalize(Pgd_trigger_lexca_buffer_node
 
 /////////////////////////////
 
-static int pgd_trigger_lexca_buffer_create_internal(const char *obj,LexcaStrType type,size_t index, void *user_data)
+static int _pgd_trigger_lexca_buffer_create_internal(const char *obj,LexcaStrType type, size_t index, void *user_data)
 {
 	GArray *buffer=user_data;
 	
 	Pgd_trigger_lexca_buffer_node node;
-	pgd_trigger_lexca_buffer_node_init(&node,obj,type);
+	pgd_trigger_lexca_buffer_node_init(&node,obj,type,index);
 	g_array_append_val(buffer,node);
 	
 	return 0;
@@ -67,7 +68,7 @@ GArray *pgd_trigger_lexca_buffer_create(const char *c_code)
 	{
 		g_array_set_clear_func(buffer,(void (*)(void *))pgd_trigger_lexca_buffer_node_finalize);
 		
-		lexca_for_each(c_code,pgd_trigger_lexca_buffer_create_internal,buffer);
+		lexca_for_each(c_code,_pgd_trigger_lexca_buffer_create_internal,buffer);
 	}
 	
 	return buffer;

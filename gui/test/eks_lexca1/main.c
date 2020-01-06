@@ -1,3 +1,7 @@
+/**
+	TODO make get object more predictable
+	get_object_from_relative_position
+*/
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
