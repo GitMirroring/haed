@@ -45,7 +45,7 @@ char *haed_dialog_enter_code(void)
 	//GtkWidget *AllDirectionsNotebook;
 	//GtkWidget *SetDirectionsGird;
 	GtkWidget *TypeWindow;
-	GtkWidget *SetSpeedGird;
+	GtkWidget *dialog_grid;
 	
 	GtkWidget *EntryField;
 	GtkWidget *SetSpeedInfo;
@@ -61,21 +61,21 @@ char *haed_dialog_enter_code(void)
 	gtk_dialog_add_button(GTK_DIALOG(TypeWindow),_("Ok"),GTK_RESPONSE_YES);
 	gtk_dialog_add_button(GTK_DIALOG(TypeWindow),_("Cancel"),GTK_RESPONSE_NO);
 	//AllDirectionsNotebook=gtk_notebook_new();
-		SetSpeedGird=gtk_dialog_get_content_area(GTK_DIALOG(TypeWindow));
+		dialog_grid=gtk_dialog_get_content_area(GTK_DIALOG(TypeWindow));
 			
 			//SET SPEED
 			SetSpeedInfo=gtk_label_new("Type something");
 			
-			gtk_box_pack_start(GTK_BOX(SetSpeedGird),SetSpeedInfo,0,0,0);
+			gtk_box_pack_start(GTK_BOX(dialog_grid),SetSpeedInfo,0,0,0);
 	
 			EntryField = gtk_entry_new();
 				//g_signal_connect (SetSpeedSpinButton, "value-changed", G_CALLBACK (ModifySpeed), (void*)0);
 				
 				//tempAOGUI->speed==NULL?gtk_spin_button_set_value(GTK_SPIN_BUTTON(SetSpeedSpinButton),50):gtk_spin_button_set_value(GTK_SPIN_BUTTON(SetSpeedSpinButton),tempAOGUI->speed[0]);
 				
-			gtk_box_pack_start(GTK_BOX(SetSpeedGird),EntryField,0,0,0);
+			gtk_box_pack_start(GTK_BOX(dialog_grid),EntryField,0,0,0);
 
-		//gtk_notebook_insert_page(GTK_NOTEBOOK(AllDirectionsNotebook),SetSpeedGird,gtk_label_new("Set Speed"),-1);
+		//gtk_notebook_insert_page(GTK_NOTEBOOK(AllDirectionsNotebook),dialog_grid,gtk_label_new("Set Speed"),-1);
 	
 		//SetDirectionsGird=gtk_box_new(GTK_ORIENTATION_HORIZONTAL,1);
 
@@ -107,7 +107,7 @@ char *haed_window_compare_field(char **operator)
 	char *ReturnString=NULL;
 
 	GtkWidget *TypeWindow;
-	GtkWidget *SetSpeedGird;
+	GtkWidget *dialog_grid;
 	
 	GtkWidget *EntryField;
 	GtkWidget *SetSpeedInfo;
@@ -124,15 +124,15 @@ char *haed_window_compare_field(char **operator)
 	gtk_dialog_add_button(GTK_DIALOG(TypeWindow),_("Ok"),GTK_RESPONSE_YES);
 	gtk_dialog_add_button(GTK_DIALOG(TypeWindow),_("Cancel"),GTK_RESPONSE_NO);
 	//AllDirectionsNotebook=gtk_notebook_new();
-	SetSpeedGird=gtk_dialog_get_content_area(GTK_DIALOG(TypeWindow));
+	dialog_grid=gtk_dialog_get_content_area(GTK_DIALOG(TypeWindow));
 			
 		//SET SPEED
 		SetSpeedInfo=gtk_label_new("Type something");
-		gtk_box_pack_start(GTK_BOX(SetSpeedGird),SetSpeedInfo,0,0,0);
+		gtk_box_pack_start(GTK_BOX(dialog_grid),SetSpeedInfo,0,0,0);
 
 		EntryField = gtk_entry_new();
 
-		gtk_box_pack_start(GTK_BOX(SetSpeedGird),EntryField,0,0,0);
+		gtk_box_pack_start(GTK_BOX(dialog_grid),EntryField,0,0,0);
 		
 		operation_selection_dropdown=gtk_combo_box_text_new();
 			for(int i=0;i<GLOBAL_COMPARE_FUNCTIONS_LEN;i++)
@@ -142,7 +142,28 @@ char *haed_window_compare_field(char **operator)
 		
 			gtk_combo_box_set_active(GTK_COMBO_BOX(operation_selection_dropdown),0);
 			//g_signal_connect (operation_selection_dropdown, "changed",G_CALLBACK (haed_draw_change_move_type), NULL);
-		gtk_box_pack_start(GTK_BOX(SetSpeedGird),operation_selection_dropdown,0,0,0);
+		gtk_box_pack_start(GTK_BOX(dialog_grid),operation_selection_dropdown,0,0,0);
+		
+		///@seethis
+		if(GLOBAL_HAED_INFORMATION.firstProgram && GLOBAL_HAED_INFORMATION.firstProgram->program)
+		{
+			EksParent *objectsParent=eks_parent_get_child_from_name(GLOBAL_HAED_INFORMATION.firstProgram->program,"objects");
+			EksParent *activeParent=eks_parent_get_child_from_name(objectsParent,"active");
+			
+			eks_parent_foreach_child_start(activeParent,loopUnit)
+			{
+				if(eks_parent_compare_type(loopUnit,EKS_PARENT_TYPE_VALUE))
+				{
+					GtkWidget *object_push_button=gtk_button_new();
+					
+					GdkPixbuf *imagebuff=eks_parent_custom_get(loopUnit,HAED_OBJECT_IMAGEBUFF);
+					//set the icon
+					GdkPixbuf *iconbuff=gdk_pixbuf_scale_simple(imagebuff,32,32,GDK_INTERP_NEAREST);
+					gtk_button_set_image(GTK_BUTTON(object_push_button),gtk_image_new_from_pixbuf(iconbuff));
+					gtk_box_pack_start(GTK_BOX(dialog_grid),object_push_button,0,0,0);
+				}
+			}eks_parent_foreach_child_end(activeParent,loopUnit);
+		}
 	
 	gtk_widget_show_all(TypeWindow);
 	

@@ -33,23 +33,23 @@
 */
 void haed_triggers_bind_object_to_button(GtkWidget *button,EksParent *condition,EksParent *object)
 {
-	if(strcmp(object->upperEksParent->name,GLOBAL_ACTIVE_OBJECT_S)==0)
+	if(g_strcmp0(object->upperEksParent->name,GLOBAL_ACTIVE_OBJECT_S)==0)
 	{
 		g_signal_connect(button, "button_press_event",G_CALLBACK(haed_trigger_action_on_click),"STD_OBJECT");
 	}
-	else if(strcmp(object->upperEksParent->name,GLOBAL_TRIGGERS_SPECIAL_S)==0)
+	else if(g_strcmp0(object->upperEksParent->name,GLOBAL_TRIGGERS_SPECIAL_S)==0)
 	{
 		g_signal_connect(button, "button_press_event",G_CALLBACK(haed_trigger_action_on_click),"STD_SPECIAL");
 	}
-	else if(strcmp(object->upperEksParent->name,GLOBAL_TRIGGERS_SOUND_S)==0)
+	else if(g_strcmp0(object->upperEksParent->name,GLOBAL_TRIGGERS_SOUND_S)==0)
 	{
 		g_signal_connect(button, "button_press_event",G_CALLBACK(haed_trigger_action_on_click),"STD_SOUND");
 	}
-	else if(strcmp(object->upperEksParent->name,GLOBAL_TRIGGERS_STORY_S)==0)
+	else if(g_strcmp0(object->upperEksParent->name,GLOBAL_TRIGGERS_STORY_S)==0)
 	{
 		g_signal_connect(button, "button_press_event",G_CALLBACK(haed_trigger_action_on_click),"STD_STORYBOARD");
 	}
-	else if(strcmp(object->upperEksParent->name,GLOBAL_TRIGGERS_INPUT_S)==0)
+	else if(g_strcmp0(object->upperEksParent->name,GLOBAL_TRIGGERS_INPUT_S)==0)
 	{
 		g_signal_connect(button, "button_press_event",G_CALLBACK(haed_trigger_action_on_click),"STD_INPUT");
 	}
@@ -256,7 +256,8 @@ void haed_trigghandler_remove_condition(GtkWidget *triggerGrid,EksParent *condit
 			
 			free(currentRow->ActionButtons);
 			free(currentRow);
-			//currentRow=NULL;
+			handler->row[i]=NULL;
+			handler->rowAmount--;
 		}
 	}
 }

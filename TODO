@@ -1,0 +1,7 @@
+1. Clean up the free-text dialog (COUNT(OBJECT) == 3)
+2. Change from C-malloc style arrays to glib GArray, GPtrArray or similar
+2. Remove the old fashioned on-object create all dialogs etc and then update them dynamically (/facepalm), its not very flexible
+	see work in haed_dialog_strings.c or the function "haed_object_set_trigger_icons"
+3. Move from very old coding standard to a newer one
+4. New stuff :D
+

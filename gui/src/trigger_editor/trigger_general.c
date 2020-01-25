@@ -55,7 +55,7 @@ static void haed_object_set_trigger_icons(EksParent *thisObject)
 /**
 	Adding trigger object
 */
-static void haed_object_add_trigger_std(char *name,EksParent *holder,const char *type)
+static void haed_object_add_trigger_std(const char *name,EksParent *holder)
 {
 	EksParent *thisObject;
 	GdkPixbuf *iconbuff=NULL;
@@ -67,31 +67,29 @@ static void haed_object_add_trigger_std(char *name,EksParent *holder,const char 
 	eks_parent_custom_set(thisObject,HAED_OBJECT_BUFFHOLDER,holder);
 	
 	haed_trigghandler_add_object(thisObject);
-
-	GtkWidget *triggerMenuWidget,*triggerTopWidget;
 	
 	//only create the widgets to display it along triggers and to make a condition from it
-	triggerMenuWidget=gtk_toggle_button_new();
-	triggerTopWidget=gtk_toggle_button_new();
+	GtkWidget *triggerMenuWidget=gtk_toggle_button_new();
+	GtkWidget *triggerTopWidget=gtk_toggle_button_new();
 	
 	g_object_set_data(G_OBJECT(triggerMenuWidget),"object_struct",thisObject);
 	
-	if(type==GLOBAL_TRIGGERS_SPECIAL_S)
+	if(g_strcmp0(name,GLOBAL_TRIGGERS_SPECIAL_S)==0)
 	{
 		iconbuff=gdk_pixbuf_new_from_file("./images/event_editor/special_conditions.png",NULL);
 		g_signal_connect(triggerMenuWidget, "button_press_event",G_CALLBACK(trigger_conditions_on_click),"STD_SPECIAL");
 	}
-	else if(type==GLOBAL_TRIGGERS_SOUND_S)
+	else if(g_strcmp0(name,GLOBAL_TRIGGERS_SOUND_S)==0)
 	{
 		iconbuff=gdk_pixbuf_new_from_file("./images/event_editor/sound.png",NULL);
 		g_signal_connect(triggerMenuWidget, "button_press_event",G_CALLBACK(trigger_conditions_on_click),"STD_SOUND");
 	}
-	else if(type==GLOBAL_TRIGGERS_STORY_S)
+	else if(g_strcmp0(name,GLOBAL_TRIGGERS_STORY_S)==0)
 	{
 		iconbuff=gdk_pixbuf_new_from_file("./images/event_editor/storyboard_controls.png",NULL);
 		g_signal_connect(triggerMenuWidget, "button_press_event",G_CALLBACK(trigger_conditions_on_click),"STD_STORYBOARD");
 	}
-	else if(type==GLOBAL_TRIGGERS_INPUT_S)
+	else if(g_strcmp0(name,GLOBAL_TRIGGERS_INPUT_S)==0)
 	{
 		iconbuff=gdk_pixbuf_new_from_file("./images/event_editor/input.png",NULL);
 		g_signal_connect(triggerMenuWidget, "button_press_event",G_CALLBACK(trigger_conditions_on_click),"STD_INPUT");
@@ -235,10 +233,10 @@ static void haed_triggers_visual_init(void)
 		gtk_grid_attach(GTK_GRID(GLOBAL_HAED_TRIGGER_GRID),GLOBAL_LIST_FUNCTIONS[1],2,2,1,1);
 	gtk_box_pack_start(GTK_BOX(GLOBAL_HAED_TRIGGER_BOX),GLOBAL_HAED_TRIGGER_GRID,0,0,0);
 
-	haed_object_add_trigger_std((char*)GLOBAL_TRIGGERS_SPECIAL_S,NULL,GLOBAL_TRIGGERS_SPECIAL_S);
-	haed_object_add_trigger_std((char*)GLOBAL_TRIGGERS_SOUND_S,NULL,GLOBAL_TRIGGERS_SOUND_S);
-	haed_object_add_trigger_std((char*)GLOBAL_TRIGGERS_STORY_S,NULL,GLOBAL_TRIGGERS_STORY_S);
-	haed_object_add_trigger_std((char*)GLOBAL_TRIGGERS_INPUT_S,NULL,GLOBAL_TRIGGERS_INPUT_S);
+	haed_object_add_trigger_std(GLOBAL_TRIGGERS_SPECIAL_S,NULL);
+	haed_object_add_trigger_std(GLOBAL_TRIGGERS_SOUND_S,NULL);
+	haed_object_add_trigger_std(GLOBAL_TRIGGERS_STORY_S,NULL);
+	haed_object_add_trigger_std(GLOBAL_TRIGGERS_INPUT_S,NULL);
 	
 	///UPDATE OBJECTS
 	if(GLOBAL_HAED_INFORMATION.firstProgram && GLOBAL_HAED_INFORMATION.firstProgram->program)
