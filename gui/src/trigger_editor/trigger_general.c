@@ -183,23 +183,27 @@ static void haed_eks_set_triggers_from_parent(EksParent *program)
 			char *unitListString=inout[2];
 
 			//to find the object
-			for(int k=0;k<thishandler->columnAmount;k++)
+			for(int k=0;k<thishandler->objects->len;k++)
 			{
-				EksParent *theObject=thishandler->objects[k];
+				EksParent *theObject=g_ptr_array_index(thishandler->objects,k);
 				
 				if(theObject)
 				{
+					UITriggRow *last_row=g_ptr_array_index(thishandler->rows,thishandler->rows->len-1);
+					
+					GtkWidget *last_action_button=g_ptr_array_index(last_row->action_buttons,k);
+					
 					if(strcmp(theObject->upperEksParent->name,GLOBAL_ACTIVE_OBJECT_S)==0)
 					{
 						//if it found the object
 						if(strcmp(theObject->name,unitListString)==0)
 						{
-							haed_triggers_add_visual_for_action(thishandler->row[thishandler->rowAmount-1]->ActionButtons[k],actionString);
+							haed_triggers_add_visual_for_action(last_action_button,actionString);
 						}
 					}
 					else if(strcmp(theObject->name,GLOBAL_TRIGGERS_STORY_S)==0 && strcmp(firstFunctionName,"SET_LEVEL")==0)
 					{
-						haed_triggers_add_visual_for_action(thishandler->row[thishandler->rowAmount-1]->ActionButtons[k],actionString);
+						haed_triggers_add_visual_for_action(last_action_button,actionString);
 					}
 				}
 			}
@@ -286,7 +290,7 @@ void haed_triggers_visual_update(void)
 	haed_triggers_visual_destroy();
 	b_tm("visual destroy ok");
 	
-	GLOBAL_HAED_TRIGGER_HANDLER=calloc(1,sizeof(TriggerHandler));
+/*	GLOBAL_HAED_TRIGGER_HANDLER=calloc(1,sizeof(TriggerHandler));*/
 	
 	haed_triggers_visual_init();
 	b_tm("add objects to triggers");
@@ -310,7 +314,7 @@ void haed_triggers_remove_condition_press(GtkWidget *widget, gpointer data)
 	//EksParent *tempCondition=g_object_get_data(G_OBJECT(GLOBAL_HAED_INFORMATION.triggerEditorCurrentButton),"haed_condition");
 	UITriggRow *thisRow=data;
 	
-	EksParent *tempCondition=thisRow->toConditionLinker;
+	EksParent *tempCondition=thisRow->to_condition;
 
 	printf("%s\n",tempCondition->name);
 
@@ -433,7 +437,7 @@ match_found: ;
 		widget=gtk_label_new(str_in);
 	}
 	
-	gtk_box_pack_start(GTK_BOX(this_row->conditionInf),widget,0,0,0);
+	gtk_box_pack_start(GTK_BOX(this_row->condition_info),widget,0,0,0);
 	
 	return 0;
 }
@@ -456,56 +460,61 @@ void haed_triggers_insert_row(GtkWidget *triggerGrid,EksParent *conditionIn)
 	TriggerHandler *handler=GLOBAL_HAED_TRIGGER_HANDLER;
 
 	int currentRow;
-	UITriggRow *thisRow;
 	
-	handler->rowAmount++;
+	currentRow=handler->rows->len;
 	
-	gtk_grid_insert_row(GTK_GRID(GLOBAL_HAED_TRIGGER_GRID),handler->rowAmount+1);
+	//first row is for the objects thereby +2
+	gtk_grid_insert_row(GTK_GRID(GLOBAL_HAED_TRIGGER_GRID),currentRow+2);
 	
-	handler->row=realloc(handler->row,sizeof(UITriggRow*)*(handler->rowAmount));
-	
-	currentRow=handler->rowAmount-1;
-	
-	handler->row[currentRow]=calloc(1,sizeof(UITriggRow));
-	thisRow=handler->row[currentRow];
+	UITriggRow *thisRow=calloc(1,sizeof(UITriggRow));
+	g_ptr_array_add(handler->rows,thisRow);
 	
 	//STANDARD DEFINITIONS FOR ROW
 	//thisRow->number=currentRow;
-	thisRow->toConditionLinker=conditionIn;
+	thisRow->to_condition=conditionIn;
 	
 	
-	thisRow->ActionButtons=malloc(sizeof(GtkWidget*)*(handler->columnAmount));
+	//thisRow->action_buttons=malloc(sizeof(GtkWidget*)*(handler->columnAmount));
+	thisRow->action_buttons=g_ptr_array_sized_new(100);
 	
 	///@TODO
-/*	thisRow->conditionInf=gtk_label_new(conditionIn->name);*/
-	thisRow->conditionInf=gtk_box_new(GTK_ORIENTATION_HORIZONTAL,0);
+/*	thisRow->condition_info=gtk_label_new(conditionIn->name);*/
+	thisRow->condition_info=gtk_box_new(GTK_ORIENTATION_HORIZONTAL,0);
 	void *compdata[]={conditionIn,thisRow};
 /*	printf("TTSTR IN %s\n",conditionIn->name);*/
 	lexca_for_each(conditionIn->name,haed_triggers_draw_trigger,compdata);
-	//gtk_label_set_justify(GTK_LABEL(thisRow->conditionInf), GTK_JUSTIFY_LEFT);
-	gtk_grid_attach(GTK_GRID(triggerGrid),thisRow->conditionInf,2,2+currentRow,1,1);
-	gtk_widget_show_all(thisRow->conditionInf);
+	//gtk_label_set_justify(GTK_LABEL(thisRow->condition_info), GTK_JUSTIFY_LEFT);
+	gtk_grid_attach(GTK_GRID(triggerGrid),thisRow->condition_info,2,2+currentRow,1,1);
+	gtk_widget_show_all(thisRow->condition_info);
 	
-	thisRow->numberInf=gtk_button_new_with_label(b_int_to_string(handler->rowAmount));
-	gtk_grid_attach(GTK_GRID(GLOBAL_HAED_TRIGGER_GRID),thisRow->numberInf,1,2+currentRow,1,1);
+	thisRow->number_info=gtk_button_new_with_label(b_int_to_string(handler->rows->len));
+	gtk_grid_attach(GTK_GRID(GLOBAL_HAED_TRIGGER_GRID),thisRow->number_info,1,2+currentRow,1,1);
 	//void i = send custom
-	g_signal_connect(thisRow->numberInf, "button_press_event",G_CALLBACK(haed_triggers_insert_button_press),thisRow);
-	gtk_widget_show(thisRow->numberInf);
+	g_signal_connect(thisRow->number_info, "button_press_event",G_CALLBACK(haed_triggers_insert_button_press),thisRow);
+	gtk_widget_show(thisRow->number_info);
 	
-	b_tm("columnAmount: %d",handler->columnAmount);	
+	b_tm("columnAmount: %d",handler->objects->len);	
 	
-	for(int i=0;i<handler->columnAmount;i++)
+	for(int i=0;i<handler->objects->len;i++)
 	{
-		thisRow->ActionButtons[i]=gtk_button_new_with_label(" ");
-		gtk_grid_attach(GTK_GRID(GLOBAL_HAED_TRIGGER_GRID),thisRow->ActionButtons[i],3+i,2+currentRow,1,1);
-		gtk_widget_show(thisRow->ActionButtons[i]);
+		EksParent *current_object=g_ptr_array_index(handler->objects,i);
+	
+		b_tm("TESTIS:: %s\n",current_object->name);
+	
+		GtkWidget *current_action_button=gtk_button_new_with_label(" ");
+		gtk_grid_attach(GTK_GRID(GLOBAL_HAED_TRIGGER_GRID),current_action_button,3+i,2+currentRow,1,1);
+		gtk_widget_show(current_action_button);
 		
 		//4=engine units
-		if(handler->objects[i])
-			haed_triggers_bind_object_to_button(thisRow->ActionButtons[i],conditionIn,handler->objects[i]);
+		if(current_object)
+		{
+			haed_triggers_bind_object_to_button(current_action_button,conditionIn,current_object);
+		}
+		
+		g_ptr_array_add(thisRow->action_buttons,current_action_button);
 	}
 	
-	gtk_button_set_label(GTK_BUTTON(GLOBAL_LIST_FUNCTIONS[0]),b_int_to_string(handler->rowAmount+1));
+	gtk_button_set_label(GTK_BUTTON(GLOBAL_LIST_FUNCTIONS[0]),b_int_to_string(handler->rows->len+1));
 }
 
 /*

@@ -32,21 +32,26 @@ DEPENDENCIES_F = $(addprefix include/,$(DEPENDENCIES))
 all: $(HAED)
 
 $(HAED): $(DEPENDENCIES_F)
-	make -C $@
+	$(MAKE) -C $@
 
 .PHONY: $(DEPENDENCIES_F)
 $(DEPENDENCIES_F):
-	make -C $@
+	$(MAKE) -C $@
 
 %.install:
-	make -C $* install
+	$(MAKE) -C $* install
 
 %.uninstall:
-	make -C $* uninstall
+	$(MAKE) -C $* uninstall
 
 install_deps: $(DEPENDENCIES_F:=.install)
 
 uninstall_deps: $(DEPENDENCIES_F:=.uninstall)
 	
 run: all
-	cd gui && ./haed
+	$(MAKE) -C gui run
+
+gdb: all
+	$(MAKE) -C gui gdb
+	
+

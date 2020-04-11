@@ -72,6 +72,8 @@ void haed_globalinfo_add_program(HaedGlobalinfo *thisInfo,const char *programnam
 
 	newProgram->program=haed_programinfo_init(programname);
 
+	haed_trigghandler_begin();
+
 	if(thisInfo->firstProgram==NULL)
 	{
 		newProgram->prevProgram=newProgram;

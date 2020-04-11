@@ -17,9 +17,74 @@
 */
 #include "includes.h"
 
-/*
-	Ta bort delarna som inte anger object i horisontellt led?
+TriggerHandler *haed_trigghandler_begin(void)
+{
+	if(GLOBAL_HAED_TRIGGER_HANDLER==NULL)
+	{
+		GLOBAL_HAED_TRIGGER_HANDLER=calloc(1,sizeof(TriggerHandler));
+		
+		GLOBAL_HAED_TRIGGER_HANDLER->rows=g_ptr_array_sized_new(100);
+/*		g_ptr_array_set_free_func(GLOBAL_HAED_TRIGGER_HANDLER->rows,NULL);*/
+		GLOBAL_HAED_TRIGGER_HANDLER->objects=g_ptr_array_sized_new(100);
+/*		g_ptr_array_set_free_func(GLOBAL_HAED_TRIGGER_HANDLER->objects,);*/
+
+		b_tm("GOT:: %p %p",GLOBAL_HAED_TRIGGER_HANDLER->rows,GLOBAL_HAED_TRIGGER_HANDLER->objects);
+	}
+	
+	return GLOBAL_HAED_TRIGGER_HANDLER;
+}
+
+//TODO
+void haed_trigghandler_end(void)
+{
+	TriggerHandler *triggHandler=GLOBAL_HAED_TRIGGER_HANDLER;
+
+	if(triggHandler)
+	{
+		//BETTER CLEANUP
+		for(int i=0;i<triggHandler->rows->len;i++)
+		{
+			UITriggRow *thisRow=g_ptr_array_index(triggHandler->rows,i);
+		
+			free(thisRow->action_buttons);
+			free(thisRow);
+		}
+		
+/*		g_ptr_array_free(triggHandler->rows,FALSE);*/
+/*		g_ptr_array_free(triggHandler->objects,FALSE);*/
+/*		*/
+/*		memset(triggHandler,0,sizeof(TriggerHandler));*/
+	}
+}
+
+/**
+	Free the triggerhandler struct, used in new-program for example, or if destroying a map.
+	Wont free any internal widgets, only freeing the pointers to them
+	
+	@param triggHandler
+		the trigghandler to free
 */
+void haed_trigghandler_clean(void)
+{
+	TriggerHandler *triggHandler=GLOBAL_HAED_TRIGGER_HANDLER;
+
+	if(triggHandler)
+	{
+		//BETTER CLEANUP
+		for(int i=0;i<triggHandler->rows->len;i++)
+		{
+			UITriggRow *thisRow=g_ptr_array_index(triggHandler->rows,i);
+		
+			free(thisRow->action_buttons);
+			free(thisRow);
+		}
+		
+		g_ptr_array_set_size(triggHandler->rows,0);
+		g_ptr_array_set_size(triggHandler->objects,0);
+/*		*/
+/*		memset(triggHandler,0,sizeof(TriggerHandler));*/
+	}
+}
 
 /**
 	Add the action stuff to the new button depending on object
@@ -73,52 +138,25 @@ void haed_trigghandler_add_object(EksParent *object)
 {
 	TriggerHandler *triggHandler=GLOBAL_HAED_TRIGGER_HANDLER;
 
-	triggHandler->columnAmount++;
-	
-	for(int i=0;i<triggHandler->rowAmount;i++)
+	if(triggHandler->rows)
 	{
-		
-		//resize the size of all row buttons. (dynamic usage)
-		triggHandler->row[i]->ActionButtons=realloc(triggHandler->row[i]->ActionButtons,sizeof(GtkWidget*)*(triggHandler->columnAmount));
-		
-		triggHandler->row[i]->ActionButtons[triggHandler->columnAmount-1]=gtk_button_new_with_label(" ");
-		gtk_grid_attach(GTK_GRID(GLOBAL_HAED_TRIGGER_GRID),triggHandler->row[i]->ActionButtons[triggHandler->columnAmount-1],3+triggHandler->columnAmount-1,2+i,1,1);
-		gtk_widget_show(triggHandler->row[i]->ActionButtons[triggHandler->columnAmount-1]);
- 
-		haed_triggers_bind_object_to_button(triggHandler->row[i]->ActionButtons[triggHandler->columnAmount-1],triggHandler->row[i]->toConditionLinker,object);
-	}
-	
-	//resize the object structure
-	triggHandler->objects=realloc(triggHandler->objects,sizeof(EksParent*)*(triggHandler->columnAmount));
-	
-	triggHandler->objects[triggHandler->columnAmount-1]=object;
-}
-
-/**
-	Free the triggerhandler struct, used in new-program for example, or if destroying a map.
-	Wont free any internal widgets, only freeing the pointers to them
-	
-	@param triggHandler
-		the trigghandler to free
-*/
-void haed_trigghandler_clean(void)
-{
-	TriggerHandler *triggHandler=GLOBAL_HAED_TRIGGER_HANDLER;
-
-	if(triggHandler)
-	{
-		for(int i=0;i<triggHandler->rowAmount;i++)
+		for(int i=0;i<triggHandler->rows->len;i++)
 		{
-			UITriggRow *thisRow=triggHandler->row[i];
-		
-			free(thisRow->ActionButtons);
-			free(thisRow);
+			UITriggRow *thisRow=g_ptr_array_index(triggHandler->rows,i);
+			
+			GtkWidget *new_action_button=gtk_button_new_with_label(" ");
+			gtk_grid_attach(GTK_GRID(GLOBAL_HAED_TRIGGER_GRID),new_action_button,3+triggHandler->objects->len,2+i,1,1);
+			gtk_widget_show(new_action_button);
+	 
+			haed_triggers_bind_object_to_button(new_action_button,thisRow->to_condition,object);
+			
+			g_ptr_array_add(thisRow->action_buttons,new_action_button);
 		}
-	
-		free(triggHandler->row);
-		free(triggHandler->objects);
 		
-		memset(triggHandler,0,sizeof(TriggerHandler));
+/*		b_tm("ADDED OBJECT:: %s\n",object->name);*/
+		
+		//resize the object structure
+		g_ptr_array_add(triggHandler->objects,object);
 	}
 }
 
@@ -138,11 +176,12 @@ int haed_trigghandler_count_objects(const char *objectType)
 	//b_tm("ERP? %d",triggHandler->columnAmount);
 	int amount=0;
 	
-	for(int i=0;i<triggHandler->columnAmount;i++)
+	for(int i=0;i<triggHandler->objects->len;i++)
 	{
+		EksParent *this_parent=g_ptr_array_index(triggHandler->objects,i);
 		//b_tm("TRIGG MATCH %s %s %s",triggHandler->objects[i]->upperEksParent->name,triggHandler->objects[i]->name,objectType);
 		
-		if(triggHandler->objects[i] && strcmp(triggHandler->objects[i]->upperEksParent->name,objectType)==0)
+		if(this_parent && strcmp(this_parent->upperEksParent->name,objectType)==0)
 		{
 			amount++;
 		}
@@ -171,13 +210,15 @@ EksParent *haed_trigghandler_get_object(const char *objectType,int pos)
 
 	int amount=0;
 
-	for(int i=0;i<triggHandler->columnAmount;i++)
+	for(int i=0;i<triggHandler->objects->len;i++)
 	{
-		if(triggHandler->objects[i] && strcmp(triggHandler->objects[i]->upperEksParent->name,objectType)==0)
+		EksParent *this_parent=g_ptr_array_index(triggHandler->objects,i);
+	
+		if(this_parent && strcmp(this_parent->upperEksParent->name,objectType)==0)
 		{
 			if(amount==pos)
 			{
-				return triggHandler->objects[i];
+				return this_parent;
 			}
 			amount++;
 		}
@@ -191,11 +232,13 @@ EksParent *haed_triggerhandler_get_object_by_name(char *name)
 {
 	TriggerHandler *triggHandler=GLOBAL_HAED_TRIGGER_HANDLER;
 
-	for(int i=0;i<triggHandler->columnAmount;i++)
+	for(int i=0;i<triggHandler->objects->len;i++)
 	{
-		if(triggHandler->objects[i] && strcmp(triggHandler->objects[i]->name,name)==0)
+		EksParent *this_parent=g_ptr_array_index(triggHandler->objects,i);
+		
+		if(this_parent && strcmp(this_parent->name,name)==0)
 		{
-			return triggHandler->objects[i];
+			return this_parent;
 		}
 	}
 
@@ -210,8 +253,6 @@ EksParent *haed_triggerhandler_get_object_by_name(char *name)
 void haed_trigghandler_remove_condition(GtkWidget *triggerGrid,EksParent *conditionIn)
 {
 	TriggerHandler *handler=GLOBAL_HAED_TRIGGER_HANDLER;
-
-	UITriggRow *currentRow;
 	
 	/*	EksParent *returnObject=NULL;*/
 	/*	*/
@@ -238,26 +279,28 @@ void haed_trigghandler_remove_condition(GtkWidget *triggerGrid,EksParent *condit
 
 /*	return returnObject;*/
 	
-	for(int i=0;i<(handler->rowAmount);i++)
+	for(int i=0;i<handler->rows->len;i++)
 	{
-		currentRow=handler->row[i];
+		UITriggRow *currentRow=g_ptr_array_index(handler->rows,i);
 		
-		if(currentRow->toConditionLinker==conditionIn)
+		if(currentRow->to_condition==conditionIn)
 		{
-			for(int ii=0;ii<(handler->columnAmount);ii++)
+			for(int ii=0;ii<(currentRow->action_buttons->len);ii++)
 			{
-				gtk_widget_destroy(currentRow->ActionButtons[ii]);
+				GtkWidget *action_button=g_ptr_array_index(currentRow->action_buttons,ii);
+			
+				gtk_widget_destroy(action_button);
 			}
 			
-			gtk_widget_destroy(currentRow->numberInf);
-			gtk_widget_destroy(currentRow->conditionInf);
+			gtk_widget_destroy(currentRow->number_info);
+			gtk_widget_destroy(currentRow->condition_info);
 			
 			eks_parent_destroy(conditionIn,EKS_TRUE);
 			
-			free(currentRow->ActionButtons);
+			g_ptr_array_free(currentRow->action_buttons,FALSE);
+			
+			g_ptr_array_remove_index(handler->rows,i);
 			free(currentRow);
-			handler->row[i]=NULL;
-			handler->rowAmount--;
 		}
 	}
 }
@@ -266,9 +309,11 @@ int haed_triggerhandler_get_pos_from_object(EksParent *object)
 {
 	TriggerHandler *triggHandler=GLOBAL_HAED_TRIGGER_HANDLER;
 
-	for(int i=0;i<triggHandler->columnAmount;i++)
+	for(int i=0;i<triggHandler->objects->len;i++)
 	{
-		if(triggHandler->objects[i]==object)
+		EksParent *curr_object=g_ptr_array_index(triggHandler->objects,i);
+	
+		if(curr_object==object)
 		{
 			return i;
 		}

@@ -183,10 +183,9 @@ int main(int argc, char *argv[])
 		GLOBAL_HAED_BUILD_POLICY=GLOBAL_HAED_BUILD_POLICY_PROJECT_NAME;
 	}
 	
-	
 	//init the global information
 	haed_globalinfo_add_program(&GLOBAL_HAED_INFORMATION,"untitled");
-			
+	
 	//icons for defining which type of oject you are trying to place
 	GLOBAL_MAIN_LEVEL_EDITOR_LIST_OBJECTS_ICONS_IMAGE=(GtkWidget**)malloc(sizeof(GtkWidget*)*(1+1));
 	
