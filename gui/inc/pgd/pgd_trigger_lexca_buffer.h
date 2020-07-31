@@ -22,16 +22,38 @@
 #ifndef PGD_TRIGGER_LEXCA_BUFFER
 #define PGD_TRIGGER_LEXCA_BUFFER
 
+typedef struct Pgd_trigger_lexca_buffer
+{
+	GPtrArray *a;
+}Pgd_trigger_lexca_buffer;
+
 typedef struct Pgd_trigger_lexca_buffer_node
 {
-	char *obj;
+	int tree_type;
+	union
+	{
+		char *obj_str;
+		GPtrArray *obj_children;
+	};
 	LexcaStrType type;
 	size_t index;
 }Pgd_trigger_lexca_buffer_node;
 
-GArray *pgd_trigger_lexca_buffer_create(const char *c_code);
-int pgd_trigger_lexca_buffer_print(GArray *obj);
-int pgd_trigger_lexca_buffer_get_object_from_pos(GArray *obj, int object_pos);
-int pgd_trigger_lexca_buffer_compare(GArray *obj1,GArray *obj2);
+Pgd_trigger_lexca_buffer_node *pgd_trigger_lexca_buffer_node_init(Pgd_trigger_lexca_buffer_node *self,const char *obj, LexcaStrType type, size_t index);
+Pgd_trigger_lexca_buffer_node *pgd_trigger_lexca_buffer_node_new(const char *obj, LexcaStrType type, size_t index);
+void pgd_trigger_lexca_buffer_node_finalize(Pgd_trigger_lexca_buffer_node *self);
+void pgd_trigger_lexca_buffer_node_free(Pgd_trigger_lexca_buffer_node *self);
+
+Pgd_trigger_lexca_buffer *pgd_trigger_lexca_buffer_init(Pgd_trigger_lexca_buffer *self);
+Pgd_trigger_lexca_buffer *pgd_trigger_lexca_buffer_new(void);
+void pgd_trigger_lexca_buffer_finalize(Pgd_trigger_lexca_buffer *self);
+void pgd_trigger_lexca_buffer_free(Pgd_trigger_lexca_buffer *self);
+
+G_DEFINE_AUTOPTR_CLEANUP_FUNC(Pgd_trigger_lexca_buffer,pgd_trigger_lexca_buffer_free)
+
+Pgd_trigger_lexca_buffer *pgd_trigger_lexca_buffer_create(const char *c_code);
+int pgd_trigger_lexca_buffer_print(Pgd_trigger_lexca_buffer *obj);
+int pgd_trigger_lexca_buffer_get_object_from_pos(Pgd_trigger_lexca_buffer *obj, int object_pos);
+int pgd_trigger_lexca_buffer_compare(Pgd_trigger_lexca_buffer *obj1,Pgd_trigger_lexca_buffer *obj2);
 
 #endif

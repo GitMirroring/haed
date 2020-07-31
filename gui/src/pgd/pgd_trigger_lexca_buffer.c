@@ -26,15 +26,39 @@
 	@returns
 		initialized Pgd_trigger_lexca_buffer struct.
 */
-static Pgd_trigger_lexca_buffer_node *pgd_trigger_lexca_buffer_node_init(Pgd_trigger_lexca_buffer_node *self, const char *obj, LexcaStrType type, size_t index)
+Pgd_trigger_lexca_buffer_node *pgd_trigger_lexca_buffer_node_init(Pgd_trigger_lexca_buffer_node *self, const char *obj, LexcaStrType type, size_t index)
 {
 	memset(self,'\0',sizeof(Pgd_trigger_lexca_buffer_node));
 	
-	self->obj=g_strdup(obj);
+	self->obj_str=g_strdup(obj);
 	self->type=type;
 	self->index=index;
 
 	return self;
+}
+
+/**
+	Constructor and allocator for the Pgd_trigger_lexca_buffer_node struct
+	
+	@returns
+		newly allocated Pgd_trigger_lexca_buffer_node struct.
+*/
+Pgd_trigger_lexca_buffer_node *pgd_trigger_lexca_buffer_node_new(const char *obj, LexcaStrType type, size_t index)
+{
+	Pgd_trigger_lexca_buffer_node *self=malloc(sizeof(Pgd_trigger_lexca_buffer_node));
+	if(!self)
+	{
+		return NULL;
+	}
+
+	Pgd_trigger_lexca_buffer_node *result=pgd_trigger_lexca_buffer_node_init(self,obj,type,index);
+	
+	if(result==NULL)
+	{
+		free(self);
+	}
+	
+	return result;
 }
 
 /**
@@ -43,44 +67,133 @@ static Pgd_trigger_lexca_buffer_node *pgd_trigger_lexca_buffer_node_init(Pgd_tri
 	@param self
 		Struct to handle
 */
-static void pgd_trigger_lexca_buffer_node_finalize(Pgd_trigger_lexca_buffer_node *self)
+void pgd_trigger_lexca_buffer_node_finalize(Pgd_trigger_lexca_buffer_node *self)
 {
-	g_free(self->obj);
+	if(self)
+	{
+		g_free(self->obj_str);
+	}
 }
+
+/**
+	Destructor of the struct, will call pgd_trigger_lexca_buffer_node_finalize and free. 
+	
+	@param self
+		Struct to handle. Note that self will be freed inside this function
+*/
+void pgd_trigger_lexca_buffer_node_free(Pgd_trigger_lexca_buffer_node *self)
+{
+	pgd_trigger_lexca_buffer_node_finalize(self);
+
+	free(self);
+}
+
+/////////////////////////////
+
+/**
+	Constructor for Pgd_trigger_lexca_buffer
+	
+	@param self
+		reset or initialize the Pgd_trigger_lexca_buffer struct.
+	@returns
+		initialized Pgd_trigger_lexca_buffer struct.
+*/
+Pgd_trigger_lexca_buffer *pgd_trigger_lexca_buffer_init(Pgd_trigger_lexca_buffer *self)
+{
+	memset(self,'\0',sizeof(Pgd_trigger_lexca_buffer));
+	
+	self->a=g_ptr_array_sized_new(10);
+	g_ptr_array_set_free_func(self->a,(GDestroyNotify)pgd_trigger_lexca_buffer_node_free);
+	
+	return self;
+}
+
+/**
+	Constructor and allocator for the Pgd_trigger_lexca_buffer struct
+	
+	@returns
+		newly allocated Pgd_trigger_lexca_buffer struct.
+*/
+Pgd_trigger_lexca_buffer *pgd_trigger_lexca_buffer_new(void)
+{
+	Pgd_trigger_lexca_buffer *self=malloc(sizeof(Pgd_trigger_lexca_buffer));
+	if(!self)
+	{
+		return NULL;
+	}
+
+	Pgd_trigger_lexca_buffer *result=pgd_trigger_lexca_buffer_init(self);
+	
+	if(result==NULL)
+	{
+		free(self);
+	}
+	
+	return result;
+}
+
+/**
+	De-initialize the struct but does not free the input.
+	
+	@param self
+		Struct to handle
+*/
+void pgd_trigger_lexca_buffer_finalize(Pgd_trigger_lexca_buffer *self)
+{
+	if(self)
+	{
+		g_ptr_array_free(self->a,TRUE);
+	}
+}
+
+/**
+	Destructor of the struct, will call pgd_trigger_lexca_buffer_finalize and free. 
+	
+	@param self
+		Struct to handle. Note that self will be freed inside this function
+*/
+void pgd_trigger_lexca_buffer_free(Pgd_trigger_lexca_buffer *self)
+{
+	pgd_trigger_lexca_buffer_finalize(self);
+
+	free(self);
+}
+
 
 /////////////////////////////
 
 static int _pgd_trigger_lexca_buffer_create_internal(const char *obj,LexcaStrType type, size_t index, void *user_data)
 {
-	GArray *buffer=user_data;
+	Pgd_trigger_lexca_buffer *tree_buffer=user_data;
+
+	GPtrArray *buffer=tree_buffer->a;
 	
-	Pgd_trigger_lexca_buffer_node node;
-	pgd_trigger_lexca_buffer_node_init(&node,obj,type,index);
-	g_array_append_val(buffer,node);
+	Pgd_trigger_lexca_buffer_node *node=pgd_trigger_lexca_buffer_node_new(obj,type,index);
+	g_ptr_array_add(buffer,node);
 	
 	return 0;
 }
 
-GArray *pgd_trigger_lexca_buffer_create(const char *c_code)
+Pgd_trigger_lexca_buffer *pgd_trigger_lexca_buffer_create(const char *c_code)
 {
-	GArray *buffer=g_array_sized_new(FALSE,FALSE,sizeof(Pgd_trigger_lexca_buffer_node),3);
+	Pgd_trigger_lexca_buffer *buffer=pgd_trigger_lexca_buffer_new();
 	if(buffer)
 	{
-		g_array_set_clear_func(buffer,(void (*)(void *))pgd_trigger_lexca_buffer_node_finalize);
-		
 		lexca_for_each(c_code,_pgd_trigger_lexca_buffer_create_internal,buffer);
 	}
 	
 	return buffer;
 }
 
-int pgd_trigger_lexca_buffer_print(GArray *obj)
+int pgd_trigger_lexca_buffer_print(Pgd_trigger_lexca_buffer *obj)
 {
-	for(size_t i=0;i<obj->len;i++)
+	GPtrArray *obj_arr=obj->a;
+
+	for(size_t i=0;i<obj_arr->len;i++)
 	{
-		Pgd_trigger_lexca_buffer_node *node=&g_array_index(obj,Pgd_trigger_lexca_buffer_node,i);
+		Pgd_trigger_lexca_buffer_node *node=g_ptr_array_index(obj_arr,i);
 		
-		printf("FOUND:: [%s] {%d}\n",node->obj,node->type);
+		printf("FOUND:: [%s] {%d}\n",node->obj_str,node->type);
 	}
 	return 0;
 }
@@ -116,18 +229,20 @@ static int contains_variable_letters(const char *string)
 	return 1;
 }
 
-int pgd_trigger_lexca_buffer_get_object_from_pos(GArray *obj, int object_pos)
+int pgd_trigger_lexca_buffer_get_object_from_pos(Pgd_trigger_lexca_buffer *obj, int object_pos)
 {
 	int res=-1;
 	
 	int obj_pos=0;
 	int curr_obj_obj=1;
 	
-	for(size_t i=0;i<obj->len;i++)
+	GPtrArray *obj_arr=obj->a;
+	
+	for(size_t i=0;i<obj_arr->len;i++)
 	{
-		Pgd_trigger_lexca_buffer_node *node=&g_array_index(obj,Pgd_trigger_lexca_buffer_node,i);
+		Pgd_trigger_lexca_buffer_node *node=g_ptr_array_index(obj_arr,i);
 		
-		if(node->obj && strcmp(node->obj,"__OBJECT")==0)
+		if(node->obj_str && strcmp(node->obj_str,"__OBJECT")==0)
 		{
 			if(curr_obj_obj>=object_pos)
 			{
@@ -141,16 +256,18 @@ int pgd_trigger_lexca_buffer_get_object_from_pos(GArray *obj, int object_pos)
 	return res;
 }
 
-int pgd_trigger_lexca_buffer_get_next_nestling(GArray *object, int curr)
+int pgd_trigger_lexca_buffer_get_next_nestling(Pgd_trigger_lexca_buffer *obj, int curr)
 {
 	int nestling=0;
 	int ret=curr;
 	
-	for(int i=curr;i<object->len;i++)
+	GPtrArray *obj_arr=obj->a;
+	
+	for(int i=curr;i<obj_arr->len;i++)
 	{
-		Pgd_trigger_lexca_buffer_node *node=&g_array_index(object,Pgd_trigger_lexca_buffer_node,i);
+		Pgd_trigger_lexca_buffer_node *node=g_ptr_array_index(obj_arr,i);
 		
-		printf("SEARCH %s %d %d (%d)\n",node->obj,node->type,i,nestling);
+		printf("SEARCH %s %d %d (%d)\n",node->obj_str,node->type,i,nestling);
 		
 		if(node->type=='(')
 		{
@@ -170,15 +287,20 @@ int pgd_trigger_lexca_buffer_get_next_nestling(GArray *object, int curr)
 	return -2;
 }
 
-int pgd_trigger_lexca_buffer_get_pos_relative(GArray *obj1, GArray *obj2, int obj2_pos, int index)
+int pgd_trigger_lexca_buffer_get_pos_relative(Pgd_trigger_lexca_buffer *obj1, Pgd_trigger_lexca_buffer *obj2, int obj2_pos, int index)
 {
-	if(obj1->len>=obj2->len)
+	GPtrArray *obj1_arr=obj1->a;
+	GPtrArray *obj2_arr=obj2->a;
+
+	if(obj1_arr->len>=obj2_arr->len)
 	{
-		for(size_t i=0;i<obj1->len;i++)
+		for(size_t i=0;i<obj1_arr->len;i++)
 		{
 		
 		}
 	}
+	
+	return 0;
 }
 
 /**
@@ -191,7 +313,7 @@ int pgd_trigger_lexca_buffer_get_pos_relative(GArray *obj1, GArray *obj2, int ob
 	@param obj2
 		is a parameter file reference, may have __OBJECT for example
 */
-int pgd_trigger_lexca_buffer_compare(GArray *obj1, GArray *obj2)
+int pgd_trigger_lexca_buffer_compare(Pgd_trigger_lexca_buffer *obj1, Pgd_trigger_lexca_buffer *obj2)
 {
 	int res=0;
 	int node2_i=0;
@@ -199,16 +321,19 @@ int pgd_trigger_lexca_buffer_compare(GArray *obj1, GArray *obj2)
 	int hit=0;
 	int inside_function=0;
 	
-	if(obj1->len>=obj2->len)
+	GPtrArray *obj1_arr=obj1->a;
+	GPtrArray *obj2_arr=obj2->a;
+	
+	if(obj1_arr->len>=obj2_arr->len)
 	{
-		for(size_t i=0;i<obj1->len;i++)
+		for(size_t i=0;i<obj1_arr->len;i++)
 		{
-			Pgd_trigger_lexca_buffer_node *node1=&g_array_index(obj1,Pgd_trigger_lexca_buffer_node,i);
-			Pgd_trigger_lexca_buffer_node *node2=&g_array_index(obj2,Pgd_trigger_lexca_buffer_node,node2_i);
+			Pgd_trigger_lexca_buffer_node *node1=g_ptr_array_index(obj1_arr,i);
+			Pgd_trigger_lexca_buffer_node *node2=g_ptr_array_index(obj2_arr,node2_i);
 			
 			hit=0;
 			
-			printf("COMPARE:: [%s][%s]\n",node1->obj,node2->obj);
+			printf("COMPARE:: [%s][%s]\n",node1->obj_str,node2->obj_str);
 			
 			if(node1->type=='(')
 			{
@@ -219,37 +344,37 @@ int pgd_trigger_lexca_buffer_compare(GArray *obj1, GArray *obj2)
 				inside_function--;
 			}
 			
-			if(strcmp(node1->obj,node2->obj)==0 && node2->type==node1->type)
+			if(strcmp(node1->obj_str,node2->obj_str)==0 && node2->type==node1->type)
 			{
 				hit=1;
 				goto do_hit;
 			}
 			
-			if((type_is_equals(node1->type) && (type_is_equals(node2->type))) || strcmp(node2->obj,"__EQUIV")==0 || strcmp(node2->obj,"__EQUIV_CALCULATION")==0)
+			if((type_is_equals(node1->type) && (type_is_equals(node2->type))) || strcmp(node2->obj_str,"__EQUIV")==0 || strcmp(node2->obj_str,"__EQUIV_CALCULATION")==0)
 			{
 				hit=2;
 				goto do_hit;
 			}
 			
-			if(contains_variable_letters(node1->obj) && (g_str_has_prefix(node2->obj,"__OBJECT") || strcmp(node2->obj,"__LEVEL")==0) && node1->type == LEXCA_TYPE_IDENTIFIER)
+			if(contains_variable_letters(node1->obj_str) && (g_str_has_prefix(node2->obj_str,"__OBJECT") || strcmp(node2->obj_str,"__LEVEL")==0) && node1->type == LEXCA_TYPE_IDENTIFIER)
 			{
 				hit=3;
 				goto do_hit;
 			}
 			
-			if((strcmp(node2->obj,"__COORD")==0 || strcmp(node2->obj,"__COORD_X")==0 || strcmp(node2->obj,"__COORD_Y")==0 || strcmp(node2->obj,"__LENGTH")==0
-			   || strcmp(node2->obj,"__DIRECTION")==0)
+			if((strcmp(node2->obj_str,"__COORD")==0 || strcmp(node2->obj_str,"__COORD_X")==0 || strcmp(node2->obj_str,"__COORD_Y")==0 || strcmp(node2->obj_str,"__LENGTH")==0
+			   || strcmp(node2->obj_str,"__DIRECTION")==0)
 			   && (node1->type == LEXCA_TYPE_I_CONSTANT || node1->type == LEXCA_TYPE_F_CONSTANT))
 			{
 				hit=4;
 				goto do_hit;
 			}
 			
-			if(inside_function>0 && (obj2->len-node2_i)>1)
+			if(inside_function>0 && (obj2_arr->len-node2_i)>1)
 			{
 				int found=pgd_trigger_lexca_buffer_get_next_nestling(obj1,i);
 				
-				printf("FOUND-- %d (%d %d)\n",found,obj2->len,node2_i);
+				printf("FOUND-- %d (%d %d)\n",found,obj2_arr->len,node2_i);
 				
 				if(found>=0 || found==-2)
 				{
@@ -272,7 +397,7 @@ int pgd_trigger_lexca_buffer_compare(GArray *obj1, GArray *obj2)
 				
 				node2_i++;
 				
-				if(node2_i<obj2->len)
+				if(node2_i<obj2_arr->len)
 				{
 					continue;
 				}

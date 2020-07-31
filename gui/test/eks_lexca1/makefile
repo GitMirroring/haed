@@ -16,8 +16,8 @@ CFLAGS += $(addprefix -I,$(shell find ../../inc/ -type d)) -I../../../include/bl
 LDFLAGS = $(if $(PKG_CONF),$(shell pkg-config --libs $(PKG_CONF))) -lrt -lm -leksparent -lzip
 LDFLAGS += -Wl,-Bstatic -L../../../include/lexca/src -L../../../include/gtk_menu_list -L../../../include/blibc/src -lblibc -lGtkMenuList -llexca -Wl,-Bdynamic
 
-CFLAGS += $(if $(ASAN),-fsanitize=address)
-LDFLAGS += $(if $(ASAN),-fsanitize=address)
+CFLAGS += $(if $(NO_ASAN),,-fsanitize=address)
+LDFLAGS += $(if $(NO_ASAN),,-fsanitize=address)
 
 IS_TARGET_DONE = $(if $(shell $(MAKE) -n -q -C $1 $2 &>/dev/null && echo ok),,$1/_$2)
 

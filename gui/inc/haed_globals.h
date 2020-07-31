@@ -49,8 +49,8 @@ typedef enum HaedBuildPolicy
 HaedGlobalinfo GLOBAL_HAED_INFORMATION={0};
 
 char *GLOBAL_HAED_PGD_PATH=NULL;
-extern char *GLOBAL_HAED_USER_PATH=NULL;
-extern int GLOBAL_HAED_BUILD_POLICY=NULL;
+char *GLOBAL_HAED_USER_PATH=NULL;
+int GLOBAL_HAED_BUILD_POLICY=0;
 #else
 extern HaedGlobalinfo GLOBAL_HAED_INFORMATION;
 

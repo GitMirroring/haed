@@ -29,7 +29,7 @@
 #include "defs/parser.h"
 #include "defs/lexer.h"
 
-#define LexcaStrType enum yytokentype
+typedef enum yytokentype LexcaStrType;
 
 int lexca_test(const char *str);
 
