@@ -30,6 +30,7 @@ Pgd_trigger_lexca_buffer_node *pgd_trigger_lexca_buffer_node_init(Pgd_trigger_le
 {
 	memset(self,'\0',sizeof(Pgd_trigger_lexca_buffer_node));
 	
+	self->obj_type=PGD_TRIGGER_LEXCA_BUFFER_NODE_TYPE_STD;
 	self->obj_str=g_strdup(obj);
 	self->type=type;
 	self->index=index;
@@ -88,6 +89,15 @@ void pgd_trigger_lexca_buffer_node_free(Pgd_trigger_lexca_buffer_node *self)
 	free(self);
 }
 
+void pgd_trigger_lexca_buffer_nestled_node_free(Pgd_trigger_lexca_buffer_node *self)
+{
+	if(self->obj_type==PGD_TRIGGER_LEXCA_BUFFER_NODE_TYPE_FUNCTION)
+	{
+		g_ptr_array_free(self->obj_children,TRUE);
+		free(self);
+	}
+}
+
 /////////////////////////////
 
 /**
@@ -104,6 +114,9 @@ Pgd_trigger_lexca_buffer *pgd_trigger_lexca_buffer_init(Pgd_trigger_lexca_buffer
 	
 	self->a=g_ptr_array_sized_new(10);
 	g_ptr_array_set_free_func(self->a,(GDestroyNotify)pgd_trigger_lexca_buffer_node_free);
+	
+	self->n=g_ptr_array_sized_new(10);
+	g_ptr_array_set_free_func(self->n,(GDestroyNotify)pgd_trigger_lexca_buffer_nestled_node_free);
 	
 	return self;
 }
@@ -174,6 +187,64 @@ static int _pgd_trigger_lexca_buffer_create_internal(const char *obj,LexcaStrTyp
 	return 0;
 }
 
+static int _pgd_trigger_lexca_buffer_create_nestling(Pgd_trigger_lexca_buffer *self)
+{
+	int nestling=0;
+
+	GPtrArray *obj_arr=self->a;
+	
+	GPtrArray *current=self->n;
+	Pgd_trigger_lexca_buffer_node *current_node=NULL;
+	
+	for(int i=0;i<obj_arr->len;i++)
+	{
+		Pgd_trigger_lexca_buffer_node *next=NULL;
+		
+		if((i+1)<(obj_arr->len))
+		{
+			next=g_ptr_array_index(obj_arr,i+1);
+		}
+		Pgd_trigger_lexca_buffer_node *node=g_ptr_array_index(obj_arr,i);
+		
+		if(next && next->type=='(' && node->type==LEXCA_TYPE_IDENTIFIER)
+		{
+			Pgd_trigger_lexca_buffer_node *new_node=calloc(1,sizeof(Pgd_trigger_lexca_buffer_node));
+			new_node->obj_type=PGD_TRIGGER_LEXCA_BUFFER_NODE_TYPE_FUNCTION;
+			new_node->obj_children=g_ptr_array_sized_new(10);
+			g_ptr_array_set_free_func(new_node->obj_children,(GDestroyNotify)pgd_trigger_lexca_buffer_nestled_node_free);
+			new_node->type=0;
+			new_node->index=i;
+			new_node->parent=current_node;
+			
+			g_ptr_array_add(current,new_node);
+			
+			current=new_node->obj_children;
+			current_node=new_node;
+		
+			nestling++;
+		}
+		
+		g_ptr_array_add(current,node);
+		
+		if(node->type==')' && nestling>0)
+		{
+			current_node=current_node->parent;
+			if(current_node)
+			{
+				current=current_node->obj_children;
+			}
+			else
+			{
+				current=self->n;
+			}
+		
+			nestling--;
+		}
+	}
+	
+	return 0;
+}
+
 Pgd_trigger_lexca_buffer *pgd_trigger_lexca_buffer_create(const char *c_code)
 {
 	Pgd_trigger_lexca_buffer *buffer=pgd_trigger_lexca_buffer_new();
@@ -182,19 +253,50 @@ Pgd_trigger_lexca_buffer *pgd_trigger_lexca_buffer_create(const char *c_code)
 		lexca_for_each(c_code,_pgd_trigger_lexca_buffer_create_internal,buffer);
 	}
 	
+	_pgd_trigger_lexca_buffer_create_nestling(buffer);
+	
 	return buffer;
+}
+
+static int pgd_trigger_lexca_buffer_nestled_print(GPtrArray *nes_arr,int num)
+{
+	for(size_t i=0;i<nes_arr->len;i++)
+	{
+		Pgd_trigger_lexca_buffer_node *node=g_ptr_array_index(nes_arr,i);
+		
+		switch(node->obj_type)
+		{
+			case PGD_TRIGGER_LEXCA_BUFFER_NODE_TYPE_STD:
+			for (int j = 0; j < num; j++)
+			{
+				putchar('\t');
+			}
+			
+			printf("FOUND:: [%s] {%d}\n",node->obj_str,node->type);
+			break;
+			case PGD_TRIGGER_LEXCA_BUFFER_NODE_TYPE_FUNCTION:
+			pgd_trigger_lexca_buffer_nestled_print(node->obj_children,num+1);
+			break;
+			default:
+			printf("UNDEFINED\n");
+			break;
+		}
+	}
+	return 0;
 }
 
 int pgd_trigger_lexca_buffer_print(Pgd_trigger_lexca_buffer *obj)
 {
 	GPtrArray *obj_arr=obj->a;
+	GPtrArray *nes_arr=obj->n;
 
-	for(size_t i=0;i<obj_arr->len;i++)
-	{
-		Pgd_trigger_lexca_buffer_node *node=g_ptr_array_index(obj_arr,i);
-		
-		printf("FOUND:: [%s] {%d}\n",node->obj_str,node->type);
-	}
+	printf("STANDARD ARR::\n");
+
+	pgd_trigger_lexca_buffer_nestled_print(obj_arr,0);
+	
+	printf("NESTLED ARR::\n");
+
+	pgd_trigger_lexca_buffer_nestled_print(nes_arr,0);
 	return 0;
 }
 

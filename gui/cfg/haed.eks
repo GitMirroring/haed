@@ -43,6 +43,10 @@
 	* __EDGE_AREA:: Mark edges or similar on the screen.
 	* __LEVEL:: pick a level dialog.
 	* __DIRECTION:: direction selection dialog.
+	
+	** __REFERS, which object of the type is the one relating to the selected object
+	** functions are used when making assumptions about existing functions etc
+		also used when relating or working with the existing code, and checking syntax correctness
 */
 
 #general
@@ -58,6 +62,50 @@
 
 #triggers
 {
+	#functions
+	{
+		#conditions
+		{
+			#"Collision"
+			{
+				#_CODE
+					COLLISION(__OBJECT,__OBJECT)
+				#_RETURNS
+					__BOOLEAN
+			}
+			#"Count"
+			{
+				#_CODE
+					COUNT(__OBJECT)
+				#_RETURNS
+					__NUMBER
+			}
+			#"Get x"
+			{
+				#_CODE
+					GET_X(__OBJECT)
+				#_RETURNS
+					__NUMBER
+			}
+			#"Get y"
+			{
+				#_CODE
+					GET_Y(__OBJECT)
+				#_RETURNS
+					__NUMBER
+			}
+		}
+		#actions
+		{
+			#"Stop"
+			{
+				#_CODE
+					STOP(__OBJECT,__OBJECT)
+				#_RETURNS
+					__VOID
+			}
+		}
+	}
 	/*
 		works like if(something) ...
 	*/
