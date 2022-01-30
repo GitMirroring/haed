@@ -31,7 +31,7 @@ extern long ANIMATION_ROLLER;
 extern SDL_Window *window;
 extern SDL_Surface *screen;
 extern HageUnit **TOPLEVEL_UNIT;
-void(*CURRENT_LEVEL)(void);
+extern void (*CURRENT_LEVEL)(void);
 extern uint8_t LEVEL_START;
 extern int QUIT_PROGRAM_FLAG;
 extern const int SCREEN_BPP;
