@@ -23,7 +23,10 @@
 */
 #pragma once
 
-typedef struct GtkMenuListInner_
+#ifndef GTK_MENU_LIST
+#define GTK_MENU_LIST
+
+typedef struct GtkMenuListInner
 {
 	/*
 	item is with mnemonic
@@ -31,9 +34,11 @@ typedef struct GtkMenuListInner_
 	const char *item;
 	void *function;
 	void *data;
-	struct GtkMenuListInner_ *innerList;
+	struct GtkMenuListInner *innerList;
 	int innerListAmount;
 	
 }GtkMenuListInner;
 
-GtkWidget *gtk_menu_new_from_list(GtkMenuListInner*,int);
+GMenu *gtk_menu_new_from_list(GtkApplication *app, GtkMenuListInner *list,int size);
+
+#endif

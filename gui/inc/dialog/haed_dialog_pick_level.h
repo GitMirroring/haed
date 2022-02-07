@@ -17,4 +17,4 @@
 */
 #pragma once
 
-char *haed_pick_level_dialog(void);
+void haed_pick_level_dialog(int (*user_function)(const char *str));

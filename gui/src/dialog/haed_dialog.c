@@ -20,8 +20,8 @@
 //VARIOUS FUNCTIONS
 void haed_destroy_window_only(GtkWidget *widget, gpointer data)
 {
-	gtk_container_remove(GTK_CONTAINER(widget),(GtkWidget*)data);
-	gtk_widget_destroy(widget);
+	gtk_box_remove(GTK_BOX(widget),(GtkWidget*)data);
+	gtk_window_destroy(widget);
 }
 
 /**

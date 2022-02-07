@@ -289,11 +289,11 @@ void haed_trigghandler_remove_condition(GtkWidget *triggerGrid,EksParent *condit
 			{
 				GtkWidget *action_button=g_ptr_array_index(currentRow->action_buttons,ii);
 			
-				gtk_widget_destroy(action_button);
+				gtk_window_destroy(action_button);
 			}
 			
-			gtk_widget_destroy(currentRow->number_info);
-			gtk_widget_destroy(currentRow->condition_info);
+			gtk_window_destroy(currentRow->number_info);
+			gtk_window_destroy(currentRow->condition_info);
 			
 			eks_parent_destroy(conditionIn,EKS_TRUE);
 			

@@ -47,9 +47,23 @@ static void haed_dialog_sound_manager_update_display(GtkWidget *dialogBox)
 	widget=gtk_button_new_with_label("Add sound");
 	gtk_grid_attach(GTK_GRID(HaedSoundManagerGrid),widget,1,2,1,1);
 	
-	gtk_box_pack_start(GTK_BOX(dialogBox),HaedSoundManagerGrid,0,0,0);
+	gtk_box_append(GTK_BOX(dialogBox),HaedSoundManagerGrid);
 
-	gtk_widget_show_all(HaedSoundManagerGrid);
+	gtk_widget_show(HaedSoundManagerGrid);
+}
+
+static void _haed_dialog_sound_manager_responce(GtkDialog *dialog,int response_id, gpointer user_data)
+{
+	if(response_id==1)
+	{
+		b_tm("Not made yet!");
+	}
+	else
+	{
+		b_tm("Not made yet!");
+	}
+	
+	gtk_window_destroy (dialog);
 }
 
 /**
@@ -66,11 +80,11 @@ void haed_dialog_sound_manager(GtkWidget *widget,gpointer data)
 	
 	GtkWidget *dialogBox;
 	GtkWidget *button;
-	int dialogresponce;
 	
 	//define the window
 	newobjectdialog=gtk_dialog_new();
-	g_signal_connect (newobjectdialog, "destroy",G_CALLBACK (gtk_widget_destroy), NULL); //will destroy when its box is destroyed
+	g_signal_connect(newobjectdialog, "response",G_CALLBACK (_haed_dialog_sound_manager_responce), NULL);
+	g_signal_connect (newobjectdialog, "destroy",G_CALLBACK (gtk_window_destroy), NULL); //will destroy when its box is destroyed
 	gtk_dialog_add_button(GTK_DIALOG(newobjectdialog),_("_Cancel"),GTK_RESPONSE_NO);
 	
 	dialogBox=gtk_dialog_get_content_area(GTK_DIALOG(newobjectdialog));
@@ -78,17 +92,5 @@ void haed_dialog_sound_manager(GtkWidget *widget,gpointer data)
 	haed_dialog_sound_manager_update_display(dialogBox);
 	
 	//show the dialog
-	gtk_widget_show_all(newobjectdialog);
-	
-	dialogresponce=gtk_dialog_run(GTK_DIALOG(newobjectdialog));
-	gtk_widget_destroy(newobjectdialog);
-	
-	if(dialogresponce==1)
-	{
-		b_tm("Not made yet!");
-	}
-	else
-	{
-		b_tm("Not made yet!");
-	}
+	gtk_widget_show(newobjectdialog);
 }

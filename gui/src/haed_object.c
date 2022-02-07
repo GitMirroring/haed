@@ -64,12 +64,12 @@ void haed_object_set_level_editor_icons(EksParent *thisObject)
 	//set the buttons images
 	GtkWidget *drawMenuWidget=gtk_toggle_button_new();
 	
-	gtk_button_set_image(GTK_BUTTON(drawMenuWidget),gtk_image_new_from_pixbuf(iconbuff));
+	gtk_button_set_child(GTK_BUTTON(drawMenuWidget),gtk_image_new_from_pixbuf(iconbuff));
 		g_signal_connect(drawMenuWidget, "clicked",G_CALLBACK(haed_set_current_layout_object_pointer), NULL);
 		g_signal_connect(drawMenuWidget, "button_press_event",G_CALLBACK(haed_level_editor_active_object_popup_menu),NULL);
 		g_object_set_data(G_OBJECT(drawMenuWidget),"haed_object",(void*)(thisObject));
-	gtk_box_pack_start(GTK_BOX(GLOBAL_MAIN_LEVEL_EDITOR_LIST_OBJECTS),drawMenuWidget,0,0,0);
-	gtk_widget_show_all(drawMenuWidget);
+	gtk_box_append(GTK_BOX(GLOBAL_MAIN_LEVEL_EDITOR_LIST_OBJECTS),drawMenuWidget);
+	gtk_widget_show(drawMenuWidget);
 	
 	eks_parent_custom_set(thisObject,HAED_OBJECT_DRAW_MENU_WIDGET,drawMenuWidget);
 	
@@ -142,11 +142,11 @@ void haed_object_list_visual_init(void)
 						
 		//This is just definitions for the objects shown in the left row
 		GLOBAL_MAIN_LEVEL_EDITOR_LIST_OBJECTS_ICONS_IMAGE[0]=gtk_image_new_from_file("./images/level_editor/active_objects.png");
-		gtk_box_pack_start(GTK_BOX(GLOBAL_MAIN_LEVEL_EDITOR_LIST_OBJECTS),GLOBAL_MAIN_LEVEL_EDITOR_LIST_OBJECTS_ICONS_IMAGE[0],0,0,0);
+		gtk_box_append(GTK_BOX(GLOBAL_MAIN_LEVEL_EDITOR_LIST_OBJECTS),GLOBAL_MAIN_LEVEL_EDITOR_LIST_OBJECTS_ICONS_IMAGE[0]);
 
-	gtk_box_pack_start(GTK_BOX(GLOBAL_HAED_LIST_OBJECTS),GLOBAL_MAIN_LEVEL_EDITOR_LIST_OBJECTS,0,1,0);
+	gtk_box_append(GTK_BOX(GLOBAL_HAED_LIST_OBJECTS),GLOBAL_MAIN_LEVEL_EDITOR_LIST_OBJECTS);
 	
-	gtk_widget_show_all(GLOBAL_HAED_LIST_OBJECTS);
+	gtk_widget_show(GLOBAL_HAED_LIST_OBJECTS);
 }
 
 /**
@@ -157,7 +157,7 @@ void haed_object_list_visual_init(void)
 void haed_object_list_visual_reset(void)
 {
 	if(GLOBAL_MAIN_LEVEL_EDITOR_LIST_OBJECTS)
-		gtk_widget_destroy(GLOBAL_MAIN_LEVEL_EDITOR_LIST_OBJECTS);
+		gtk_window_destroy(GLOBAL_MAIN_LEVEL_EDITOR_LIST_OBJECTS);
 	
 	haed_object_list_visual_init();
 }

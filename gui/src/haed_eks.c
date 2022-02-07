@@ -307,6 +307,30 @@ void haed_new_program(GtkWidget *widget,gpointer data)
 	haed_clean_everything();
 }
 
+static void _haed_load_program_responce(GtkDialog *dialog,int response_id, gpointer user_data)
+{
+	if(response_id==GTK_RESPONSE_ACCEPT)
+	{
+		g_autoptr(GFile) file = gtk_file_chooser_get_file (GTK_FILE_CHOOSER (dialog));
+	
+		g_autofree char *tmp_filename = g_file_get_uri (file);
+	
+/*		g_autofree char *tmp_filename=gtk_file_chooser_get_filename(GTK_FILE_CHOOSER(dialog));*/
+		haed_global_filename_set(tmp_filename);
+		
+		g_autofree char *extension=get_file_type(GLOBAL_CURRENT_FILE_NAME);
+		
+		b_tm("FileExtension=%s\n",extension);
+
+		if(g_strcmp0(extension,"hft")==0)
+		{
+			haed_open_filetype_hft(GLOBAL_CURRENT_FILE_NAME);
+		}
+	}
+	
+	gtk_window_destroy (dialog);
+}
+
 /**
 	If someone presses the load game button.
 
@@ -320,24 +344,9 @@ void haed_load_program(GtkWidget *widget,gpointer data)
 	GtkWidget *dialog;
 
 	dialog = gtk_file_chooser_dialog_new (_("Open Project"),GTK_WINDOW(GLOBAL_MAIN_WINDOW),GTK_FILE_CHOOSER_ACTION_OPEN,_("_Cancel"), GTK_RESPONSE_CANCEL,_("_Open"), GTK_RESPONSE_ACCEPT,NULL);
-
-	if(gtk_dialog_run (GTK_DIALOG (dialog)) == GTK_RESPONSE_ACCEPT)
-	{
-		g_autofree char *tmp_filename=gtk_file_chooser_get_filename(GTK_FILE_CHOOSER(dialog));
-		haed_global_filename_set(tmp_filename);
-		
-		g_autofree char *extension=get_file_type(GLOBAL_CURRENT_FILE_NAME);
-		
-		b_tm("FileExtension=%s\n",extension);
-
-		if(g_strcmp0(extension,"hft")==0)
-		{
-			haed_open_filetype_hft(GLOBAL_CURRENT_FILE_NAME);
-		}
-	}
-
-	gtk_widget_destroy (dialog);
-
+	g_signal_connect(dialog, "response",G_CALLBACK (_haed_load_program_responce), NULL);
+	
+	gtk_widget_show (dialog);
 }
 
 /**
@@ -442,6 +451,34 @@ void haed_save_program(char *fileName)
 	*/
 }
 
+static void on_response (GtkNativeDialog *native, int response)
+{
+/*	GtkFileChooser *chooser = GTK_FILE_CHOOSER (native);*/
+	
+	g_autoptr(GFile) file = gtk_file_chooser_get_file (GTK_FILE_CHOOSER (native));
+	
+	g_autofree char *tmp_filename = g_file_get_uri (file);
+		
+	g_autofree char *extension=get_file_type(tmp_filename);
+	
+	g_autofree char *filename=NULL;
+	
+	if(g_strcmp0(extension,"hft")==0)
+	{
+		filename=g_steal_pointer(&tmp_filename);
+	}
+	else
+	{
+		asprintf(&filename,"%s.hft",tmp_filename);
+	}
+	
+	haed_global_filename_set(filename);
+	
+	b_tm("WILL SAVE TO: %s\n",GLOBAL_CURRENT_FILE_NAME);
+	
+	haed_save_program(GLOBAL_CURRENT_FILE_NAME);
+}
+
 /**
 	Save as dialog window.
 	
@@ -455,35 +492,12 @@ void haed_save_program(char *fileName)
 */
 void haed_gui_save_as(GtkWidget *widget,gpointer data)
 {
-	GtkWidget *dialog;
+	GtkWidget *dialog=gtk_file_chooser_native_new(_("Save as"),GTK_WINDOW(GLOBAL_MAIN_WINDOW),GTK_FILE_CHOOSER_ACTION_SAVE,_("_Save"),_("_Cancel"));
 
-	dialog = gtk_file_chooser_dialog_new (_("Save as"),GTK_WINDOW(GLOBAL_MAIN_WINDOW),GTK_FILE_CHOOSER_ACTION_SAVE,_("_Cancel"), GTK_RESPONSE_CANCEL,_("_Save"), GTK_RESPONSE_ACCEPT,NULL);
+/*	dialog = gtk_file_chooser_dialog_new (_("Save as"),GTK_WINDOW(GLOBAL_MAIN_WINDOW),GTK_FILE_CHOOSER_ACTION_SAVE,_("_Cancel"), GTK_RESPONSE_CANCEL,_("_Save"), GTK_RESPONSE_ACCEPT,NULL);*/
 
-	if(gtk_dialog_run (GTK_DIALOG (dialog)) == GTK_RESPONSE_ACCEPT)
-	{
-		g_autofree char *tmp_filename = gtk_file_chooser_get_filename (GTK_FILE_CHOOSER (dialog));
-		
-		g_autofree char *extension=get_file_type(tmp_filename);
-		
-		g_autofree char *filename=NULL;
-		
-		if(g_strcmp0(extension,"hft")==0)
-		{
-			filename=g_steal_pointer(&tmp_filename);
-		}
-		else
-		{
-			asprintf(&filename,"%s.hft",tmp_filename);
-		}
-		
-		haed_global_filename_set(filename);
-		
-		b_tm("WILL SAVE TO: %s\n",GLOBAL_CURRENT_FILE_NAME);
-		
-		haed_save_program(GLOBAL_CURRENT_FILE_NAME);
-	}
-
-	gtk_widget_destroy (dialog);
+	g_signal_connect (dialog, "response", G_CALLBACK (on_response), NULL);
+	gtk_native_dialog_show (GTK_NATIVE_DIALOG (dialog));
 }
 
 /**

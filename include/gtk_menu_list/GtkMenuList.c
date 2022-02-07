@@ -25,55 +25,37 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-typedef struct GtkMenuListInner_
-{
-	/*
-	item is with mnemonic
-	*/
-	const char *item;
-	void *function;
-	void *data;
-	struct GtkMenuListInner_ *innerList;
-	int innerListAmount;
-	
-}GtkMenuListInner;
+#include "GtkMenuList.h"
 
-/*
-typedef struct
+GMenu *gtk_menu_new_from_list(GtkApplication *app, GtkMenuListInner *list,int size)
 {
-	GtkMenuListInner *list;
-	int amount;
-	
-}GtkMenuList;
-*/
+	GMenu *returnMenu;
 
-GtkWidget *gtk_menu_new_from_list(GtkMenuListInner *list,int size)
-{
-	GtkWidget *returnMenu;
-	GtkWidget **items;
+	GMenuItem **items=malloc(sizeof(GMenuItem*)*size);
 	
-	items=(GtkWidget**)malloc(sizeof(GtkWidget*)*size);
-	
-	returnMenu=gtk_menu_new();
+	returnMenu=g_menu_new();
 	
 	for(int i=0;i<size;i++)
 	{
 		if(list[i].item!=NULL)
 		{
-			items[i]=gtk_menu_item_new_with_label(list[i].item);
+			GSimpleAction *action = g_simple_action_new (list[i].item, NULL );
+			g_action_map_add_action ( G_ACTION_MAP ( app ), G_ACTION ( action ) );
 			//if there is a function
 			if(list[i].function!=NULL)
 			{
-				g_signal_connect(items[i], "activate",G_CALLBACK (list[i].function),list[i].data);
+				g_signal_connect(action, "activate",G_CALLBACK (list[i].function),list[i].data);
 			}
+			
+			items[i]=g_menu_item_new(list[i].item,NULL);
 			
 			if(list[i].innerList!=NULL)
 			{
 				//printf("WAS HERE!\n");
-				gtk_menu_item_set_submenu(GTK_MENU_ITEM(items[i]),gtk_menu_new_from_list(list[i].innerList, list[i].innerListAmount));
+				g_menu_item_set_submenu(G_MENU_ITEM(items[i]),gtk_menu_new_from_list(app,list[i].innerList, list[i].innerListAmount));
 			}
 			
-			gtk_menu_shell_append(GTK_MENU_SHELL(returnMenu), items[i]);
+			g_menu_append_item(G_MENU(returnMenu), items[i]);
 		}
 	}
 	

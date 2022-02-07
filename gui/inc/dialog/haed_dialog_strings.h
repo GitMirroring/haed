@@ -25,6 +25,6 @@
 
 char *haed_compare_dialog(void);
 
-char *haed_dialog_enter_code(void);
+void haed_dialog_enter_code(int user_function(const char*));
 
-char *haed_window_compare_field(char **operator);
+void haed_window_compare_field(char **operator, int user_function(const char*));

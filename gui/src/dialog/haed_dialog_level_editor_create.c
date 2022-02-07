@@ -17,6 +17,24 @@
 */
 #include "includes.h"
 
+static void _haed_dialog_level_editor_create_responce(GtkDialog *dialog,int response_id, gpointer user_data)
+{
+	if(response_id==1)
+	{
+		haed_draw_active_object_frame_editor(dialog,NULL);
+	}
+	else if(response_id==2)
+	{
+		b_tm("Not made yet!");
+	}
+	else
+	{
+		b_warning_message("Could not get object!\n");
+	}
+	
+	gtk_window_destroy (dialog);
+}
+
 /**
 	Select object to create
 	
@@ -30,14 +48,17 @@ void haed_dialog_level_editor_create(GtkWidget *widget,gpointer data)
 	GtkWidget *dialogBox;
 	GtkWidget *grid;
 	GtkWidget *button;
-	int dialogresponce;
 	
 	//define the window
 	GtkWidget *newobjectdialog=gtk_dialog_new();
+	g_signal_connect(newobjectdialog, "response",G_CALLBACK (_haed_dialog_level_editor_create_responce), NULL);
 /*	printf("TOPLEVEL:: %p %p\n",GTK_WINDOW(gtk_widget_get_toplevel(newobjectdialog)),GTK_WINDOW(gtk_widget_get_toplevel(widget)));*/
-	gtk_window_set_transient_for(GTK_WINDOW(gtk_widget_get_toplevel(newobjectdialog)),GTK_WINDOW(gtk_widget_get_toplevel(widget)));
+	GtkWidget *newobjectdialog_root=gtk_widget_get_root(newobjectdialog);
+	GtkWidget *widget_root=gtk_widget_get_root(widget);
 	
-	g_signal_connect (newobjectdialog, "destroy",G_CALLBACK (gtk_widget_destroy), NULL); //will destroy when its box is destroyed
+	gtk_window_set_transient_for(GTK_WINDOW(newobjectdialog_root),GTK_WINDOW(widget_root));
+	
+	g_signal_connect (newobjectdialog, "destroy",G_CALLBACK (gtk_window_destroy), NULL); //will destroy when its box is destroyed
 	gtk_dialog_add_button(GTK_DIALOG(newobjectdialog),_("_Cancel"),GTK_RESPONSE_NO);
 	
 	dialogBox=gtk_dialog_get_content_area(GTK_DIALOG(newobjectdialog));
@@ -47,39 +68,22 @@ void haed_dialog_level_editor_create(GtkWidget *widget,gpointer data)
 	//containments
 	button=gtk_button_new();
 		gtk_dialog_set_responce_widget(GTK_DIALOG(newobjectdialog),button,(void*)(intptr_t)1); //active object
-		gtk_button_set_image(GTK_BUTTON(button),gtk_image_new_from_file("./images/level_editor/active_objects.png"));
-	gtk_box_pack_start(GTK_BOX(dialogBox),button,0,0,0);
+		gtk_button_set_child(GTK_BUTTON(button),gtk_image_new_from_file("./images/level_editor/active_objects.png"));
+	gtk_box_append(GTK_BOX(dialogBox),button);
 	
 	button=gtk_button_new();
 		gtk_dialog_set_responce_widget(GTK_DIALOG(newobjectdialog),button,(void*)(intptr_t)2); //backdrop
-		gtk_button_set_image(GTK_BUTTON(button),gtk_image_new_from_file("./images/level_editor/backdrop.png"));
-	gtk_box_pack_start(GTK_BOX(dialogBox),button,0,0,0);
+		gtk_button_set_child(GTK_BUTTON(button),gtk_image_new_from_file("./images/level_editor/backdrop.png"));
+	gtk_box_append(GTK_BOX(dialogBox),button);
 	
 	button=gtk_button_new();
 		gtk_dialog_set_responce_widget(GTK_DIALOG(newobjectdialog),button,(void*)(intptr_t)3); //text
-		gtk_button_set_image(GTK_BUTTON(button),gtk_image_new_from_file("./images/level_editor/text.png"));
-	gtk_box_pack_start(GTK_BOX(dialogBox),button,0,0,0);
+		gtk_button_set_child(GTK_BUTTON(button),gtk_image_new_from_file("./images/level_editor/text.png"));
+	gtk_box_append(GTK_BOX(dialogBox),button);
 /*	gtk_grid_attach(GTK_GRID(GLOBAL_MAIN_STORYBOARD),button,1,5,1,1);*/
 	
-	gtk_box_pack_start(GTK_BOX(dialogBox),grid,0,0,0);
+	gtk_box_append(GTK_BOX(dialogBox),grid);
 	
 	//show the dialog
-	gtk_widget_show_all(newobjectdialog);
-	
-	dialogresponce=gtk_dialog_run(GTK_DIALOG(newobjectdialog));
-	
-	if(dialogresponce==1)
-	{
-		haed_draw_active_object_frame_editor(newobjectdialog,NULL);
-	}
-	else if(dialogresponce==2)
-	{
-		b_tm("Not made yet!");
-	}
-	else
-	{
-		b_warning_message("Could not get object!\n");
-	}
-	
-	gtk_widget_destroy(newobjectdialog);
+	gtk_widget_show(newobjectdialog);
 }

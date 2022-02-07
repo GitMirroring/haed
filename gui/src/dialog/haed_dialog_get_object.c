@@ -36,30 +36,36 @@ void haed_get_object_from_selection_object_select(GtkWidget *widget,gpointer dat
 	}
 }
 
-//the window
-EksParent *haed_dialog_get_object_from_selection(void)
+static void _haed_dialog_get_object_from_selection_responce(GtkDialog *dialog,int response_id, gpointer user_data)
 {
-	//reset haed_dialog_get_object_from_selection_Object
-	haed_dialog_get_object_from_selection_Object=NULL;
-	
-	//define the window
-	haed_dialog_get_object_from_selection_Window=gtk_dialog_new();
-	g_signal_connect (GTK_WIDGET (gtk_dialog_get_content_area(GTK_DIALOG(haed_dialog_get_object_from_selection_Window))), "destroy",G_CALLBACK (haed_destroy_window_only), GLOBAL_MAIN_GET_OBJECT_BOX); //will destroy when its box is destroyed
-	gtk_dialog_add_button(GTK_DIALOG(haed_dialog_get_object_from_selection_Window),_("Cancel"),GTK_RESPONSE_NO);
-	
-	gtk_container_add(GTK_CONTAINER(gtk_dialog_get_content_area(GTK_DIALOG(haed_dialog_get_object_from_selection_Window))),GLOBAL_MAIN_GET_OBJECT_BOX);
-	
-	//show the dialog
-	gtk_widget_show_all(haed_dialog_get_object_from_selection_Window);
-	
-	if(gtk_dialog_run(GTK_DIALOG(haed_dialog_get_object_from_selection_Window))==1)
+	if(response_id==1)
 	{
-		gtk_widget_destroy(haed_dialog_get_object_from_selection_Window);
-		return haed_dialog_get_object_from_selection_Object;
+		int (*user_function)(EksParent *)=user_data;
+		user_function(haed_dialog_get_object_from_selection_Object);
 	}
 	else
 	{
 		printf("ERROR (haed_dialog_get_object_from_selection): Could not get object!\n");
 		return NULL;
 	}
+	
+	gtk_window_destroy (dialog);
+}
+
+//the window
+void haed_dialog_get_object_from_selection(int (*user_function)(EksParent *))
+{
+	//reset haed_dialog_get_object_from_selection_Object
+	haed_dialog_get_object_from_selection_Object=NULL;
+	
+	//define the window
+	haed_dialog_get_object_from_selection_Window=gtk_dialog_new();
+	g_signal_connect(haed_dialog_get_object_from_selection_Window, "response",G_CALLBACK (_haed_dialog_get_object_from_selection_responce), user_function);
+	g_signal_connect (GTK_WIDGET (gtk_dialog_get_content_area(GTK_DIALOG(haed_dialog_get_object_from_selection_Window))), "destroy",G_CALLBACK (haed_destroy_window_only), GLOBAL_MAIN_GET_OBJECT_BOX); //will destroy when its box is destroyed
+	gtk_dialog_add_button(GTK_DIALOG(haed_dialog_get_object_from_selection_Window),_("Cancel"),GTK_RESPONSE_NO);
+	
+	gtk_box_append(GTK_BOX(gtk_dialog_get_content_area(GTK_DIALOG(haed_dialog_get_object_from_selection_Window))),GLOBAL_MAIN_GET_OBJECT_BOX);
+	
+	//show the dialog
+	gtk_widget_show(haed_dialog_get_object_from_selection_Window);
 }

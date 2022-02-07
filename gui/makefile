@@ -69,13 +69,15 @@ SRCS += $(wildcard ./src/config/*.c)
 #COMPILER OPTIONS
 #######################################################
 
+PKG_CONFIG = gtk4
+
 CFLAGS = -std=gnu11 -g -fPIC -Wall -D_GNU_SOURCE
 CFLAGS += $(addprefix -I,$(INCLUDES))
-CFLAGS += $(shell pkg-config --cflags gtk+-3.0)
+CFLAGS += $(shell pkg-config --cflags $(PKG_CONFIG))
 
 LDFALGS = -L../include/lexca/src -L../include/gtk_menu_list -L../include/blibc/src
 LDFLAGS += -lm -lzip -leksparent
-LDFLAGS += $(shell pkg-config --libs gtk+-3.0)
+LDFLAGS += $(shell pkg-config --libs $(PKG_CONFIG))
 LDFLAGS += -Wl,-Bstatic -L../include/lexca/src -L../include/gtk_menu_list -L../include/blibc/src -lblibc -lGtkMenuList -llexca -Wl,-Bdynamic
 
 CFLAGS += $(if $(NO_ASAN),,-fsanitize=address)

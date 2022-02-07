@@ -34,6 +34,19 @@ static void haed_draw_set_background_color(GtkWidget *widget,gpointer data)
 	haed_set_double_from_pos(curLevel,"background-color",color.blue*255,0,2);
 }
 
+static void _haed_dialog_level_settings_responce(GtkDialog *dialog,int response_id, gpointer user_data)
+{
+	if(response_id==GTK_RESPONSE_YES)
+	{
+	}
+	else
+	{
+		b_error_message("You pressed NO!\n");
+	}
+	
+	gtk_window_destroy (dialog);
+}
+
 void haed_dialog_level_settings(GtkWidget *widget,gpointer data)
 {
 	GtkWidget *thisNotebook;
@@ -44,18 +57,19 @@ void haed_dialog_level_settings(GtkWidget *widget,gpointer data)
 	EksParent *curLevel=haed_programinfo_get_current_level(GLOBAL_HAED_INFORMATION.firstProgram->program);
 	
 	LEVEL_SETTINGS_WINDOW = gtk_dialog_new();
+	g_signal_connect(LEVEL_SETTINGS_WINDOW, "response",G_CALLBACK (_haed_dialog_level_settings_responce), NULL);
 	
 	gtk_dialog_add_button(GTK_DIALOG(LEVEL_SETTINGS_WINDOW),_("Ok"),GTK_RESPONSE_YES);
 	gtk_dialog_add_button(GTK_DIALOG(LEVEL_SETTINGS_WINDOW),_("Cancel"),GTK_RESPONSE_NO);
 	
-	g_signal_connect (GTK_WIDGET (LEVEL_SETTINGS_WINDOW), "destroy",G_CALLBACK (gtk_widget_destroy), NULL);
+	g_signal_connect (GTK_WIDGET (LEVEL_SETTINGS_WINDOW), "destroy",G_CALLBACK (gtk_window_destroy), NULL);
 	
 	thisNotebook=gtk_notebook_new();
 		mainSettings=gtk_box_new(GTK_ORIENTATION_VERTICAL,1);
 		
 			GtkWidget *infoLabelSetName=gtk_label_new("Set backround color:");
 			
-			gtk_box_pack_start(GTK_BOX(mainSettings),infoLabelSetName,0,0,0);
+			gtk_box_append(GTK_BOX(mainSettings),infoLabelSetName);
 			
 			GtkWidget *colorbutton = gtk_color_button_new();
 				gtk_color_chooser_set_use_alpha (GTK_COLOR_CHOOSER(colorbutton),TRUE);
@@ -77,7 +91,7 @@ void haed_dialog_level_settings(GtkWidget *widget,gpointer data)
 				}
 				
 				gtk_color_chooser_set_rgba(GTK_COLOR_CHOOSER(colorbutton),&(GdkRGBA){(double)bRed/255, (double)bGreen/255, (double)bBlue/255,1});
-			gtk_box_pack_start(GTK_BOX(mainSettings),colorbutton,0,0,0);
+			gtk_box_append(GTK_BOX(mainSettings),colorbutton);
 			
 			
 		gtk_notebook_insert_page(GTK_NOTEBOOK(thisNotebook),mainSettings,gtk_label_new("Main settings"),-1);
@@ -85,20 +99,7 @@ void haed_dialog_level_settings(GtkWidget *widget,gpointer data)
 		otherSettings=gtk_box_new(GTK_ORIENTATION_HORIZONTAL,1);
 			
 		gtk_notebook_insert_page(GTK_NOTEBOOK(thisNotebook),otherSettings,gtk_label_new("Other settings"),-1);
-	gtk_container_add(GTK_CONTAINER(gtk_dialog_get_content_area(GTK_DIALOG(LEVEL_SETTINGS_WINDOW))),thisNotebook);
+	gtk_box_append(GTK_BOX(gtk_dialog_get_content_area(GTK_DIALOG(LEVEL_SETTINGS_WINDOW))),thisNotebook);
 	
-	gtk_widget_show_all(LEVEL_SETTINGS_WINDOW);
-	
-	if(gtk_dialog_run(GTK_DIALOG(LEVEL_SETTINGS_WINDOW))==GTK_RESPONSE_YES)
-	{
-	
-		gtk_widget_destroy(LEVEL_SETTINGS_WINDOW);
-		return;
-	}
-	else
-	{
-		gtk_widget_destroy(LEVEL_SETTINGS_WINDOW);
-		b_error_message("You pressed NO!\n");
-		return;
-	}
+	gtk_widget_show(LEVEL_SETTINGS_WINDOW);
 }

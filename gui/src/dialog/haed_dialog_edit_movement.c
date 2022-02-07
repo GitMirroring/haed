@@ -80,6 +80,23 @@ static void ModifySpeed(GtkWidget *widget,gpointer data)
 	}
 }
 
+static void _haed_dialog_edit_movement_all_directions_responce(GtkDialog *dialog,int response_id, gpointer user_data)
+{
+	if(response_id==GTK_RESPONSE_YES)
+	{
+		tempAOGUI_SEND=NULL;
+		//return SelectMovementReturn;
+	}
+	else
+	{
+		b_error_message("Could not get object!\n");
+		tempAOGUI_SEND=NULL;
+		//return NULL;
+	}
+	
+	gtk_window_destroy(dialog);
+}
+
 void haed_dialog_edit_movement_all_directions(EksParent *tempAOGUI)
 {
 	tempAOGUI_SEND=tempAOGUI;
@@ -101,13 +118,14 @@ void haed_dialog_edit_movement_all_directions(EksParent *tempAOGUI)
 	//tempAOGUI->movType=1;
 	
 	AllDirectionsWindow = gtk_dialog_new();
+	g_signal_connect(AllDirectionsWindow, "response",G_CALLBACK (_haed_dialog_edit_movement_all_directions_responce), NULL);
 	
 	gtk_dialog_add_button(GTK_DIALOG(AllDirectionsWindow),_("Ok"),GTK_RESPONSE_YES);
 	gtk_dialog_add_button(GTK_DIALOG(AllDirectionsWindow),_("Cancel"),GTK_RESPONSE_NO);
 	
 	//gtk_window_set_title(GTK_WINDOW(AllDirectionsWindow), "Edit Movement (All Directions)");
 	//gtk_window_set_default_size(GTK_WINDOW(AllDirectionsWindow), 300, 200);
-	g_signal_connect (GTK_WIDGET (AllDirectionsWindow), "destroy",G_CALLBACK (gtk_widget_destroy), NULL);
+	g_signal_connect (GTK_WIDGET (AllDirectionsWindow), "destroy",G_CALLBACK (gtk_window_destroy), NULL);
 	
 	AllDirectionsNotebook=gtk_notebook_new();
 		SetSpeedGird=gtk_box_new(GTK_ORIENTATION_VERTICAL,1);
@@ -115,18 +133,18 @@ void haed_dialog_edit_movement_all_directions(EksParent *tempAOGUI)
 			//SET SPEED
 			SetSpeedInfo=gtk_label_new("Speed");
 			
-			gtk_box_pack_start(GTK_BOX(SetSpeedGird),SetSpeedInfo,0,0,0);
+			gtk_box_append(GTK_BOX(SetSpeedGird),SetSpeedInfo);
 	
 			SetSpeedSpinButton = gtk_spin_button_new_with_range(0,100,1);
 				g_signal_connect (SetSpeedSpinButton, "value-changed", G_CALLBACK (ModifySpeed), (void*)0);
 				
 				haed_object_get_double(tempAOGUI,"speed")==0?gtk_spin_button_set_value(GTK_SPIN_BUTTON(SetSpeedSpinButton),50):gtk_spin_button_set_value(GTK_SPIN_BUTTON(SetSpeedSpinButton),haed_object_get_double(tempAOGUI,"speed"));
 				
-			gtk_box_pack_start(GTK_BOX(SetSpeedGird),SetSpeedSpinButton,0,0,0);
+			gtk_box_append(GTK_BOX(SetSpeedGird),SetSpeedSpinButton);
 			
 			//SET ACCELERATION
 			SetAccelInfo=gtk_label_new("Acceleration");
-			gtk_box_pack_start(GTK_BOX(SetSpeedGird),SetAccelInfo,0,0,0);
+			gtk_box_append(GTK_BOX(SetSpeedGird),SetAccelInfo);
 	
 			SetAccelSpinButton = gtk_spin_button_new_with_range(0,100,1);
 				g_signal_connect (SetAccelSpinButton, "value-changed", G_CALLBACK (ModifySpeed), (void*)1);
@@ -134,41 +152,25 @@ void haed_dialog_edit_movement_all_directions(EksParent *tempAOGUI)
 				
 				haed_object_get_double(tempAOGUI,"acceleration")==0?gtk_spin_button_set_value(GTK_SPIN_BUTTON(SetAccelSpinButton),50):gtk_spin_button_set_value(GTK_SPIN_BUTTON(SetAccelSpinButton),haed_object_get_double(tempAOGUI,"acceleration"));
 				
-			gtk_box_pack_start(GTK_BOX(SetSpeedGird),SetAccelSpinButton,0,0,0);
+			gtk_box_append(GTK_BOX(SetSpeedGird),SetAccelSpinButton);
 			
 			//SET DEACCELERATION
 			SetDeaccelInfo=gtk_label_new("Deacceleration");
-			gtk_box_pack_start(GTK_BOX(SetSpeedGird),SetDeaccelInfo,0,0,0);
+			gtk_box_append(GTK_BOX(SetSpeedGird),SetDeaccelInfo);
 	
 			SetDeaccelSpinButton = gtk_spin_button_new_with_range(0,100,1);
 				g_signal_connect (SetDeaccelSpinButton, "value-changed", G_CALLBACK (ModifySpeed), (void*)2);
 				
 				haed_object_get_double(tempAOGUI,"deacceleration")==0?gtk_spin_button_set_value(GTK_SPIN_BUTTON(SetDeaccelSpinButton),50):gtk_spin_button_set_value(GTK_SPIN_BUTTON(SetDeaccelSpinButton),haed_object_get_double(tempAOGUI,"deacceleration"));
 				
-			gtk_box_pack_start(GTK_BOX(SetSpeedGird),SetDeaccelSpinButton,0,0,0);
+			gtk_box_append(GTK_BOX(SetSpeedGird),SetDeaccelSpinButton);
 
 		gtk_notebook_insert_page(GTK_NOTEBOOK(AllDirectionsNotebook),SetSpeedGird,gtk_label_new("Set Speed"),-1);
 	
 		SetDirectionsGird=gtk_box_new(GTK_ORIENTATION_HORIZONTAL,1);
 
 		gtk_notebook_insert_page(GTK_NOTEBOOK(AllDirectionsNotebook),SetDirectionsGird,gtk_label_new("Set Directions"),-1);
-	gtk_container_add(GTK_CONTAINER(gtk_dialog_get_content_area(GTK_DIALOG(AllDirectionsWindow))),AllDirectionsNotebook);
+	gtk_box_append(GTK_BOX(gtk_dialog_get_content_area(GTK_DIALOG(AllDirectionsWindow))),AllDirectionsNotebook);
 	
-	gtk_widget_show_all(AllDirectionsWindow);
-	
-	if(gtk_dialog_run(GTK_DIALOG(AllDirectionsWindow))==GTK_RESPONSE_YES)
-	{
-		gtk_widget_destroy(AllDirectionsWindow);
-		tempAOGUI_SEND=NULL;
-		return;
-		//return SelectMovementReturn;
-	}
-	else
-	{
-		gtk_widget_destroy(AllDirectionsWindow);
-		b_error_message("Could not get object!\n");
-		tempAOGUI_SEND=NULL;
-		return;
-		//return NULL;
-	}
+	gtk_widget_show(AllDirectionsWindow);
 }

@@ -87,19 +87,27 @@ static gboolean draw_callback(GtkWidget *widget, cairo_t *cr, gpointer data)
 	@param data
 		NULL
 */
-static void haed_draw_main_function(GtkWidget *widget,GdkEvent *event,gpointer user_data)
+static gboolean haed_draw_main_function(GtkEventControllerLegacy *controller,
+               GdkEvent                 *event,
+               gpointer                  user_data)
 {
-	b_tm("draw area: \nX:%f\nY:%f\n%d\n%d\n%f\n",event->motion.x,event->motion.y,event->button.button,event->button.type,BRUSH_COLOR.red);
+	gdouble pos_x,pos_y;
+	gdk_event_get_position(event,&pos_x,&pos_y);
+	GdkModifierType event_state=gdk_event_get_modifier_state(event);
+	GdkEventType event_type=gdk_event_get_event_type(event);
+	GtkWidget *widget=user_data;
+
+	b_tm("draw area: \nX:%f\nY:%f\n%d\n%d\n%f\n",pos_x,pos_y,event_state,event_type,BRUSH_COLOR.red);
 	
-	double currdrawX=((double)gdk_pixbuf_get_width(PIXBUF_DRAWBACK)*(event->motion.x-1))/gtk_widget_get_allocated_width(widget);
-	double currdrawY=((double)gdk_pixbuf_get_height(PIXBUF_DRAWBACK)*(event->motion.y-1))/gtk_widget_get_allocated_height(widget);
+	double currdrawX=((double)gdk_pixbuf_get_width(PIXBUF_DRAWBACK)*(pos_x-1))/gtk_widget_get_allocated_width(widget);
+	double currdrawY=((double)gdk_pixbuf_get_height(PIXBUF_DRAWBACK)*(pos_y-1))/gtk_widget_get_allocated_height(widget);
 	
 	
-	if(event->button.type==GDK_BUTTON_PRESS && event->button.button==1)
+	if(event_type==GDK_BUTTON_PRESS && event_state&GDK_BUTTON1_MASK)
 	{
 		BRUSH_DRAW=1;
 	}
-	else if(event->button.type==GDK_BUTTON_RELEASE)
+	else if(event_type==GDK_BUTTON_RELEASE)
 	{
 		BRUSH_DRAW=0;
 	}
@@ -112,7 +120,7 @@ static void haed_draw_main_function(GtkWidget *widget,GdkEvent *event,gpointer u
 	}
 		
 	
-	if(BRUSH_DRAW==1 && (event->button.type==GDK_MOTION_NOTIFY || event->button.type==GDK_BUTTON_PRESS))
+	if(BRUSH_DRAW==1 && (event_type==GDK_MOTION_NOTIFY || event_type==GDK_BUTTON_PRESS))
 	{
 		//main drawing
 		//create new pixbuf if the old does not exist
@@ -144,8 +152,11 @@ static void haed_draw_main_function(GtkWidget *widget,GdkEvent *event,gpointer u
 
 		//redraw to the drawing area
 		//gtk_widget_queue_draw_area(widget,0,0,gdk_pixbuf_get_width(PIXBUF_DRAWBACK),gdk_pixbuf_get_height(PIXBUF_DRAWBACK));
-		gtk_widget_queue_draw_area(widget,0,0,gtk_widget_get_allocated_width(widget),gtk_widget_get_allocated_height(widget));
+/*		gtk_widget_queue_draw_area(widget,0,0,gtk_widget_get_allocated_width(widget),gtk_widget_get_allocated_height(widget));*/
+		gtk_widget_queue_draw(widget);
 	}
+	
+	return TRUE;
 }
 
 /**
@@ -256,6 +267,39 @@ static void haed_draw_set_screen_size(GtkWidget *widget,gpointer data)
 	b_tm("new_size: %d %d %d:%d:%d",SIZE_OF_DRAW_AREA_X,SIZE_OF_DRAW_AREA_Y,oldsizex,oldsizey,increase);
 }
 
+static void _haed_dialog_drawing_responce(GtkDialog *dialog,int response_id, gpointer user_data)
+{
+	if(response_id==GTK_RESPONSE_OK)
+	{
+		GdkPixbuf **editingObject=g_object_get_data(dialog,"edit_obj");
+		GtkWidget *optionalDrawbackImage=g_object_get_data(dialog,"drawback_img");
+		
+		//(*editingObject)=gdk_pixbuf_get_from_window(gtk_widget_get_window(da),0,0,gtk_widget_get_allocated_width (da),gtk_widget_get_allocated_height(da));
+		(*editingObject)=PIXBUF_DRAWBACK;
+		PIXBUF_DRAWBACK=NULL;
+		
+		GtkWidget *tempImage=gtk_image_new();
+		gtk_image_set_from_pixbuf(GTK_IMAGE(tempImage),gdk_pixbuf_scale_simple((*editingObject),100,100,GDK_INTERP_NEAREST));
+		
+		if(optionalDrawbackImage)
+			gtk_button_set_child(GTK_BUTTON(optionalDrawbackImage),tempImage);
+			
+		gtk_window_destroy(dialog);
+		
+		return 1;
+	}
+	else
+	{
+		b_warning_message("No changes were made!\n");
+		
+		gtk_window_destroy(dialog);
+		
+		return 0;
+	}
+	
+	gtk_window_destroy(dialog);
+}
+
 /**
 	Main drawing area, you will draw-edit your objects here.
 	
@@ -280,7 +324,11 @@ int haed_dialog_drawing(GdkPixbuf **editingObject,GtkWidget *optionalDrawbackIma
 	
 	//define the window
 	GtkWidget *newobjectdialog=gtk_dialog_new();
-	g_signal_connect (newobjectdialog, "destroy",G_CALLBACK (gtk_widget_destroy), NULL); //will destroy when its box is destroyed
+	g_object_set_data(newobjectdialog,"edit_obj",editingObject);
+	g_object_set_data(newobjectdialog,"drawback_img",optionalDrawbackImage);
+	g_signal_connect(newobjectdialog, "response",G_CALLBACK (_haed_dialog_drawing_responce), NULL);
+	
+	g_signal_connect (newobjectdialog, "destroy",G_CALLBACK (gtk_window_destroy), NULL); //will destroy when its box is destroyed
 	gtk_dialog_add_button(GTK_DIALOG(newobjectdialog),"_Ok",GTK_RESPONSE_OK);
 	gtk_dialog_add_button(GTK_DIALOG(newobjectdialog),"_Cancel",GTK_RESPONSE_NO);
 	//gtk_dialog_add_button(GTK_DIALOG(newobjectdialog),"_Help",GTK_RESPONSE_HELP);
@@ -296,18 +344,22 @@ int haed_dialog_drawing(GdkPixbuf **editingObject,GtkWidget *optionalDrawbackIma
 	gtk_color_chooser_set_use_alpha (GTK_COLOR_CHOOSER(button),TRUE);
 	g_signal_connect (button, "color-set",G_CALLBACK (haed_draw_set_brush_color), 0);
 	haed_draw_set_brush_color(button,0);
-	gtk_box_pack_start(GTK_BOX(innerDialogBox),button,0,0,0);
+	gtk_box_append(GTK_BOX(innerDialogBox),button);
 	
 	//=======DRAWING SPACE=======
 	da = gtk_drawing_area_new ();
 	//gtk_widget_set_size_request (da, SIZE_OF_DRAW_AREA_X, SIZE_OF_DRAW_AREA_Y);
-	gtk_widget_add_events (da, GDK_ALL_EVENTS_MASK);
+/*	gtk_widget_add_events (da, GDK_ALL_EVENTS_MASK);*/
 	g_signal_connect (G_OBJECT (da), "draw",G_CALLBACK (draw_callback), NULL);
 	gtk_widget_set_size_request(da, 500, 500);
 	//gtk_window_set_resizable(gtk_widget_get_window(da),0);
-	g_signal_connect (da, "event", G_CALLBACK (haed_draw_main_function), 0);
+/*	g_signal_connect (da, "event", G_CALLBACK (haed_draw_main_function), 0);*/
+	GtkEventController *event_controller=gtk_event_controller_legacy_new();
+	g_signal_connect (event_controller, "event", G_CALLBACK (haed_draw_main_function), da);
+	gtk_widget_add_controller (GTK_WIDGET (da), GTK_EVENT_CONTROLLER (event_controller));
+	
 	//gtk_container_add (GTK_CONTAINER (innerDialogBox), da);
-	gtk_box_pack_start(GTK_BOX(innerDialogBox),da,0,0,0);
+	gtk_box_append(GTK_BOX(innerDialogBox),da);
 
 	//=======EDITING SPACE=======
 
@@ -344,35 +396,10 @@ int haed_dialog_drawing(GdkPixbuf **editingObject,GtkWidget *optionalDrawbackIma
 			g_signal_connect (entryYSet, "value-changed",G_CALLBACK (haed_draw_set_screen_size),(void*)1);
 		gtk_grid_attach(GTK_GRID(editingBox),entryYSet,2,5,1,1);
 		
-	gtk_box_pack_start(GTK_BOX(innerDialogBox),editingBox,0,0,0);
+	gtk_box_append(GTK_BOX(innerDialogBox),editingBox);
 	
-	gtk_box_pack_start(GTK_BOX(dialogBox),innerDialogBox,0,0,0);
+	gtk_box_append(GTK_BOX(dialogBox),innerDialogBox);
 	
 	//show the dialog
-	gtk_widget_show_all(newobjectdialog);
-	
-	if(gtk_dialog_run(GTK_DIALOG(newobjectdialog))==GTK_RESPONSE_OK)
-	{
-		//(*editingObject)=gdk_pixbuf_get_from_window(gtk_widget_get_window(da),0,0,gtk_widget_get_allocated_width (da),gtk_widget_get_allocated_height(da));
-		(*editingObject)=PIXBUF_DRAWBACK;
-		PIXBUF_DRAWBACK=NULL;
-		
-		GtkWidget *tempImage=gtk_image_new();
-		gtk_image_set_from_pixbuf(GTK_IMAGE(tempImage),gdk_pixbuf_scale_simple((*editingObject),100,100,GDK_INTERP_NEAREST));
-		
-		if(optionalDrawbackImage)
-			gtk_button_set_image(GTK_BUTTON(optionalDrawbackImage),tempImage);
-			
-		gtk_widget_destroy(newobjectdialog);
-		
-		return 1;
-	}
-	else
-	{
-		b_warning_message("No changes were made!\n");
-		
-		gtk_widget_destroy(newobjectdialog);
-		
-		return 0;
-	}
+	gtk_widget_show(newobjectdialog);
 }

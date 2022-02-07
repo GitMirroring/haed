@@ -54,7 +54,7 @@ void haed_storyboard_init_visual(void)
 			g_signal_connect(newLevelButton, "clicked",G_CALLBACK (haed_storyboard_add_button), 0);
 		gtk_grid_attach(GTK_GRID(GLOBAL_MAIN_STORYBOARD),newLevelButton,1,5,1,1);
 	
-	gtk_box_pack_start(GTK_BOX(GLOBAL_HAED_STORY_BOARD),GLOBAL_MAIN_STORYBOARD,0,0,0);
+	gtk_box_append(GTK_BOX(GLOBAL_HAED_STORY_BOARD),GLOBAL_MAIN_STORYBOARD);
 }
 
 static int haed_storyboard_get_position(EksParent *game,EksParent *inlevel)
@@ -106,7 +106,9 @@ void haed_storyboard_add_visual(EksParent *level)
 	gtk_grid_attach(GTK_GRID(GLOBAL_MAIN_STORYBOARD),levelLabel,3,2+STORYBOARD_SCALER*pos,2,1);
 	
 	GtkWidget *levelname=gtk_entry_new();
-		gtk_entry_set_text(GTK_ENTRY(levelname),level->name);
+/*		gtk_entry_set_text(GTK_ENTRY(levelname),level->name);*/
+		GtkEntryBuffer *entry_buf=gtk_entry_get_buffer(GTK_ENTRY(levelname));
+		gtk_entry_buffer_set_text(entry_buf,level->name,-1);
 	gtk_grid_attach(GTK_GRID(GLOBAL_MAIN_STORYBOARD),levelname,5,2+STORYBOARD_SCALER*pos,2,1);
 	
 	GtkWidget *titleSave=gtk_button_new_with_label("Save");
@@ -122,7 +124,9 @@ void haed_storyboard_add_visual(EksParent *level)
 	gtk_grid_attach(GTK_GRID(GLOBAL_MAIN_STORYBOARD),levelPassword,3,3+STORYBOARD_SCALER*pos,2,1);
 	
 	GtkWidget *passwordentry=gtk_entry_new();
-		gtk_entry_set_text(GTK_ENTRY(passwordentry),"");
+		GtkEntryBuffer *entry_buf2=gtk_entry_get_buffer(GTK_ENTRY(passwordentry));
+		gtk_entry_buffer_set_text(entry_buf2,"",-1);
+/*		gtk_entry_set_text(GTK_ENTRY(passwordentry),"");*/
 	gtk_grid_attach(GTK_GRID(GLOBAL_MAIN_STORYBOARD),passwordentry,5,3+STORYBOARD_SCALER*pos,2,1);
 	
 	GtkWidget *passwordSave=gtk_button_new_with_label("Save");
@@ -144,7 +148,7 @@ void haed_storyboard_add_visual(EksParent *level)
 	GtkWidget *sizeText=gtk_label_new("600 by 400");
 	gtk_grid_attach(GTK_GRID(GLOBAL_MAIN_STORYBOARD),sizeText,7,4+STORYBOARD_SCALER*pos,1,1);
 	
-	gtk_widget_show_all(GLOBAL_MAIN_STORYBOARD);
+	gtk_widget_show(GLOBAL_MAIN_STORYBOARD);
 }
 
 /**
@@ -153,7 +157,7 @@ void haed_storyboard_add_visual(EksParent *level)
 void haed_storyboard_visual_reset(EksParent *gameParent)
 {
 	if(GLOBAL_MAIN_STORYBOARD)
-		gtk_widget_destroy(GLOBAL_MAIN_STORYBOARD);
+		gtk_window_destroy(GLOBAL_MAIN_STORYBOARD);
 	
 	haed_storyboard_init_visual();
 	

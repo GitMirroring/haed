@@ -22,4 +22,4 @@
 //dont remove, used when creating an object!
 void haed_get_object_from_selection_object_select(GtkWidget *widget,gpointer data);
 
-EksParent *haed_dialog_get_object_from_selection(void);
+void haed_dialog_get_object_from_selection(int (*user_function)(EksParent *));

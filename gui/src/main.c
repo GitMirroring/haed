@@ -19,6 +19,140 @@
 #include "includes.h"
 #include <getopt.h>
 
+static void activate (GtkApplication* app, gpointer user_data)
+{
+	GLOBAL_MAIN_WINDOW = gtk_application_window_new (app);
+	gtk_window_set_default_size(GTK_WINDOW(GLOBAL_MAIN_WINDOW), 600, 400);
+	//gtk_window_set_title(GTK_WINDOW(GLOBAL_MAIN_WINDOW), "Haed");
+/*	gtk_window_set_icon(GTK_WINDOW(GLOBAL_MAIN_WINDOW), gdk_pixbuf_new_from_file("./images/icon.ico",NULL));*/
+/*	g_signal_connect(GLOBAL_MAIN_WINDOW, "destroy", G_CALLBACK(gtk_main_quit), NULL);*/
+	
+	GtkWidget *titlebar=gtk_header_bar_new();
+	gtk_header_bar_set_title_widget(GTK_HEADER_BAR(titlebar),gtk_label_new("Haed"));
+/*	gtk_header_bar_set_subtitle(GTK_HEADER_BAR(titlebar),"New file");*/
+	gtk_header_bar_set_show_title_buttons(GTK_HEADER_BAR(titlebar),TRUE);
+	gtk_window_set_titlebar(GTK_WINDOW(GLOBAL_MAIN_WINDOW),titlebar);
+	
+	//DEFINE ALL ELEMENTS
+	GLOBAL_MAIN_BOX = gtk_box_new(GTK_ORIENTATION_VERTICAL,4);
+	
+		//Define and place the menu
+		haed_top_menu_init();
+		
+		//Define and place the menubuttons (toolbar)
+		haed_titlebar_init();
+		
+		//THE NOTEBOOK FOR SWITCHING AROUND BETWEEN LEVEL_EDITOR STORYBOARD TRIGGER_EDITOR
+		GLOBAL_MAIN_NOTEBOOK=gtk_notebook_new();
+			GLOBAL_HAED_STORY_BOARD=gtk_box_new(GTK_ORIENTATION_VERTICAL,1);
+			//STORYBOARD
+			
+			GtkWidget *STORYBOARD_NB_LABEL_BOX=gtk_box_new(GTK_ORIENTATION_HORIZONTAL,4);
+
+				GdkPixbuf *STORYBOARD_PIXBUF=gdk_pixbuf_new_from_file_at_scale("./images/main/storyboard.png",16,16,1,NULL);
+				gtk_box_append(GTK_BOX(STORYBOARD_NB_LABEL_BOX),gtk_image_new_from_pixbuf(STORYBOARD_PIXBUF));
+				gtk_box_append(GTK_BOX(STORYBOARD_NB_LABEL_BOX),gtk_label_new("StoryBoard"));
+				
+				GtkWidget *separator=gtk_separator_new(GTK_ORIENTATION_VERTICAL);
+				gtk_box_append(GTK_BOX(STORYBOARD_NB_LABEL_BOX),separator);
+				
+				GtkWidget *button=gtk_button_new();
+					gtk_button_set_child(GTK_BUTTON(button),gtk_image_new_from_file("./images/main/sound_manager2.png"));
+					g_signal_connect (button, "clicked",G_CALLBACK (haed_dialog_sound_manager), 0);
+				gtk_box_append(GTK_BOX(STORYBOARD_NB_LABEL_BOX),button);
+				
+				gtk_widget_show(STORYBOARD_NB_LABEL_BOX);
+			
+			gtk_notebook_insert_page(GTK_NOTEBOOK(GLOBAL_MAIN_NOTEBOOK),GLOBAL_HAED_STORY_BOARD,STORYBOARD_NB_LABEL_BOX,0);
+			
+			//LEVEL EDITOR
+			//head
+			GLOBAL_MAIN_LAYOUT_AX=gtk_adjustment_new(0,0,600,2,2,1);
+			GLOBAL_MAIN_LAYOUT_AY=gtk_adjustment_new(0,0,400,2,2,1);
+			
+			//main
+			GLOBAL_MAIN_LEVEL_EDITOR=gtk_box_new(GTK_ORIENTATION_VERTICAL,2);
+				GLOBAL_MAIN_LEVEL_EDITOR_INNER_BOX=gtk_box_new(GTK_ORIENTATION_HORIZONTAL,2);
+				gtk_widget_set_vexpand(GLOBAL_MAIN_LEVEL_EDITOR_INNER_BOX,1);
+					
+					GLOBAL_MAIN_LEVEL_EDITOR_SCROLLBARS[2]=gtk_scrollbar_new(GTK_ORIENTATION_VERTICAL,NULL);
+					gtk_box_append(GTK_BOX(GLOBAL_MAIN_LEVEL_EDITOR_INNER_BOX),GLOBAL_MAIN_LEVEL_EDITOR_SCROLLBARS[2]);
+					
+					GLOBAL_HAED_LIST_OBJECTS=gtk_box_new(GTK_ORIENTATION_VERTICAL,0);
+					gtk_box_append(GTK_BOX(GLOBAL_MAIN_LEVEL_EDITOR_INNER_BOX),GLOBAL_HAED_LIST_OBJECTS);
+					
+					//LAYOUT
+					GLOBAL_LEVEL_EDITOR_DRAWING_AREA = gtk_drawing_area_new ();
+					gtk_widget_set_hexpand(GLOBAL_LEVEL_EDITOR_DRAWING_AREA,TRUE);
+					gtk_widget_set_can_focus(GLOBAL_LEVEL_EDITOR_DRAWING_AREA,TRUE);
+/*					gtk_widget_add_events (GLOBAL_LEVEL_EDITOR_DRAWING_AREA, GDK_ALL_EVENTS_MASK);*/
+					g_signal_connect (GLOBAL_LEVEL_EDITOR_DRAWING_AREA, "draw",G_CALLBACK(haed_level_editor_signal_draw), NULL);
+/*					g_signal_connect (GLOBAL_LEVEL_EDITOR_DRAWING_AREA, "event", G_CALLBACK (haed_level_editor_signal_event), 0);*/
+					GtkEventController *event_controller=gtk_event_controller_legacy_new();
+					g_signal_connect (event_controller, "event", G_CALLBACK (haed_level_editor_signal_event), GLOBAL_LEVEL_EDITOR_DRAWING_AREA);
+					gtk_widget_add_controller (GTK_WIDGET (GLOBAL_LEVEL_EDITOR_DRAWING_AREA), GTK_EVENT_CONTROLLER (event_controller));
+					gtk_box_append(GTK_BOX(GLOBAL_MAIN_LEVEL_EDITOR_INNER_BOX),GLOBAL_LEVEL_EDITOR_DRAWING_AREA);
+						
+					GLOBAL_MAIN_LEVEL_EDITOR_SCROLLBARS[0]=gtk_scrollbar_new(GTK_ORIENTATION_VERTICAL,GLOBAL_MAIN_LAYOUT_AY);
+					gtk_range_set_range(GTK_RANGE(GLOBAL_MAIN_LEVEL_EDITOR_SCROLLBARS[0]),0,100);
+					g_signal_connect (GLOBAL_MAIN_LEVEL_EDITOR_SCROLLBARS[0], "value-changed", G_CALLBACK (haed_update_event_editor_placer), 0);
+					gtk_box_append(GTK_BOX(GLOBAL_MAIN_LEVEL_EDITOR_INNER_BOX),GLOBAL_MAIN_LEVEL_EDITOR_SCROLLBARS[0]);
+					
+				gtk_box_append(GTK_BOX(GLOBAL_MAIN_LEVEL_EDITOR),GLOBAL_MAIN_LEVEL_EDITOR_INNER_BOX);
+				
+				GLOBAL_MAIN_LEVEL_EDITOR_SCROLLBARS[1]=gtk_scrollbar_new(GTK_ORIENTATION_HORIZONTAL,GLOBAL_MAIN_LAYOUT_AX);
+				gtk_range_set_range(GTK_RANGE(GLOBAL_MAIN_LEVEL_EDITOR_SCROLLBARS[1]),0,100);
+				g_signal_connect (GLOBAL_MAIN_LEVEL_EDITOR_SCROLLBARS[1], "value-changed", G_CALLBACK (haed_update_event_editor_placer), 0);
+				gtk_box_append(GTK_BOX(GLOBAL_MAIN_LEVEL_EDITOR),GLOBAL_MAIN_LEVEL_EDITOR_SCROLLBARS[1]);
+				
+				GtkWidget *LEVEL_EDITOR_NB_LABEL_BOX=gtk_box_new(GTK_ORIENTATION_HORIZONTAL,4);
+
+					GdkPixbuf *LEVEL_EDITOR_PIXBUF=gdk_pixbuf_new_from_file_at_scale("./images/main/level_editor.png",16,16,1,NULL);
+					gtk_box_append(GTK_BOX(LEVEL_EDITOR_NB_LABEL_BOX),gtk_image_new_from_pixbuf(LEVEL_EDITOR_PIXBUF));
+					gtk_box_append(GTK_BOX(LEVEL_EDITOR_NB_LABEL_BOX),gtk_label_new("Level Editor"));
+					
+					GtkWidget *testtt=gtk_separator_new(GTK_ORIENTATION_VERTICAL);
+					gtk_box_append(GTK_BOX(LEVEL_EDITOR_NB_LABEL_BOX),testtt);
+					
+					testtt=gtk_button_new();
+						gtk_button_set_child(GTK_BUTTON(testtt),gtk_image_new_from_file("./images/main/new_object.png"));
+						g_signal_connect (testtt, "clicked",G_CALLBACK (haed_dialog_level_editor_create), 0);
+					gtk_box_append(GTK_BOX(LEVEL_EDITOR_NB_LABEL_BOX),testtt);
+					
+					testtt=gtk_button_new();
+						gtk_button_set_child(GTK_BUTTON(testtt),gtk_image_new_from_file("./images/main/pref.png"));
+						g_signal_connect (testtt, "clicked",G_CALLBACK (haed_dialog_level_settings), 0);
+					gtk_box_append(GTK_BOX(LEVEL_EDITOR_NB_LABEL_BOX),testtt);
+					
+					gtk_widget_show(LEVEL_EDITOR_NB_LABEL_BOX);
+			
+			gtk_notebook_insert_page(GTK_NOTEBOOK(GLOBAL_MAIN_NOTEBOOK),GLOBAL_MAIN_LEVEL_EDITOR,LEVEL_EDITOR_NB_LABEL_BOX,1);
+			
+			//EVENT EDITOR
+			//misc general definitions for event editor
+			GLOBAL_HAED_TRIGGER_BOX=gtk_box_new(GTK_ORIENTATION_VERTICAL,1);
+
+				GtkWidget *EVENT_EDITOR_NB_LABEL_BOX=gtk_box_new(GTK_ORIENTATION_HORIZONTAL,4);
+
+					GdkPixbuf *EVENT_EDITOR_PIXBUF=gdk_pixbuf_new_from_file_at_scale("./images/main/event_editor.png",16,16,1,NULL);
+					gtk_box_append(GTK_BOX(EVENT_EDITOR_NB_LABEL_BOX),gtk_image_new_from_pixbuf(EVENT_EDITOR_PIXBUF));
+					gtk_box_append(GTK_BOX(EVENT_EDITOR_NB_LABEL_BOX),gtk_label_new("Event Editor"));
+					gtk_widget_show(EVENT_EDITOR_NB_LABEL_BOX);
+				
+			gtk_notebook_insert_page(GTK_NOTEBOOK(GLOBAL_MAIN_NOTEBOOK),GLOBAL_HAED_TRIGGER_BOX,EVENT_EDITOR_NB_LABEL_BOX,2);
+			
+		gtk_box_append(GTK_BOX(GLOBAL_MAIN_BOX),GLOBAL_MAIN_NOTEBOOK);
+
+	gtk_window_set_child(GTK_WINDOW(GLOBAL_MAIN_WINDOW), GLOBAL_MAIN_BOX);
+
+	haed_storyboard_visual_reset(GLOBAL_HAED_INFORMATION.firstProgram->program);
+	haed_triggers_visual_update();
+	haed_object_list_visual_reset();
+
+	gtk_window_present(GTK_WINDOW(GLOBAL_MAIN_WINDOW));
+}
+
+
 /**
 	THE MAIN FUNCTION!
 	
@@ -191,137 +325,10 @@ int main(int argc, char *argv[])
 	
 	/////////////////////////////////
 	
-	gtk_init(&argc, &argv);
-
-	GLOBAL_MAIN_WINDOW = gtk_window_new(GTK_WINDOW_TOPLEVEL);
-	gtk_window_set_default_size(GTK_WINDOW(GLOBAL_MAIN_WINDOW), 600, 400);
-	//gtk_window_set_title(GTK_WINDOW(GLOBAL_MAIN_WINDOW), "Haed");
-	gtk_window_set_icon(GTK_WINDOW(GLOBAL_MAIN_WINDOW), gdk_pixbuf_new_from_file("./images/icon.ico",NULL));
-	g_signal_connect(GLOBAL_MAIN_WINDOW, "destroy", G_CALLBACK(gtk_main_quit), NULL);
-	
-	GtkWidget *titlebar=gtk_header_bar_new();
-	gtk_header_bar_set_title(GTK_HEADER_BAR(titlebar),"Haed");
-	gtk_header_bar_set_subtitle(GTK_HEADER_BAR(titlebar),"New file");
-	gtk_header_bar_set_show_close_button(GTK_HEADER_BAR(titlebar),TRUE);
-	gtk_window_set_titlebar(GTK_WINDOW(GLOBAL_MAIN_WINDOW),titlebar);
-	
-	//DEFINE ALL ELEMENTS
-	GLOBAL_MAIN_BOX = gtk_box_new(GTK_ORIENTATION_VERTICAL,4);
-	
-		//Define and place the menu
-		haed_top_menu_init();
-		
-		//Define and place the menubuttons (toolbar)
-		haed_titlebar_init();
-		
-		//THE NOTEBOOK FOR SWITCHING AROUND BETWEEN LEVEL_EDITOR STORYBOARD TRIGGER_EDITOR
-		GLOBAL_MAIN_NOTEBOOK=gtk_notebook_new();
-			GLOBAL_HAED_STORY_BOARD=gtk_box_new(GTK_ORIENTATION_VERTICAL,1);
-			//STORYBOARD
-			
-			GtkWidget *STORYBOARD_NB_LABEL_BOX=gtk_box_new(GTK_ORIENTATION_HORIZONTAL,4);
-
-				GdkPixbuf *STORYBOARD_PIXBUF=gdk_pixbuf_new_from_file_at_scale("./images/main/storyboard.png",16,16,1,NULL);
-				gtk_box_pack_start(GTK_BOX(STORYBOARD_NB_LABEL_BOX),gtk_image_new_from_pixbuf(STORYBOARD_PIXBUF),0,1,0);
-				gtk_box_pack_start(GTK_BOX(STORYBOARD_NB_LABEL_BOX),gtk_label_new("StoryBoard"),0,1,0);
-				
-				GtkWidget *separator=gtk_separator_new(GTK_ORIENTATION_VERTICAL);
-				gtk_box_pack_start(GTK_BOX(STORYBOARD_NB_LABEL_BOX),separator,0,0,0);
-				
-				GtkWidget *button=gtk_button_new();
-					gtk_button_set_image(GTK_BUTTON(button),gtk_image_new_from_file("./images/main/sound_manager2.png"));
-					g_signal_connect (button, "clicked",G_CALLBACK (haed_dialog_sound_manager), 0);
-				gtk_box_pack_start(GTK_BOX(STORYBOARD_NB_LABEL_BOX),button,0,0,0);
-				
-				gtk_widget_show_all(STORYBOARD_NB_LABEL_BOX);
-			
-			gtk_notebook_insert_page(GTK_NOTEBOOK(GLOBAL_MAIN_NOTEBOOK),GLOBAL_HAED_STORY_BOARD,STORYBOARD_NB_LABEL_BOX,0);
-			
-			//LEVEL EDITOR
-			//head
-			GLOBAL_MAIN_LAYOUT_AX=gtk_adjustment_new(0,0,600,2,2,1);
-			GLOBAL_MAIN_LAYOUT_AY=gtk_adjustment_new(0,0,400,2,2,1);
-			
-			//main
-			GLOBAL_MAIN_LEVEL_EDITOR=gtk_box_new(GTK_ORIENTATION_VERTICAL,2);
-				GLOBAL_MAIN_LEVEL_EDITOR_INNER_BOX=gtk_box_new(GTK_ORIENTATION_HORIZONTAL,2);
-				gtk_widget_set_vexpand(GLOBAL_MAIN_LEVEL_EDITOR_INNER_BOX,1);
-					
-					GLOBAL_MAIN_LEVEL_EDITOR_SCROLLBARS[2]=gtk_scrollbar_new(GTK_ORIENTATION_VERTICAL,NULL);
-					gtk_box_pack_start(GTK_BOX(GLOBAL_MAIN_LEVEL_EDITOR_INNER_BOX),GLOBAL_MAIN_LEVEL_EDITOR_SCROLLBARS[2],0,1,0);
-					
-					GLOBAL_HAED_LIST_OBJECTS=gtk_box_new(GTK_ORIENTATION_VERTICAL,0);
-					gtk_box_pack_start(GTK_BOX(GLOBAL_MAIN_LEVEL_EDITOR_INNER_BOX),GLOBAL_HAED_LIST_OBJECTS,0,1,0);
-					
-					//LAYOUT
-					GLOBAL_LEVEL_EDITOR_DRAWING_AREA = gtk_drawing_area_new ();
-					gtk_widget_set_hexpand(GLOBAL_LEVEL_EDITOR_DRAWING_AREA,TRUE);
-					gtk_widget_set_can_focus(GLOBAL_LEVEL_EDITOR_DRAWING_AREA,TRUE);
-					gtk_widget_add_events (GLOBAL_LEVEL_EDITOR_DRAWING_AREA, GDK_ALL_EVENTS_MASK);
-					g_signal_connect (GLOBAL_LEVEL_EDITOR_DRAWING_AREA, "draw",G_CALLBACK(haed_level_editor_signal_draw), NULL);
-					g_signal_connect (GLOBAL_LEVEL_EDITOR_DRAWING_AREA, "event", G_CALLBACK (haed_level_editor_signal_event), 0);
-					gtk_box_pack_start(GTK_BOX(GLOBAL_MAIN_LEVEL_EDITOR_INNER_BOX),GLOBAL_LEVEL_EDITOR_DRAWING_AREA,0,1,0);
-						
-					GLOBAL_MAIN_LEVEL_EDITOR_SCROLLBARS[0]=gtk_scrollbar_new(GTK_ORIENTATION_VERTICAL,GLOBAL_MAIN_LAYOUT_AY);
-					gtk_range_set_range(GTK_RANGE(GLOBAL_MAIN_LEVEL_EDITOR_SCROLLBARS[0]),0,100);
-					g_signal_connect (GLOBAL_MAIN_LEVEL_EDITOR_SCROLLBARS[0], "value-changed", G_CALLBACK (haed_update_event_editor_placer), 0);
-					gtk_box_pack_start(GTK_BOX(GLOBAL_MAIN_LEVEL_EDITOR_INNER_BOX),GLOBAL_MAIN_LEVEL_EDITOR_SCROLLBARS[0],0,1,0);
-					
-				gtk_box_pack_start(GTK_BOX(GLOBAL_MAIN_LEVEL_EDITOR),GLOBAL_MAIN_LEVEL_EDITOR_INNER_BOX,0,1,0);
-				
-				GLOBAL_MAIN_LEVEL_EDITOR_SCROLLBARS[1]=gtk_scrollbar_new(GTK_ORIENTATION_HORIZONTAL,GLOBAL_MAIN_LAYOUT_AX);
-				gtk_range_set_range(GTK_RANGE(GLOBAL_MAIN_LEVEL_EDITOR_SCROLLBARS[1]),0,100);
-				g_signal_connect (GLOBAL_MAIN_LEVEL_EDITOR_SCROLLBARS[1], "value-changed", G_CALLBACK (haed_update_event_editor_placer), 0);
-				gtk_box_pack_start(GTK_BOX(GLOBAL_MAIN_LEVEL_EDITOR),GLOBAL_MAIN_LEVEL_EDITOR_SCROLLBARS[1],0,1,0);
-				
-				GtkWidget *LEVEL_EDITOR_NB_LABEL_BOX=gtk_box_new(GTK_ORIENTATION_HORIZONTAL,4);
-
-					GdkPixbuf *LEVEL_EDITOR_PIXBUF=gdk_pixbuf_new_from_file_at_scale("./images/main/level_editor.png",16,16,1,NULL);
-					gtk_box_pack_start(GTK_BOX(LEVEL_EDITOR_NB_LABEL_BOX),gtk_image_new_from_pixbuf(LEVEL_EDITOR_PIXBUF),0,1,0);
-					gtk_box_pack_start(GTK_BOX(LEVEL_EDITOR_NB_LABEL_BOX),gtk_label_new("Level Editor"),0,1,0);
-					
-					GtkWidget *testtt=gtk_separator_new(GTK_ORIENTATION_VERTICAL);
-					gtk_box_pack_start(GTK_BOX(LEVEL_EDITOR_NB_LABEL_BOX),testtt,0,0,0);
-					
-					testtt=gtk_button_new();
-						gtk_button_set_image(GTK_BUTTON(testtt),gtk_image_new_from_file("./images/main/new_object.png"));
-						g_signal_connect (testtt, "clicked",G_CALLBACK (haed_dialog_level_editor_create), 0);
-					gtk_box_pack_start(GTK_BOX(LEVEL_EDITOR_NB_LABEL_BOX),testtt,0,0,0);
-					
-					testtt=gtk_button_new();
-						gtk_button_set_image(GTK_BUTTON(testtt),gtk_image_new_from_file("./images/main/pref.png"));
-						g_signal_connect (testtt, "clicked",G_CALLBACK (haed_dialog_level_settings), 0);
-					gtk_box_pack_start(GTK_BOX(LEVEL_EDITOR_NB_LABEL_BOX),testtt,0,0,1);
-					
-					gtk_widget_show_all(LEVEL_EDITOR_NB_LABEL_BOX);
-			
-			gtk_notebook_insert_page(GTK_NOTEBOOK(GLOBAL_MAIN_NOTEBOOK),GLOBAL_MAIN_LEVEL_EDITOR,LEVEL_EDITOR_NB_LABEL_BOX,1);
-			
-			//EVENT EDITOR
-			//misc general definitions for event editor
-			GLOBAL_HAED_TRIGGER_BOX=gtk_box_new(GTK_ORIENTATION_VERTICAL,1);
-
-				GtkWidget *EVENT_EDITOR_NB_LABEL_BOX=gtk_box_new(GTK_ORIENTATION_HORIZONTAL,4);
-
-					GdkPixbuf *EVENT_EDITOR_PIXBUF=gdk_pixbuf_new_from_file_at_scale("./images/main/event_editor.png",16,16,1,NULL);
-					gtk_box_pack_start(GTK_BOX(EVENT_EDITOR_NB_LABEL_BOX),gtk_image_new_from_pixbuf(EVENT_EDITOR_PIXBUF),0,1,0);
-					gtk_box_pack_start(GTK_BOX(EVENT_EDITOR_NB_LABEL_BOX),gtk_label_new("Event Editor"),0,1,0);
-					gtk_widget_show_all(EVENT_EDITOR_NB_LABEL_BOX);
-				
-			gtk_notebook_insert_page(GTK_NOTEBOOK(GLOBAL_MAIN_NOTEBOOK),GLOBAL_HAED_TRIGGER_BOX,EVENT_EDITOR_NB_LABEL_BOX,2);
-			
-		gtk_box_pack_start(GTK_BOX(GLOBAL_MAIN_BOX),GLOBAL_MAIN_NOTEBOOK,0,1,0);
-		
-	gtk_container_add(GTK_CONTAINER(GLOBAL_MAIN_WINDOW),GLOBAL_MAIN_BOX);
-
-	haed_storyboard_visual_reset(GLOBAL_HAED_INFORMATION.firstProgram->program);
-	haed_triggers_visual_update();
-	haed_object_list_visual_reset();
-	
-	gtk_widget_show_all(GLOBAL_MAIN_WINDOW);
-	
-	//MAIN LOOP
-	gtk_main();
+	GLOBAL_APP = gtk_application_new ( "haed", G_APPLICATION_FLAGS_NONE );
+	g_signal_connect (GLOBAL_APP, "activate", G_CALLBACK (activate), NULL);
+	int status = g_application_run (G_APPLICATION (GLOBAL_APP), argc, argv);
+	g_object_unref (GLOBAL_APP);
 	
 	return 0;
 }

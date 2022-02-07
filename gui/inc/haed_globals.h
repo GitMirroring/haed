@@ -106,6 +106,8 @@ double GLOBAL_PLACER_SCREEN_RANGE_Y=0;
 
 //======================ALL IMPORTANT TOPLEVEL WIDGETS=====================
 
+GtkApplication *GLOBAL_APP = NULL;
+
 GtkWidget *GLOBAL_MAIN_WINDOW;
 
 //MAIN GIRD
@@ -181,6 +183,8 @@ extern int GLOBAL_MARGIN_SCREEN_HEIGHT_MIN;
 
 extern double GLOBAL_PLACER_SCREEN_RANGE_X;
 extern double GLOBAL_PLACER_SCREEN_RANGE_Y;
+
+extern GtkApplication *GLOBAL_APP;
 
 extern GtkWidget *GLOBAL_MAIN_WINDOW;
 extern GtkWidget *GLOBAL_MAIN_BOX;

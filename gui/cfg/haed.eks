@@ -66,43 +66,49 @@
 	{
 		#conditions
 		{
-			#"Collision"
+			#STD_OBJECT
 			{
-				#_CODE
-					COLLISION(__OBJECT,__OBJECT)
-				#_RETURNS
-					__BOOLEAN
-			}
-			#"Count"
-			{
-				#_CODE
-					COUNT(__OBJECT)
-				#_RETURNS
-					__NUMBER
-			}
-			#"Get x"
-			{
-				#_CODE
-					GET_X(__OBJECT)
-				#_RETURNS
-					__NUMBER
-			}
-			#"Get y"
-			{
-				#_CODE
-					GET_Y(__OBJECT)
-				#_RETURNS
-					__NUMBER
+				#"Collision"
+				{
+					#_CODE
+						COLLISION(__OBJECT,__OBJECT)
+					#_RETURNS
+						__BOOLEAN
+				}
+				#"Count"
+				{
+					#_CODE
+						COUNT(__OBJECT)
+					#_RETURNS
+						__NUMBER
+				}
+				#"Get x"
+				{
+					#_CODE
+						GET_X(__OBJECT)
+					#_RETURNS
+						__NUMBER
+				}
+				#"Get y"
+				{
+					#_CODE
+						GET_Y(__OBJECT)
+					#_RETURNS
+						__NUMBER
+				}
 			}
 		}
 		#actions
 		{
-			#"Stop"
+			#STD_OBJECT
 			{
-				#_CODE
-					STOP(__OBJECT,__OBJECT)
-				#_RETURNS
-					__VOID
+				#"Stop"
+				{
+					#_CODE
+						STOP(__OBJECT,__OBJECT)
+					#_RETURNS
+						__VOID
+				}
 			}
 		}
 	}
