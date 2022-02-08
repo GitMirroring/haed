@@ -37,7 +37,7 @@ static void _haed_pick_level_dialog_responce(GtkDialog *dialog,int response_id, 
 		user_function(NULL);
 	}
 	
-	gtk_window_destroy (dialog);
+	gtk_window_destroy(GTK_WINDOW(dialog));
 }
 
 void haed_pick_level_dialog(int (*user_function)(const char *str))

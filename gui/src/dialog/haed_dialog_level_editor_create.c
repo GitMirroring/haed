@@ -21,7 +21,7 @@ static void _haed_dialog_level_editor_create_responce(GtkDialog *dialog,int resp
 {
 	if(response_id==1)
 	{
-		haed_draw_active_object_frame_editor(dialog,NULL);
+		haed_draw_active_object_frame_editor(GTK_WIDGET(dialog),NULL);
 	}
 	else if(response_id==2)
 	{
@@ -32,7 +32,7 @@ static void _haed_dialog_level_editor_create_responce(GtkDialog *dialog,int resp
 		b_warning_message("Could not get object!\n");
 	}
 	
-	gtk_window_destroy (dialog);
+	gtk_window_destroy(GTK_WINDOW(dialog));
 }
 
 /**
@@ -53,8 +53,8 @@ void haed_dialog_level_editor_create(GtkWidget *widget,gpointer data)
 	GtkWidget *newobjectdialog=gtk_dialog_new();
 	g_signal_connect(newobjectdialog, "response",G_CALLBACK (_haed_dialog_level_editor_create_responce), NULL);
 /*	printf("TOPLEVEL:: %p %p\n",GTK_WINDOW(gtk_widget_get_toplevel(newobjectdialog)),GTK_WINDOW(gtk_widget_get_toplevel(widget)));*/
-	GtkWidget *newobjectdialog_root=gtk_widget_get_root(newobjectdialog);
-	GtkWidget *widget_root=gtk_widget_get_root(widget);
+	GtkWidget *newobjectdialog_root=(GtkWidget*)gtk_widget_get_root(newobjectdialog);
+	GtkWidget *widget_root=(GtkWidget*)gtk_widget_get_root(widget);
 	
 	gtk_window_set_transient_for(GTK_WINDOW(newobjectdialog_root),GTK_WINDOW(widget_root));
 	

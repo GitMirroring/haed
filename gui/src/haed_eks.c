@@ -328,7 +328,7 @@ static void _haed_load_program_responce(GtkDialog *dialog,int response_id, gpoin
 		}
 	}
 	
-	gtk_window_destroy (dialog);
+	gtk_window_destroy(GTK_WINDOW(dialog));
 }
 
 /**
@@ -341,12 +341,10 @@ static void _haed_load_program_responce(GtkDialog *dialog,int response_id, gpoin
 */
 void haed_load_program(GtkWidget *widget,gpointer data)
 {
-	GtkWidget *dialog;
-
-	dialog = gtk_file_chooser_dialog_new (_("Open Project"),GTK_WINDOW(GLOBAL_MAIN_WINDOW),GTK_FILE_CHOOSER_ACTION_OPEN,_("_Cancel"), GTK_RESPONSE_CANCEL,_("_Open"), GTK_RESPONSE_ACCEPT,NULL);
+	GtkWidget *dialog = gtk_file_chooser_dialog_new (_("Open Project"),GTK_WINDOW(GLOBAL_MAIN_WINDOW),GTK_FILE_CHOOSER_ACTION_OPEN,_("_Cancel"), GTK_RESPONSE_CANCEL,_("_Open"), GTK_RESPONSE_ACCEPT,NULL);
 	g_signal_connect(dialog, "response",G_CALLBACK (_haed_load_program_responce), NULL);
 	
-	gtk_widget_show (dialog);
+	gtk_widget_show (GTK_WIDGET(dialog));
 }
 
 /**
@@ -492,9 +490,9 @@ static void on_response (GtkNativeDialog *native, int response)
 */
 void haed_gui_save_as(GtkWidget *widget,gpointer data)
 {
-	GtkWidget *dialog=gtk_file_chooser_native_new(_("Save as"),GTK_WINDOW(GLOBAL_MAIN_WINDOW),GTK_FILE_CHOOSER_ACTION_SAVE,_("_Save"),_("_Cancel"));
+/*	GtkWidget *dialog=gtk_file_chooser_dialog_new(_("Save as"),GTK_WINDOW(GLOBAL_MAIN_WINDOW),GTK_FILE_CHOOSER_ACTION_SAVE,_("_Save"),_("_Cancel"));*/
 
-/*	dialog = gtk_file_chooser_dialog_new (_("Save as"),GTK_WINDOW(GLOBAL_MAIN_WINDOW),GTK_FILE_CHOOSER_ACTION_SAVE,_("_Cancel"), GTK_RESPONSE_CANCEL,_("_Save"), GTK_RESPONSE_ACCEPT,NULL);*/
+	GtkWidget *dialog=gtk_file_chooser_dialog_new (_("Save as"),GTK_WINDOW(GLOBAL_MAIN_WINDOW),GTK_FILE_CHOOSER_ACTION_SAVE,_("_Cancel"), GTK_RESPONSE_CANCEL,_("_Save"), GTK_RESPONSE_ACCEPT,NULL);
 
 	g_signal_connect (dialog, "response", G_CALLBACK (on_response), NULL);
 	gtk_native_dialog_show (GTK_NATIVE_DIALOG (dialog));

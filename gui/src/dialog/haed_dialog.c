@@ -21,7 +21,7 @@
 void haed_destroy_window_only(GtkWidget *widget, gpointer data)
 {
 	gtk_box_remove(GTK_BOX(widget),(GtkWidget*)data);
-	gtk_window_destroy(widget);
+	gtk_window_destroy(GTK_WINDOW(widget));
 }
 
 /**
@@ -45,13 +45,17 @@ void gtk_dialog_set_responce_widget_apply(GtkWidget *widget,gpointer data)
 	*/
 	if(object)
 	{
-		if(object[0]&&object[1])
+		if(object[0] && object[1])
+		{
 			gtk_dialog_response(GTK_DIALOG(object[0]),(intptr_t)object[1]);
+		}
 		
 		free(object);
 	}
 	else
+	{
 		b_error_message("Could not set responce to dialog!");
+	}
 	
 }
 

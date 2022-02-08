@@ -116,7 +116,7 @@ on_inner_widget_right_btn_pressed (GtkGestureClick *gesture,
 		};
 		
 		GMenu *image_options_model=gtk_menu_new_from_list(GLOBAL_APP,image_options_arr,sizeof(image_options_arr)/sizeof(image_options_arr[0]));
-		GtkWidget *image_options=gtk_popover_menu_new_from_model(image_options_model);
+		GtkWidget *image_options=gtk_popover_menu_new_from_model(G_MENU_MODEL(image_options_model));
 		
 /*		guint32 event_time=gtk_event_controller_get_current_event_time(GTK_EVENT_CONTROLLER(gesture));*/
 		
@@ -451,8 +451,8 @@ void haed_draw_active_object_frame_editor(GtkWidget *widget,gpointer data)
 	GtkWidget *newobjectdialog=gtk_dialog_new();
 	g_signal_connect(newobjectdialog, "response",G_CALLBACK (_haed_draw_active_object_frame_editor_responce), NULL);
 /*	printf("TOPLEVEL:: %p %p\n",GTK_WINDOW(gtk_widget_get_toplevel(newobjectdialog)),GTK_WINDOW(gtk_widget_get_toplevel(widget)));*/
-	GtkWidget *newobjectdialog_root=gtk_widget_get_root(newobjectdialog);
-	GtkWidget *widget_root=gtk_widget_get_root(widget);
+	GtkWidget *newobjectdialog_root=(GtkWidget*)gtk_widget_get_root(newobjectdialog);
+	GtkWidget *widget_root=(GtkWidget*)gtk_widget_get_root(widget);
 
 	gtk_window_set_transient_for(GTK_WINDOW(newobjectdialog_root),GTK_WINDOW(widget_root));
 	g_signal_connect (newobjectdialog, "destroy",G_CALLBACK (gtk_window_destroy), NULL); //will destroy when its box is destroyed
@@ -566,5 +566,5 @@ void haed_draw_active_object_frame_editor(GtkWidget *widget,gpointer data)
 		haed_draw_change_move_type(animationDropDown,NULL);
 	}
 	
-	gtk_window_destroy(newobjectdialog);
+	gtk_window_destroy(GTK_WINDOW(newobjectdialog));
 }

@@ -128,6 +128,8 @@ static int _haed_select_movement_active_object_button_on_complete(int movementTy
 			haed_dialog_edit_movement_all_directions(_haed_select_movement_active_object_button_thisObj);
 		break;
 	}
+	
+	return 0;
 }
 
 //===================EDIT ACTIVE OBJECT MENU=====================
@@ -217,7 +219,7 @@ void haed_level_editor_active_object_popup_menu(GtkWidget *widget,GdkEvent *even
 
 	if(GLOBAL_MAIN_ACTIVE_OBJECT_MENU!=NULL)
 	{
-		gtk_window_destroy(GLOBAL_MAIN_ACTIVE_OBJECT_MENU);
+		gtk_window_destroy(GTK_WINDOW(GLOBAL_MAIN_ACTIVE_OBJECT_MENU));
 		GLOBAL_MAIN_ACTIVE_OBJECT_MENU=NULL;
 	}
 	
@@ -267,7 +269,7 @@ void haed_level_editor_active_object_popup_menu(GtkWidget *widget,GdkEvent *even
 	};
 	
 	GMenu *ao_modal=gtk_menu_new_from_list(GLOBAL_APP,GLOBAL_MAIN_ACTIVE_OBJECT_MENUList,sizeof(GLOBAL_MAIN_ACTIVE_OBJECT_MENUList)/sizeof(GLOBAL_MAIN_ACTIVE_OBJECT_MENUList[0]));
-	GLOBAL_MAIN_ACTIVE_OBJECT_MENU=gtk_popover_menu_new_from_model(ao_modal);
+	GLOBAL_MAIN_ACTIVE_OBJECT_MENU=gtk_popover_menu_new_from_model(G_MENU_MODEL(ao_modal));
 	gtk_widget_show(GLOBAL_MAIN_ACTIVE_OBJECT_MENU);
 	
 	create_popup_menu(GLOBAL_MAIN_ACTIVE_OBJECT_MENU,event);
@@ -487,6 +489,8 @@ int haed_level_editor_move_marked_relative_object(EksParent *object,int pos_x, i
 	int shift_y=pos_y-obj_now_y;
 
 	haed_level_editor_move_marked_relative_shift(shift_x,shift_y);
+	
+	return 0;
 }
 
 int haed_level_editor_reset_all_marked(void)
@@ -592,7 +596,7 @@ gboolean haed_level_editor_signal_event(GtkEventControllerLegacy *controller,
 					MOV_OBJECT[0]=-1;
 /*						b_tm("mark release1 :: %d %d -> %d %d",GLOBAL_DRAG_BOX_POS[0],GLOBAL_DRAG_BOX_POS[1],GLOBAL_DRAG_BOX_POS[2],GLOBAL_DRAG_BOX_POS[3]);*/
 					GLOBAL_DRAG_BOX_POS[0]=-1;
-					return;
+					return FALSE;
 				}
 				else if(event_state&GDK_BUTTON1_MASK)
 				{
@@ -713,7 +717,11 @@ gboolean haed_level_editor_signal_event(GtkEventControllerLegacy *controller,
 	//unfocus?
 	//gtk_widget_grab_focus(GLOBAL_MAIN_WINDOW);
 	if(!gtk_widget_is_focus(widget))
+	{
 		gtk_widget_grab_focus(widget);
+	}
+	
+	return TRUE;
 }
 
 void haed_update_event_editor_placer(GtkRange *range,gpointer  user_data)

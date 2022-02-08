@@ -94,7 +94,7 @@ static void _haed_dialog_edit_movement_all_directions_responce(GtkDialog *dialog
 		//return NULL;
 	}
 	
-	gtk_window_destroy(dialog);
+	gtk_window_destroy(GTK_WINDOW(dialog));
 }
 
 void haed_dialog_edit_movement_all_directions(EksParent *tempAOGUI)

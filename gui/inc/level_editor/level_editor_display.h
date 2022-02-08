@@ -15,6 +15,10 @@
 	You should have received a copy of the GNU General Public License
 	along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
+
+#ifndef LEVEL_EDITOR_DISPLAY
+#define LEVEL_EDITOR_DISPLAY
+
 #pragma once
 
 #include "includes.h"
@@ -44,3 +48,6 @@ void haed_set_current_layout_object_pointer(GtkWidget *widget,gpointer data);
 gboolean haed_level_editor_signal_draw(GtkWidget *widget, cairo_t *cr, gpointer data);
 gboolean haed_level_editor_signal_event(GtkEventControllerLegacy *controller,GdkEvent *event,gpointer user_data);
 void haed_update_event_editor_placer(GtkRange *range,gpointer  user_data);
+void haed_level_editor_update();
+
+#endif

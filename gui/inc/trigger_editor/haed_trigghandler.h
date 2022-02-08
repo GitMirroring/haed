@@ -15,13 +15,13 @@
 	You should have received a copy of the GNU General Public License
 	along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
+
+#ifndef HAED_TRIGGHANDLER
+#define HAED_TRIGGHANDLER
 /**
 	Header file for Haed_trigghandler
 */
 #pragma once
-
-#ifndef HAED_TRIGGHANDLER
-#define HAED_TRIGGHANDLER
 
 #include "includes.h"
 
@@ -71,6 +71,7 @@ typedef struct TriggerHandler
 
 TriggerHandler *haed_trigghandler_new(void);
 void haed_trigghandler_free(void);
+TriggerHandler *haed_trigghandler_begin(void);
 void haed_triggers_bind_object_to_button(GtkWidget *button,EksParent *condition,EksParent *object);
 void haed_trigghandler_add_object(EksParent *object);
 int haed_trigghandler_count_objects(const char *objectType);

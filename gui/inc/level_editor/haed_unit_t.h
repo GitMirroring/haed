@@ -15,6 +15,9 @@
 	You should have received a copy of the GNU General Public License
 	along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
+#ifndef HAED_UNIT_T
+#define HAED_UNIT_T
+
 #pragma once
 
 #include "includes.h"
@@ -59,3 +62,5 @@ char *haed_unit_get_obj_name(EksParent *unit);
 
 intptr_t haed_unit_get_coord_x(EksParent *unit);
 intptr_t haed_unit_get_coord_y(EksParent *unit);
+
+#endif

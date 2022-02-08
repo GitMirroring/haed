@@ -330,7 +330,7 @@ static int contains_variable_letters(const char *string)
 	
 	return 1;
 }
-
+/*
 int pgd_trigger_lexca_buffer_get_object_from_pos(Pgd_trigger_lexca_buffer *obj, int object_pos)
 {
 	int res=-1;
@@ -357,11 +357,11 @@ int pgd_trigger_lexca_buffer_get_object_from_pos(Pgd_trigger_lexca_buffer *obj, 
 	
 	return res;
 }
+*/
 
 int pgd_trigger_lexca_buffer_get_next_nestling(Pgd_trigger_lexca_buffer *obj, int curr)
 {
 	int nestling=0;
-	int ret=curr;
 	
 	GPtrArray *obj_arr=obj->a;
 	
@@ -490,7 +490,7 @@ int pgd_trigger_lexca_buffer_compare(Pgd_trigger_lexca_buffer *obj1, Pgd_trigger
 			
 			if(hit>0)
 			{
-				printf("HIT::%d %d\n",hit,i);
+				printf("HIT::%d %ld\n",hit,i);
 				
 				if(node2_i==0)
 				{

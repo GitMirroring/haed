@@ -41,8 +41,8 @@ static GtkWidget *entryYSet;
 static int SIZE_OF_DRAW_AREA_X=64;
 static int SIZE_OF_DRAW_AREA_Y=64;
 
-static double DRAW_ZOOM_X=1.0;
-static double DRAW_ZOOM_Y=1.0;
+/*static double DRAW_ZOOM_X=1.0;*/
+/*static double DRAW_ZOOM_Y=1.0;*/
 
 static GtkWidget *da;
 
@@ -271,8 +271,8 @@ static void _haed_dialog_drawing_responce(GtkDialog *dialog,int response_id, gpo
 {
 	if(response_id==GTK_RESPONSE_OK)
 	{
-		GdkPixbuf **editingObject=g_object_get_data(dialog,"edit_obj");
-		GtkWidget *optionalDrawbackImage=g_object_get_data(dialog,"drawback_img");
+		GdkPixbuf **editingObject=g_object_get_data(G_OBJECT(dialog),"edit_obj");
+		GtkWidget *optionalDrawbackImage=g_object_get_data(G_OBJECT(dialog),"drawback_img");
 		
 		//(*editingObject)=gdk_pixbuf_get_from_window(gtk_widget_get_window(da),0,0,gtk_widget_get_allocated_width (da),gtk_widget_get_allocated_height(da));
 		(*editingObject)=PIXBUF_DRAWBACK;
@@ -284,20 +284,20 @@ static void _haed_dialog_drawing_responce(GtkDialog *dialog,int response_id, gpo
 		if(optionalDrawbackImage)
 			gtk_button_set_child(GTK_BUTTON(optionalDrawbackImage),tempImage);
 			
-		gtk_window_destroy(dialog);
+		gtk_window_destroy(GTK_WINDOW(dialog));
 		
-		return 1;
+		return;// 1;
 	}
 	else
 	{
 		b_warning_message("No changes were made!\n");
 		
-		gtk_window_destroy(dialog);
+		gtk_window_destroy(GTK_WINDOW(dialog));
 		
-		return 0;
+		return;// 0;
 	}
 	
-	gtk_window_destroy(dialog);
+	gtk_window_destroy(GTK_WINDOW(dialog));
 }
 
 /**
@@ -324,8 +324,8 @@ int haed_dialog_drawing(GdkPixbuf **editingObject,GtkWidget *optionalDrawbackIma
 	
 	//define the window
 	GtkWidget *newobjectdialog=gtk_dialog_new();
-	g_object_set_data(newobjectdialog,"edit_obj",editingObject);
-	g_object_set_data(newobjectdialog,"drawback_img",optionalDrawbackImage);
+	g_object_set_data(G_OBJECT(newobjectdialog),"edit_obj",editingObject);
+	g_object_set_data(G_OBJECT(newobjectdialog),"drawback_img",optionalDrawbackImage);
 	g_signal_connect(newobjectdialog, "response",G_CALLBACK (_haed_dialog_drawing_responce), NULL);
 	
 	g_signal_connect (newobjectdialog, "destroy",G_CALLBACK (gtk_window_destroy), NULL); //will destroy when its box is destroyed
@@ -402,4 +402,6 @@ int haed_dialog_drawing(GdkPixbuf **editingObject,GtkWidget *optionalDrawbackIma
 	
 	//show the dialog
 	gtk_widget_show(newobjectdialog);
+	
+	return 0;
 }

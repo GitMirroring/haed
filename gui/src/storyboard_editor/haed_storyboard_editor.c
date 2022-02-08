@@ -157,7 +157,9 @@ void haed_storyboard_add_visual(EksParent *level)
 void haed_storyboard_visual_reset(EksParent *gameParent)
 {
 	if(GLOBAL_MAIN_STORYBOARD)
-		gtk_window_destroy(GLOBAL_MAIN_STORYBOARD);
+	{
+		gtk_window_destroy(GTK_WINDOW(GLOBAL_MAIN_STORYBOARD));
+	}
 	
 	haed_storyboard_init_visual();
 	
@@ -166,7 +168,9 @@ void haed_storyboard_visual_reset(EksParent *gameParent)
 	eks_parent_foreach_child_start(levels,level)
 	{
 		if(eks_parent_compare_type(level,EKS_PARENT_TYPE_VALUE))
+		{
 			haed_storyboard_add_visual(level);
+		}
 	}eks_parent_foreach_child_end(levels,level);
 }
 

@@ -46,10 +46,10 @@ static void _haed_dialog_get_object_from_selection_responce(GtkDialog *dialog,in
 	else
 	{
 		printf("ERROR (haed_dialog_get_object_from_selection): Could not get object!\n");
-		return NULL;
+		return;
 	}
 	
-	gtk_window_destroy (dialog);
+	gtk_window_destroy(GTK_WINDOW(dialog));
 }
 
 //the window

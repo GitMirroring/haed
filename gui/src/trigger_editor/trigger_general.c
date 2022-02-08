@@ -270,13 +270,19 @@ static void haed_triggers_visual_destroy(void)
 {
 	//Define the box for the conditionswindow
 	if(GLOBAL_MAIN_CONDITIONS_BOX)
-		gtk_window_destroy(GLOBAL_MAIN_CONDITIONS_BOX);
+	{
+		gtk_window_destroy(GTK_WINDOW(GLOBAL_MAIN_CONDITIONS_BOX));
+	}
 	
 	if(GLOBAL_MAIN_GET_OBJECT_BOX)
-		gtk_window_destroy(GLOBAL_MAIN_GET_OBJECT_BOX);
+	{
+		gtk_window_destroy(GTK_WINDOW(GLOBAL_MAIN_GET_OBJECT_BOX));
+	}
 
 	if(GLOBAL_HAED_TRIGGER_GRID)
-		gtk_window_destroy(GLOBAL_HAED_TRIGGER_GRID);
+	{
+		gtk_window_destroy(GTK_WINDOW(GLOBAL_HAED_TRIGGER_GRID));
+	}
 	//maybe something more?
 }
 
@@ -340,7 +346,7 @@ void haed_triggers_insert_button_press(GtkWidget *widget,GdkEvent *event, gpoint
 {
 	if(GLOBAL_MAIN_ACTIVE_OBJECT_MENU!=NULL)
 	{
-		gtk_window_destroy(GLOBAL_MAIN_ACTIVE_OBJECT_MENU);
+		gtk_window_destroy(GTK_WINDOW(GLOBAL_MAIN_ACTIVE_OBJECT_MENU));
 		GLOBAL_MAIN_ACTIVE_OBJECT_MENU=NULL;
 	}
 
@@ -352,7 +358,7 @@ void haed_triggers_insert_button_press(GtkWidget *widget,GdkEvent *event, gpoint
 	};
 
 	GMenu *modal=gtk_menu_new_from_list(GLOBAL_APP,GLOBAL_MAIN_ACTIVE_OBJECT_MENUList,sizeof(GLOBAL_MAIN_ACTIVE_OBJECT_MENUList)/sizeof(GLOBAL_MAIN_ACTIVE_OBJECT_MENUList[0]));
-	GLOBAL_MAIN_ACTIVE_OBJECT_MENU=gtk_popover_menu_new_from_model(modal);
+	GLOBAL_MAIN_ACTIVE_OBJECT_MENU=gtk_popover_menu_new_from_model(G_MENU_MODEL(modal));
 	gtk_widget_show(GLOBAL_MAIN_ACTIVE_OBJECT_MENU);
 
 	create_popup_menu(GLOBAL_MAIN_ACTIVE_OBJECT_MENU,event);
@@ -590,10 +596,10 @@ char *haed_triggerparent_add_action(EksParent *conditionEksParent,char *actionSt
 	@param actionText
 		text to add to it
 */
-void haed_triggers_add_visual_for_action(GtkWidget *widget,char *actionText)
+void haed_triggers_add_visual_for_action(GtkWidget *widget, const char *actionText)
 {
 	//get hover string
-	char *buttonActionList=gtk_widget_get_tooltip_text(widget);
+	g_autofree char *buttonActionList=g_strdup(gtk_widget_get_tooltip_text(widget));
 	
 	//set as action set
 	gtk_button_set_label(GTK_BUTTON(widget),"X");
@@ -601,11 +607,11 @@ void haed_triggers_add_visual_for_action(GtkWidget *widget,char *actionText)
 	//update hover string
 	if(buttonActionList==NULL)
 	{
-		buttonActionList=g_strndup(actionText,strlen(actionText));
+		buttonActionList=g_strdup(actionText);
 	}
 	else
 	{
-		buttonActionList=concat(buttonActionList,"\n",actionText,NULL);
+		buttonActionList=g_strconcat(buttonActionList,"\n",actionText,NULL);
 	}
 	
 	gtk_widget_set_tooltip_text(widget,buttonActionList);
@@ -615,7 +621,7 @@ void haed_triggers_add_visual_for_action(GtkWidget *widget,char *actionText)
 void haed_triggers_create_popup_from_menu_list(GtkMenuListInner *theList,size_t listSize,GdkEvent *event)
 {
 	GMenu *modal=gtk_menu_new_from_list(GLOBAL_APP,theList,listSize);
-	GLOBAL_MAIN_ACTIVE_OBJECT_MENU_TRIGGERS[0]=gtk_popover_menu_new_from_model(modal);
+	GLOBAL_MAIN_ACTIVE_OBJECT_MENU_TRIGGERS[0]=gtk_popover_menu_new_from_model(G_MENU_MODEL(modal));
 	gtk_widget_show(GLOBAL_MAIN_ACTIVE_OBJECT_MENU_TRIGGERS[0]);
 	
 	//show the menu
@@ -833,7 +839,7 @@ void haed_trigger_conditions_add_internal(GtkWidget *widget,gpointer user_data)
 	
 	haed_triggers_insert_row(GLOBAL_HAED_TRIGGER_GRID,condition);
 	//see popup windows
-	gtk_window_destroy(GLOBAL_CONDITIONS_WINDOW);
+	gtk_window_destroy(GTK_WINDOW(GLOBAL_CONDITIONS_WINDOW));
 }
 
 void haed_trigger_actions_add_internal(GtkWidget *widget,gpointer user_data)

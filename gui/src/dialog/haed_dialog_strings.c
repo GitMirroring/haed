@@ -58,7 +58,7 @@ static void _haed_dialog_enter_code_responce(GtkDialog *dialog,int response_id, 
 		user_function(NULL);
 	}
 	
-	gtk_window_destroy (dialog);
+	gtk_window_destroy(GTK_WINDOW(dialog));
 }
 
 void haed_dialog_enter_code(int user_function(const char*))
@@ -141,7 +141,7 @@ static void _haed_window_compare_field_responce(GtkDialog *dialog,int response_i
 		user_function(NULL);
 	}
 	
-	gtk_window_destroy (dialog);
+	gtk_window_destroy(GTK_WINDOW(dialog));
 }
 
 void haed_window_compare_field(char **operator, int user_function(const char*))
@@ -151,8 +151,6 @@ void haed_window_compare_field(char **operator, int user_function(const char*))
 	
 	GtkWidget *EntryField;
 	GtkWidget *SetSpeedInfo;
-	
-	GtkWidget *tempWidget;
 	
 	//1=active object
 	//tempAOGUI->movType=1;

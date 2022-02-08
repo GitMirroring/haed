@@ -44,7 +44,7 @@ static void _haed_dialog_level_settings_responce(GtkDialog *dialog,int response_
 		b_error_message("You pressed NO!\n");
 	}
 	
-	gtk_window_destroy (dialog);
+	gtk_window_destroy(GTK_WINDOW(dialog));
 }
 
 void haed_dialog_level_settings(GtkWidget *widget,gpointer data)

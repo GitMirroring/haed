@@ -23,7 +23,7 @@ void haed_triggers_insert_button_press(GtkWidget *widget,GdkEvent *event,gpointe
 void haed_triggers_insert_row(GtkWidget *triggerGrid,EksParent *conditionIn);
 EksParent *haed_triggerparent_add_condition(int level,char *conditionString);
 char *haed_triggerparent_add_action(EksParent *conditionEksParent,char *actionString);
-void haed_triggers_add_visual_for_action(GtkWidget *widget,char *actionText);
+void haed_triggers_add_visual_for_action(GtkWidget *widget,const char *actionText);
 void haed_triggers_create_popup_from_menu_list(GtkMenuListInner *theList,size_t listSize,GdkEvent *event);
 int haed_triggers_populate_code(const char *input,const char *desc,intptr_t refers,EksParent *refered_object,size_t *result_len,char **result);
 void haed_trigger_conditions_add_internal(GtkWidget *widget,gpointer user_data);

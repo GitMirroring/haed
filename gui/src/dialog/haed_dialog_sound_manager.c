@@ -63,7 +63,7 @@ static void _haed_dialog_sound_manager_responce(GtkDialog *dialog,int response_i
 		b_tm("Not made yet!");
 	}
 	
-	gtk_window_destroy (dialog);
+	gtk_window_destroy(GTK_WINDOW(dialog));
 }
 
 /**
@@ -79,7 +79,6 @@ void haed_dialog_sound_manager(GtkWidget *widget,gpointer data)
 	GtkWidget *newobjectdialog;
 	
 	GtkWidget *dialogBox;
-	GtkWidget *button;
 	
 	//define the window
 	newobjectdialog=gtk_dialog_new();
