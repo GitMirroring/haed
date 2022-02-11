@@ -353,7 +353,7 @@ static void haed_level_get_dimensions(int pos_a_x, int pos_a_y, int pos_b_x, int
 	@return boolean
 		
 */
-gboolean haed_level_editor_signal_draw(GtkWidget *widget, cairo_t *cr, gpointer data)
+void haed_level_editor_signal_draw(GtkWidget *widget, cairo_t *cr, int width, int height, gpointer data)
 {
 	int widgetWidth;
 	int widgetHeight;
@@ -362,8 +362,8 @@ gboolean haed_level_editor_signal_draw(GtkWidget *widget, cairo_t *cr, gpointer 
 
 	if(data==NULL)
 	{
-		widgetWidth=gtk_widget_get_allocated_width(widget);
-		widgetHeight=gtk_widget_get_allocated_height(widget);
+		widgetWidth=width;
+		widgetHeight=height;
 		
 		curLevel=haed_programinfo_get_current_level(GLOBAL_HAED_INFORMATION.firstProgram->program);
 	}
@@ -372,7 +372,7 @@ gboolean haed_level_editor_signal_draw(GtkWidget *widget, cairo_t *cr, gpointer 
 		widgetWidth=GLOBAL_SCREEN_WIDTH*1.3;
 		widgetHeight=GLOBAL_SCREEN_HEIGHT*1.3;
 		
-		cairo_scale(cr, (double)gtk_widget_get_allocated_width(widget)/widgetWidth, (double)gtk_widget_get_allocated_height(widget)/widgetHeight);
+		cairo_scale(cr, (double)width/widgetWidth, (double)height/widgetHeight);
 		
 		curLevel=data;
 	}

@@ -69,6 +69,8 @@ typedef struct TriggerHandler
 	GPtrArray *rows; ///< UITriggRow
 }TriggerHandler;
 
+int bind_button_press_event(GtkWidget *self, void (*func)(GtkWidget *widget,GdkEvent *event, gpointer user_data),gpointer *user_data);
+
 TriggerHandler *haed_trigghandler_new(void);
 void haed_trigghandler_free(void);
 TriggerHandler *haed_trigghandler_begin(void);

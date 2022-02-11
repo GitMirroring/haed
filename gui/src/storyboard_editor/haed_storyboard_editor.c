@@ -95,7 +95,8 @@ void haed_storyboard_add_visual(EksParent *level)
 	
 	GtkWidget *imageOfTheLevel=gtk_drawing_area_new();//gtk_image_new_from_pixbuf(gdk_pixbuf_get_from_window(gtk_widget_get_window(GLOBAL_LEVEL_EDITOR_DRAWING_AREA),0,0,gtk_widget_get_allocated_width (GLOBAL_LEVEL_EDITOR_DRAWING_AREA),gtk_widget_get_allocated_height(GLOBAL_LEVEL_EDITOR_DRAWING_AREA)));//gtk_image_new_from_file("./images/storyboard/prev_temp.png");
 		gtk_widget_set_size_request(imageOfTheLevel,100,-1);
-		g_signal_connect (imageOfTheLevel, "draw",G_CALLBACK(haed_level_editor_signal_draw), level);
+/*		g_signal_connect (imageOfTheLevel, "draw",G_CALLBACK(haed_level_editor_signal_draw), level);*/
+		gtk_drawing_area_set_draw_func(imageOfTheLevel,haed_level_editor_signal_draw,level,NULL);
 	gtk_grid_attach(GTK_GRID(GLOBAL_MAIN_STORYBOARD),imageOfTheLevel,2,2+STORYBOARD_SCALER*pos,1,3);
 	
 	GtkWidget *levelLabel=gtk_label_new("Title:");

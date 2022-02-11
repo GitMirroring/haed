@@ -45,7 +45,7 @@ void haed_select_player_active_object_button(GtkWidget *widget,gpointer data);
 void haed_level_editor_active_object_remove_from_draw_area(GtkWidget *widget,gpointer data);
 void haed_level_editor_active_object_popup_menu(GtkWidget *widget,GdkEvent *event, gpointer data);
 void haed_set_current_layout_object_pointer(GtkWidget *widget,gpointer data);
-gboolean haed_level_editor_signal_draw(GtkWidget *widget, cairo_t *cr, gpointer data);
+void haed_level_editor_signal_draw(GtkWidget *widget, cairo_t *cr, int widgetWidth, int widgetHeight, gpointer data);
 gboolean haed_level_editor_signal_event(GtkEventControllerLegacy *controller,GdkEvent *event,gpointer user_data);
 void haed_update_event_editor_placer(GtkRange *range,gpointer  user_data);
 void haed_level_editor_update();

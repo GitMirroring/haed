@@ -86,7 +86,8 @@ static void activate (GtkApplication* app, gpointer user_data)
 					gtk_widget_set_hexpand(GLOBAL_LEVEL_EDITOR_DRAWING_AREA,TRUE);
 					gtk_widget_set_can_focus(GLOBAL_LEVEL_EDITOR_DRAWING_AREA,TRUE);
 /*					gtk_widget_add_events (GLOBAL_LEVEL_EDITOR_DRAWING_AREA, GDK_ALL_EVENTS_MASK);*/
-					g_signal_connect (GLOBAL_LEVEL_EDITOR_DRAWING_AREA, "draw",G_CALLBACK(haed_level_editor_signal_draw), NULL);
+					gtk_drawing_area_set_draw_func(GLOBAL_LEVEL_EDITOR_DRAWING_AREA,haed_level_editor_signal_draw,NULL,NULL);
+/*					g_signal_connect (GLOBAL_LEVEL_EDITOR_DRAWING_AREA, "draw",G_CALLBACK(haed_level_editor_signal_draw), NULL);*/
 /*					g_signal_connect (GLOBAL_LEVEL_EDITOR_DRAWING_AREA, "event", G_CALLBACK (haed_level_editor_signal_event), 0);*/
 					GtkEventController *event_controller=gtk_event_controller_legacy_new();
 					g_signal_connect (event_controller, "event", G_CALLBACK (haed_level_editor_signal_event), GLOBAL_LEVEL_EDITOR_DRAWING_AREA);

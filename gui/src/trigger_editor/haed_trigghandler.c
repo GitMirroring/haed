@@ -86,6 +86,32 @@ void haed_trigghandler_clean(void)
 	}
 }
 
+static gboolean _bind_button_press_event_func(GtkEventControllerLegacy *controller,GdkEvent *event, gpointer user_data)
+{
+	GtkWidget *widget=g_object_get_data(G_OBJECT(controller),"widget");
+	void (*func)(GtkWidget *widget,GdkEvent *event, gpointer user_data)=g_object_get_data(G_OBJECT(controller),"func");
+	
+	GdkModifierType event_state=gdk_event_get_modifier_state(event);
+	GdkEventType event_type=gdk_event_get_event_type(event);
+	
+	if(event_type==GDK_BUTTON_PRESS && event_state&GDK_BUTTON1_MASK)
+	{
+		if(func)
+		{
+			func(widget,event,user_data);
+		}
+	}
+}
+
+int bind_button_press_event(GtkWidget *self, void (*func)(GtkWidget *widget,GdkEvent *event, gpointer user_data),gpointer *user_data)
+{
+	GtkEventController *event_controller=gtk_event_controller_legacy_new();
+	g_object_set_data(G_OBJECT(event_controller),"widget",self);
+	g_object_set_data(G_OBJECT(event_controller),"func",func);
+	g_signal_connect (event_controller, "event", G_CALLBACK (_bind_button_press_event_func), user_data);
+	gtk_widget_add_controller (GTK_WIDGET (self), GTK_EVENT_CONTROLLER (event_controller));
+}
+
 /**
 	Add the action stuff to the new button depending on object
 
@@ -100,23 +126,28 @@ void haed_triggers_bind_object_to_button(GtkWidget *button,EksParent *condition,
 {
 	if(g_strcmp0(object->upperEksParent->name,GLOBAL_ACTIVE_OBJECT_S)==0)
 	{
-		g_signal_connect(button, "button_press_event",G_CALLBACK(haed_trigger_action_on_click),"STD_OBJECT");
+/*		g_signal_connect(button, "button_press_event",G_CALLBACK(haed_trigger_action_on_click),"STD_OBJECT");*/
+		bind_button_press_event(button,haed_trigger_action_on_click,"STD_OBJECT");
 	}
 	else if(g_strcmp0(object->upperEksParent->name,GLOBAL_TRIGGERS_SPECIAL_S)==0)
 	{
-		g_signal_connect(button, "button_press_event",G_CALLBACK(haed_trigger_action_on_click),"STD_SPECIAL");
+/*		g_signal_connect(button, "button_press_event",G_CALLBACK(haed_trigger_action_on_click),"STD_SPECIAL");*/
+		bind_button_press_event(button,haed_trigger_action_on_click,"STD_SPECIAL");
 	}
 	else if(g_strcmp0(object->upperEksParent->name,GLOBAL_TRIGGERS_SOUND_S)==0)
 	{
-		g_signal_connect(button, "button_press_event",G_CALLBACK(haed_trigger_action_on_click),"STD_SOUND");
+/*		g_signal_connect(button, "button_press_event",G_CALLBACK(haed_trigger_action_on_click),"STD_SOUND");*/
+		bind_button_press_event(button,haed_trigger_action_on_click,"STD_SOUND");
 	}
 	else if(g_strcmp0(object->upperEksParent->name,GLOBAL_TRIGGERS_STORY_S)==0)
 	{
-		g_signal_connect(button, "button_press_event",G_CALLBACK(haed_trigger_action_on_click),"STD_STORYBOARD");
+/*		g_signal_connect(button, "button_press_event",G_CALLBACK(haed_trigger_action_on_click),"STD_STORYBOARD");*/
+		bind_button_press_event(button,haed_trigger_action_on_click,"STD_STORYBOARD");
 	}
 	else if(g_strcmp0(object->upperEksParent->name,GLOBAL_TRIGGERS_INPUT_S)==0)
 	{
-		g_signal_connect(button, "button_press_event",G_CALLBACK(haed_trigger_action_on_click),"STD_INPUT");
+/*		g_signal_connect(button, "button_press_event",G_CALLBACK(haed_trigger_action_on_click),"STD_INPUT");*/
+		bind_button_press_event(button,haed_trigger_action_on_click,"STD_INPUT");
 	}
 	
 	g_object_set_data(G_OBJECT(button),"haed_object",(void*)object);

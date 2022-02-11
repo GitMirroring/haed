@@ -58,11 +58,11 @@ static GtkWidget *alpha_button;
 	@param data
 		NULL
 */
-static gboolean draw_callback(GtkWidget *widget, cairo_t *cr, gpointer data)
+static void draw_callback(GtkWidget *widget, cairo_t *cr,int width, int height, gpointer data)
 {
 	if(PIXBUF_DRAWBACK)
 	{
-		cairo_scale(cr, (double)gtk_widget_get_allocated_width(widget)/gdk_pixbuf_get_width(PIXBUF_DRAWBACK), (double)gtk_widget_get_allocated_height(widget)/gdk_pixbuf_get_height(PIXBUF_DRAWBACK));
+		cairo_scale(cr, (double)width/gdk_pixbuf_get_width(PIXBUF_DRAWBACK), (double)height/gdk_pixbuf_get_height(PIXBUF_DRAWBACK));
 		
 		//get the main pixbuf drawback, wont change anything to it
 		gdk_cairo_set_source_pixbuf(cr,PIXBUF_DRAWBACK,0,0);
@@ -350,7 +350,8 @@ int haed_dialog_drawing(GdkPixbuf **editingObject,GtkWidget *optionalDrawbackIma
 	da = gtk_drawing_area_new ();
 	//gtk_widget_set_size_request (da, SIZE_OF_DRAW_AREA_X, SIZE_OF_DRAW_AREA_Y);
 /*	gtk_widget_add_events (da, GDK_ALL_EVENTS_MASK);*/
-	g_signal_connect (G_OBJECT (da), "draw",G_CALLBACK (draw_callback), NULL);
+/*	g_signal_connect (G_OBJECT (da), "draw",G_CALLBACK (draw_callback), NULL);*/
+	gtk_drawing_area_set_draw_func(da,draw_callback,NULL,NULL);
 	gtk_widget_set_size_request(da, 500, 500);
 	//gtk_window_set_resizable(gtk_widget_get_window(da),0);
 /*	g_signal_connect (da, "event", G_CALLBACK (haed_draw_main_function), 0);*/

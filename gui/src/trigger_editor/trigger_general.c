@@ -29,7 +29,8 @@ static void haed_object_set_trigger_icons(EksParent *thisObject)
 
 	g_signal_connect(triggerButtonWidget,"clicked",G_CALLBACK(haed_get_object_from_selection_object_select),(void*)thisObject);
 	g_object_set_data(G_OBJECT(triggerMenuWidget),"object_struct",thisObject);
-	g_signal_connect(triggerMenuWidget, "button_press_event",G_CALLBACK(trigger_conditions_on_click),"STD_OBJECT");
+/*	g_signal_connect(triggerMenuWidget, "button_press_event",G_CALLBACK(trigger_conditions_on_click),"STD_OBJECT");*/
+	bind_button_press_event(triggerMenuWidget,trigger_conditions_on_click,"STD_OBJECT");
 
 	gtk_button_set_child(GTK_BUTTON(triggerButtonWidget),gtk_image_new_from_pixbuf(iconbuff));
 	gtk_button_set_child(GTK_BUTTON(triggerMenuWidget),gtk_image_new_from_pixbuf(iconbuff));
@@ -77,22 +78,26 @@ static void haed_object_add_trigger_std(const char *name,EksParent *holder)
 	if(g_strcmp0(name,GLOBAL_TRIGGERS_SPECIAL_S)==0)
 	{
 		iconbuff=gdk_pixbuf_new_from_file("./images/event_editor/special_conditions.png",NULL);
-		g_signal_connect(triggerMenuWidget, "button_press_event",G_CALLBACK(trigger_conditions_on_click),"STD_SPECIAL");
+/*		g_signal_connect(triggerMenuWidget, "button_press_event",G_CALLBACK(trigger_conditions_on_click),"STD_SPECIAL");*/
+		bind_button_press_event(triggerMenuWidget,trigger_conditions_on_click,"STD_SPECIAL");
 	}
 	else if(g_strcmp0(name,GLOBAL_TRIGGERS_SOUND_S)==0)
 	{
 		iconbuff=gdk_pixbuf_new_from_file("./images/event_editor/sound.png",NULL);
-		g_signal_connect(triggerMenuWidget, "button_press_event",G_CALLBACK(trigger_conditions_on_click),"STD_SOUND");
+/*		g_signal_connect(triggerMenuWidget, "button_press_event",G_CALLBACK(trigger_conditions_on_click),"STD_SOUND");*/
+		bind_button_press_event(triggerMenuWidget,trigger_conditions_on_click,"STD_SOUND");
 	}
 	else if(g_strcmp0(name,GLOBAL_TRIGGERS_STORY_S)==0)
 	{
 		iconbuff=gdk_pixbuf_new_from_file("./images/event_editor/storyboard_controls.png",NULL);
-		g_signal_connect(triggerMenuWidget, "button_press_event",G_CALLBACK(trigger_conditions_on_click),"STD_STORYBOARD");
+/*		g_signal_connect(triggerMenuWidget, "button_press_event",G_CALLBACK(trigger_conditions_on_click),"STD_STORYBOARD");*/
+		bind_button_press_event(triggerMenuWidget,trigger_conditions_on_click,"STD_STORYBOARD");
 	}
 	else if(g_strcmp0(name,GLOBAL_TRIGGERS_INPUT_S)==0)
 	{
 		iconbuff=gdk_pixbuf_new_from_file("./images/event_editor/input.png",NULL);
-		g_signal_connect(triggerMenuWidget, "button_press_event",G_CALLBACK(trigger_conditions_on_click),"STD_INPUT");
+/*		g_signal_connect(triggerMenuWidget, "button_press_event",G_CALLBACK(trigger_conditions_on_click),"STD_INPUT");*/
+		bind_button_press_event(triggerMenuWidget,trigger_conditions_on_click,"STD_INPUT");
 	}
 
 	gtk_button_set_child(GTK_BUTTON(triggerMenuWidget),gtk_image_new_from_pixbuf(iconbuff));
@@ -502,7 +507,8 @@ void haed_triggers_insert_row(GtkWidget *triggerGrid,EksParent *conditionIn)
 	thisRow->number_info=gtk_button_new_with_label(b_int_to_string(handler->rows->len));
 	gtk_grid_attach(GTK_GRID(GLOBAL_HAED_TRIGGER_GRID),thisRow->number_info,1,2+currentRow,1,1);
 	//void i = send custom
-	g_signal_connect(thisRow->number_info, "button_press_event",G_CALLBACK(haed_triggers_insert_button_press),thisRow);
+/*	g_signal_connect(thisRow->number_info, "button_press_event",G_CALLBACK(haed_triggers_insert_button_press),thisRow);*/
+	bind_button_press_event(thisRow->number_info,haed_triggers_insert_button_press,thisRow);
 	gtk_widget_show(thisRow->number_info);
 	
 	b_tm("columnAmount: %d",handler->objects->len);	
