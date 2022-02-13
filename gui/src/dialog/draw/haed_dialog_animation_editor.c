@@ -499,7 +499,7 @@ void haed_draw_active_object_frame_editor(GtkWidget *widget,gpointer data)
 	
 	HAED_ADJ_POS=gtk_adjustment_new(0,0,100,1,1,1);
 	GtkWidget *scrollArea=gtk_scrollbar_new(GTK_ORIENTATION_HORIZONTAL,HAED_ADJ_POS);
-		g_signal_connect (scrollArea, "value-changed",G_CALLBACK (haed_draw_move_slider), NULL);
+		g_signal_connect (HAED_ADJ_POS, "value-changed",G_CALLBACK (haed_draw_move_slider), NULL);
 	
 	gtk_box_append(GTK_BOX(dialogBox),scrollArea);
 	

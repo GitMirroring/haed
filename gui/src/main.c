@@ -95,15 +95,15 @@ static void activate (GtkApplication* app, gpointer user_data)
 					gtk_box_append(GTK_BOX(GLOBAL_MAIN_LEVEL_EDITOR_INNER_BOX),GLOBAL_LEVEL_EDITOR_DRAWING_AREA);
 						
 					GLOBAL_MAIN_LEVEL_EDITOR_SCROLLBARS[0]=gtk_scrollbar_new(GTK_ORIENTATION_VERTICAL,GLOBAL_MAIN_LAYOUT_AY);
-					gtk_range_set_range(GTK_RANGE(GLOBAL_MAIN_LEVEL_EDITOR_SCROLLBARS[0]),0,100);
-					g_signal_connect (GLOBAL_MAIN_LEVEL_EDITOR_SCROLLBARS[0], "value-changed", G_CALLBACK (haed_update_event_editor_placer), 0);
+/*					gtk_range_set_range(GTK_RANGE(GLOBAL_MAIN_LEVEL_EDITOR_SCROLLBARS[0]),0,100);*/
+					g_signal_connect (gtk_scrollbar_get_adjustment(GLOBAL_MAIN_LEVEL_EDITOR_SCROLLBARS[0]), "value-changed", G_CALLBACK (haed_update_event_editor_placer), 0);
 					gtk_box_append(GTK_BOX(GLOBAL_MAIN_LEVEL_EDITOR_INNER_BOX),GLOBAL_MAIN_LEVEL_EDITOR_SCROLLBARS[0]);
 					
 				gtk_box_append(GTK_BOX(GLOBAL_MAIN_LEVEL_EDITOR),GLOBAL_MAIN_LEVEL_EDITOR_INNER_BOX);
 				
 				GLOBAL_MAIN_LEVEL_EDITOR_SCROLLBARS[1]=gtk_scrollbar_new(GTK_ORIENTATION_HORIZONTAL,GLOBAL_MAIN_LAYOUT_AX);
-				gtk_range_set_range(GTK_RANGE(GLOBAL_MAIN_LEVEL_EDITOR_SCROLLBARS[1]),0,100);
-				g_signal_connect (GLOBAL_MAIN_LEVEL_EDITOR_SCROLLBARS[1], "value-changed", G_CALLBACK (haed_update_event_editor_placer), 0);
+/*				gtk_range_set_range(GTK_RANGE(GLOBAL_MAIN_LEVEL_EDITOR_SCROLLBARS[1]),0,100);*/
+				g_signal_connect (gtk_scrollbar_get_adjustment(GLOBAL_MAIN_LEVEL_EDITOR_SCROLLBARS[1]), "value-changed", G_CALLBACK (haed_update_event_editor_placer), 0);
 				gtk_box_append(GTK_BOX(GLOBAL_MAIN_LEVEL_EDITOR),GLOBAL_MAIN_LEVEL_EDITOR_SCROLLBARS[1]);
 				
 				GtkWidget *LEVEL_EDITOR_NB_LABEL_BOX=gtk_box_new(GTK_ORIENTATION_HORIZONTAL,4);
