@@ -555,21 +555,33 @@ int haed_level_editor_mark_objects(GdkEvent *event, int box_top_x, int box_top_y
 	
 	@return void
 */
+
+static int button_down=-1;
+
 gboolean haed_level_editor_signal_event(GtkEventControllerLegacy *controller,
                GdkEvent                 *event,
                gpointer                  user_data)
 {
+	GtkWidget *widget=user_data;
+
+	double wx, wy;
+	gtk_widget_translate_coordinates(widget, gtk_widget_get_root(widget), 0, 0, &wx, &wy);
+/*	gdk_window_get_origin (gtk_widget_get_window (widget), &wx, &wy);*/
+/*	b_tm("wx: %f wy: %f",wx,wy);*/
+
 	gdouble pos_x,pos_y;
 	gdk_event_get_position(event,&pos_x,&pos_y);
+	pos_x=pos_x-wx;
+	pos_y=pos_y-wy;
+	
 	GdkModifierType event_state=gdk_event_get_modifier_state(event);
 	GdkEventType event_type=gdk_event_get_event_type(event);
 
-	GtkWidget *widget=user_data;
 	//b_tm("event");
 	EksParent *curLevel=haed_programinfo_get_current_level(GLOBAL_HAED_INFORMATION.firstProgram->program);
 	EksParent *positions=haed_unitlist_get_positions(curLevel);
 
-	if(event_type==GDK_BUTTON_PRESS)
+	if(button_down==1)
 	{
 		eks_parent_foreach_child_start(positions,loopUnit)
 		{
@@ -608,7 +620,7 @@ gboolean haed_level_editor_signal_event(GtkEventControllerLegacy *controller,
 	}
 	
 	
-	if(GLOBAL_HAED_INFORMATION.levelEditorSelectedUnits && event_type==GDK_KEY_PRESS)
+	if(GLOBAL_HAED_INFORMATION.levelEditorSelectedUnits && button_down==1)
 	{
 /*		GdkDevice *event_device=gdk_event_get_device(event);*/
 /*		GdkDisplay *event_display=gdk_device_get_display(event_device);*/
@@ -689,7 +701,7 @@ gboolean haed_level_editor_signal_event(GtkEventControllerLegacy *controller,
 		JUST_MARKED=0;
 	}
 	
-	if(event_type==GDK_BUTTON_PRESS)
+	if(button_down==1)
 	{
 		//gtk_widget_hide(GLOBAL_DRAG_BOX_WIDGET);
 		if(GLOBAL_DRAG_BOX_POS[0]==-1 && MOV_OBJECT[0]==-1)
@@ -719,6 +731,19 @@ gboolean haed_level_editor_signal_event(GtkEventControllerLegacy *controller,
 	if(!gtk_widget_is_focus(widget))
 	{
 		gtk_widget_grab_focus(widget);
+	}
+	
+	if(event_type==GDK_BUTTON_PRESS)
+	{
+		button_down=1;
+	}
+	else if(event_type==GDK_BUTTON_RELEASE)
+	{
+		button_down=0;
+	}
+	else
+	{
+		button_down=-1;
 	}
 	
 	return TRUE;

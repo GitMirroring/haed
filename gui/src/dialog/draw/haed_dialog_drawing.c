@@ -101,10 +101,13 @@ static gboolean haed_draw_main_function(GtkEventControllerLegacy *controller,
                gpointer                  user_data)
 {
 	GtkWidget *widget=user_data;
-/*	gint wx, wy;*/
-/*	gtk_widget_translate_coordinates(widget, gtk_widget_get_root(widget), 0, 0, &wx, &wy);*/
+	double wx, wy;
+	gtk_widget_translate_coordinates(widget, gtk_widget_get_root(widget), 0, 0, &wx, &wy);
 	gdouble pos_x,pos_y;
 	gdk_event_get_position(event,&pos_x,&pos_y);
+	pos_x=pos_x-wx;
+	pos_y=pos_y-wy;
+	
 	GdkModifierType event_state=gdk_event_get_modifier_state(event);
 	GdkEventType event_type=gdk_event_get_event_type(event);
 
