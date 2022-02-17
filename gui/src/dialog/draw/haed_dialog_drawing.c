@@ -18,6 +18,15 @@
 
 #include "includes.h"
 
+typedef enum Drawing_state
+{
+	DRAWING_STATE_NONE,
+	DRAWING_STATE_1,
+	DRAWING_STATE_2,
+	DRAWING_STATE_DRAWING,
+	DRAWING_STATE_LENGTH
+}Drawing_state;
+
 enum
 {
 	HAED_BRUSH_ROUND,
@@ -33,7 +42,7 @@ static GdkRGBA BRUSH_COLOR={0.0,0.0,0.0,1.0};
 static GdkPixbuf *PIXBUF_DRAWBACK=NULL;
 
 //if you are painting
-static int BRUSH_DRAW=0;
+static Drawing_state BRUSH_DRAW=DRAWING_STATE_NONE;
 
 static GtkWidget *entryXSet;
 static GtkWidget *entryYSet;
@@ -91,25 +100,30 @@ static gboolean haed_draw_main_function(GtkEventControllerLegacy *controller,
                GdkEvent                 *event,
                gpointer                  user_data)
 {
+	GtkWidget *widget=user_data;
+/*	gint wx, wy;*/
+/*	gtk_widget_translate_coordinates(widget, gtk_widget_get_root(widget), 0, 0, &wx, &wy);*/
 	gdouble pos_x,pos_y;
 	gdk_event_get_position(event,&pos_x,&pos_y);
 	GdkModifierType event_state=gdk_event_get_modifier_state(event);
 	GdkEventType event_type=gdk_event_get_event_type(event);
-	GtkWidget *widget=user_data;
 
-	b_tm("draw area: \nX:%f\nY:%f\n%d\n%d\n%f\n",pos_x,pos_y,event_state,event_type,BRUSH_COLOR.red);
+	b_tm("draw area: \nX:%f\nY:%f\n%d %d %d\n%d\n%f\n",pos_x,pos_y,event_state,GDK_BUTTON1_MASK,event_type==GDK_BUTTON_PRESS && (event_state&GDK_BUTTON1_MASK),event_type,BRUSH_COLOR.red);
 	
 	double currdrawX=((double)gdk_pixbuf_get_width(PIXBUF_DRAWBACK)*(pos_x-1))/gtk_widget_get_allocated_width(widget);
 	double currdrawY=((double)gdk_pixbuf_get_height(PIXBUF_DRAWBACK)*(pos_y-1))/gtk_widget_get_allocated_height(widget);
 	
-	
-	if(event_type==GDK_BUTTON_PRESS && event_state&GDK_BUTTON1_MASK)
+	if(event_type==GDK_BUTTON_PRESS)
 	{
-		BRUSH_DRAW=1;
+		BRUSH_DRAW=DRAWING_STATE_1;
+	}
+	else if(BRUSH_DRAW==DRAWING_STATE_1 && (event_state&GDK_BUTTON1_MASK))
+	{
+		BRUSH_DRAW=DRAWING_STATE_DRAWING;
 	}
 	else if(event_type==GDK_BUTTON_RELEASE)
 	{
-		BRUSH_DRAW=0;
+		BRUSH_DRAW=DRAWING_STATE_NONE;
 	}
 	
 	if(!PIXBUF_DRAWBACK)
@@ -120,7 +134,7 @@ static gboolean haed_draw_main_function(GtkEventControllerLegacy *controller,
 	}
 		
 	
-	if(BRUSH_DRAW==1 && (event_type==GDK_MOTION_NOTIFY || event_type==GDK_BUTTON_PRESS))
+	if(BRUSH_DRAW==DRAWING_STATE_DRAWING && (event_type==GDK_MOTION_NOTIFY || event_type==GDK_BUTTON_PRESS))
 	{
 		//main drawing
 		//create new pixbuf if the old does not exist

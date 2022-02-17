@@ -34,23 +34,11 @@ void haed_destroy_window_only(GtkWidget *widget, gpointer data)
 */
 void gtk_dialog_set_responce_widget_apply(GtkWidget *widget,gpointer data)
 {
-	void **object;
-	//object=g_object_get_data((GObject*)widget,"dialog-widget-signal");
-	object=data;
+	GtkDialog *dialog=g_object_get_data(G_OBJECT(widget),"_resp_dialog");
 	
-	/*
-	object&&data?
-		gtk_dialog_response(GTK_DIALOG(data),(intptr_t)object):
-		b_error_message("Could not set responce to dialog!");
-	*/
-	if(object)
+	if(dialog)
 	{
-		if(object[0] && object[1])
-		{
-			gtk_dialog_response(GTK_DIALOG(object[0]),(intptr_t)object[1]);
-		}
-		
-		free(object);
+		gtk_dialog_response(GTK_DIALOG(dialog),(intptr_t)data);
 	}
 	else
 	{
@@ -61,11 +49,8 @@ void gtk_dialog_set_responce_widget_apply(GtkWidget *widget,gpointer data)
 
 void gtk_dialog_set_responce_widget(GtkDialog *dialog,GtkWidget *widget,gpointer data)
 {
-	void **object=malloc(sizeof(void*)*2);
-	object[0]=dialog;
-	object[1]=data;
-	
+	g_object_set_data(G_OBJECT(widget),"_resp_dialog",dialog);
 	//g_object_set_data((GObject*)widget,"dialog-widget-signal",data);
 	//g_signal_connect (widget, "clicked",G_CALLBACK (gtk_dialog_set_responce_widget_apply), dialog); //active object
-	g_signal_connect (widget, "clicked",G_CALLBACK (gtk_dialog_set_responce_widget_apply), (void*)object); //active object
+	g_signal_connect (widget, "clicked",G_CALLBACK (gtk_dialog_set_responce_widget_apply), data); //active object
 }

@@ -54,7 +54,7 @@
 #define b_debug_message(msg, ...) printf("\e[0m\e[1m" __FILE__ ":%d: \e[1;36mDEBUG\e[0m\e[1m: (%s)\n\e[32m→\e[0m\e[1m " msg "\e[0m\n\n",__LINE__,__func__, ##__VA_ARGS__)
 
 ///this will just print out MESSAGE_LEVEL: @MESSAGE
-#define b_tm(msg, ...) printf("\e[0m\e[1;35mTEST:\e[0m\e[1m " msg "\e[0m\n", ##__VA_ARGS__)
+#define b_tm(msg, ...) printf("\e[0m\e[1;35m" __FILE__ ":%d:\e[0m\e[1m " msg "\e[0m\n",__LINE__, ##__VA_ARGS__)
 
 #ifdef __GNUC__
 #define B_DEPRECATED __attribute__((deprecated))

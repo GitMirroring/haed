@@ -452,9 +452,9 @@ void haed_draw_active_object_frame_editor(GtkWidget *widget,gpointer data)
 	g_signal_connect(newobjectdialog, "response",G_CALLBACK (_haed_draw_active_object_frame_editor_responce), NULL);
 /*	printf("TOPLEVEL:: %p %p\n",GTK_WINDOW(gtk_widget_get_toplevel(newobjectdialog)),GTK_WINDOW(gtk_widget_get_toplevel(widget)));*/
 	GtkWidget *newobjectdialog_root=(GtkWidget*)gtk_widget_get_root(newobjectdialog);
-	GtkWidget *widget_root=(GtkWidget*)gtk_widget_get_root(widget);
+/*	GtkWidget *widget_root=(GtkWidget*)gtk_widget_get_root(GLOBAL_APP);*/
 
-	gtk_window_set_transient_for(GTK_WINDOW(newobjectdialog_root),GTK_WINDOW(widget_root));
+	gtk_window_set_transient_for(GTK_WINDOW(newobjectdialog_root),GTK_WINDOW(GLOBAL_MAIN_WINDOW));
 	g_signal_connect (newobjectdialog, "destroy",G_CALLBACK (gtk_window_destroy), NULL); //will destroy when its box is destroyed
 	gtk_dialog_add_button(GTK_DIALOG(newobjectdialog),"_Ok",GTK_RESPONSE_OK);
 	gtk_dialog_add_button(GTK_DIALOG(newobjectdialog),"_Cancel",GTK_RESPONSE_NO);
@@ -566,5 +566,5 @@ void haed_draw_active_object_frame_editor(GtkWidget *widget,gpointer data)
 		haed_draw_change_move_type(animationDropDown,NULL);
 	}
 	
-	gtk_window_destroy(GTK_WINDOW(newobjectdialog));
+/*	gtk_window_destroy(GTK_WINDOW(newobjectdialog));*/
 }
