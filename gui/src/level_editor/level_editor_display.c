@@ -53,15 +53,22 @@ int create_popup_menu(GtkWidget *menu,GdkEvent *event)
 	GdkModifierType event_state=gdk_event_get_modifier_state(event);
 	GdkEventType event_type=gdk_event_get_event_type(event);
 
-	if(event_type == GDK_BUTTON_PRESS && event_state&GDK_BUTTON2_MASK)
+	//if(event_type == GDK_BUTTON_PRESS && event_state&GDK_BUTTON2_MASK)
+	if(event_state&GDK_BUTTON3_MASK)
 	{
+		b_tm("make popup %p",menu);
 /*		guint32 event_time=gdk_event_get_time(event);*/
-	
+		double wx, wy;
+		gtk_widget_translate_coordinates(GLOBAL_MAIN_LEVEL_EDITOR_INNER_BOX, gtk_widget_get_root(GLOBAL_MAIN_LEVEL_EDITOR_INNER_BOX), 0, 0, &wx, &wy);
+		gdouble pos_x,pos_y;
+		gdk_event_get_position(event,&pos_x,&pos_y);
+		pos_x=pos_x-wx;
+		pos_y=pos_y-wy;
 /*		gtk_menu_popup(GTK_MENU(menu), NULL, NULL, NULL, NULL, event->button.button, event_time);*/
 /*		gtk_menu_popup(GTK_POPOVER(menu), NULL, NULL, NULL, NULL, event_state, event_time);*/
-/*		GdkRectangle rect = { x, y, 1, 1 };*/
-/*		gtk_popover_set_pointing_to (GTK_POPOVER (GLOBAL_MAIN_ACTIVE_OBJECT_MENU), &rect);*/
-		gtk_popover_popup (GTK_POPOVER (GLOBAL_MAIN_ACTIVE_OBJECT_MENU));
+		GdkRectangle rect = { pos_x, pos_y, 1, 1 };
+		gtk_popover_set_pointing_to (GTK_POPOVER (menu), &rect);
+		gtk_popover_popup (GTK_POPOVER (menu));
 		return 1;
 	}
 	return 0;
@@ -270,7 +277,8 @@ void haed_level_editor_active_object_popup_menu(GtkWidget *widget,GdkEvent *even
 	
 	GMenu *ao_modal=gtk_menu_new_from_list(GLOBAL_APP,GLOBAL_MAIN_ACTIVE_OBJECT_MENUList,sizeof(GLOBAL_MAIN_ACTIVE_OBJECT_MENUList)/sizeof(GLOBAL_MAIN_ACTIVE_OBJECT_MENUList[0]));
 	GLOBAL_MAIN_ACTIVE_OBJECT_MENU=gtk_popover_menu_new_from_model(G_MENU_MODEL(ao_modal));
-	gtk_widget_show(GLOBAL_MAIN_ACTIVE_OBJECT_MENU);
+	gtk_box_append(GTK_BOX(GLOBAL_MAIN_LEVEL_EDITOR_INNER_BOX), GLOBAL_MAIN_ACTIVE_OBJECT_MENU);
+	//gtk_widget_show(GLOBAL_MAIN_ACTIVE_OBJECT_MENU);
 	
 	create_popup_menu(GLOBAL_MAIN_ACTIVE_OBJECT_MENU,event);
 }
@@ -451,8 +459,6 @@ void haed_level_editor_signal_draw(GtkWidget *widget, cairo_t *cr, int width, in
 		
 		cairo_fill (cr);
 	}
-	
-	return 1;
 }
 
 int haed_level_editor_move_marked_relative_shift(int shift_x,int shift_y)
@@ -604,7 +610,7 @@ gboolean haed_level_editor_signal_event(GtkEventControllerLegacy *controller,
 			
 				if(event_state&GDK_BUTTON3_MASK)
 				{
-					haed_level_editor_active_object_popup_menu(NULL,event,NULL);
+					haed_level_editor_active_object_popup_menu(widget,event,NULL);
 					MOV_OBJECT[0]=-1;
 /*						b_tm("mark release1 :: %d %d -> %d %d",GLOBAL_DRAG_BOX_POS[0],GLOBAL_DRAG_BOX_POS[1],GLOBAL_DRAG_BOX_POS[2],GLOBAL_DRAG_BOX_POS[3]);*/
 					GLOBAL_DRAG_BOX_POS[0]=-1;
