@@ -15,8 +15,22 @@
 	You should have received a copy of the GNU General Public License
 	along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
+
+#ifndef HAED_DIALOG_SELECT_MOVEMENT
+#define HAED_DIALOG_SELECT_MOVEMENT
+
 #pragma once
 
 #include "includes.h"
 
-void haed_dialog_select_movement_active_object(int (*user_function)(int));
+typedef enum Haed_movement_type
+{
+	HAED_MOVEMENT_TYPE_NONE,
+	HAED_MOVEMENT_TYPE_STOPPED,
+	HAED_MOVEMENT_TYPE_ALL_DIRECTIONS,
+	HAED_MOVEMENT_TYPE_LENGTH
+}Haed_movement_type;
+
+void haed_dialog_select_movement_active_object(int (*user_function)(int, void*), void *user_data);
+
+#endif

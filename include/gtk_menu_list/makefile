@@ -32,7 +32,7 @@ VERSION = 0.1
 CC = gcc
 PKG_CONF = $(shell pkg-config --cflags --libs gtk+-3.0)
 
-CFLAGS = $(PKG_CONF) -std=c99
+CFLAGS = $(PKG_CONF) -std=c99 -D_GNU_SOURCE
 
 ###################################
 #	DECLARING OBJECTS AND SUCH

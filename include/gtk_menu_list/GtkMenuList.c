@@ -27,35 +27,42 @@
 
 #include "GtkMenuList.h"
 
+_Atomic static int _func_id=0;
+
 GMenu *gtk_menu_new_from_list(GtkApplication *app, GtkMenuListInner *list,int size)
 {
-	GMenu *returnMenu;
-
-	GMenuItem **items=malloc(sizeof(GMenuItem*)*size);
-	
-	returnMenu=g_menu_new();
+	GMenu *returnMenu=g_menu_new();
 	
 	for(int i=0;i<size;i++)
 	{
 		if(list[i].item!=NULL)
 		{
-			GSimpleAction *action = g_simple_action_new (list[i].item, NULL );
-			g_action_map_add_action ( G_ACTION_MAP ( app ), G_ACTION ( action ) );
+			g_autofree char *action_name=NULL;
+			g_autofree char *item_function=NULL;
 			//if there is a function
 			if(list[i].function!=NULL)
 			{
+				asprintf(&action_name,"__a_%d",_func_id);
+				asprintf(&item_function,"app.%s",action_name);
+				GSimpleAction *action = g_simple_action_new (action_name, NULL );
+				g_action_map_add_action ( G_ACTION_MAP ( app ), G_ACTION ( action ) );
+				
+				_func_id++;
+				
 				g_signal_connect(action, "activate",G_CALLBACK (list[i].function),list[i].data);
 			}
 			
-			items[i]=g_menu_item_new(list[i].item,NULL);
+			GMenuItem *items=g_menu_item_new(list[i].item,item_function);
 			
 			if(list[i].innerList!=NULL)
 			{
 				//printf("WAS HERE!\n");
-				g_menu_item_set_submenu(G_MENU_ITEM(items[i]),gtk_menu_new_from_list(app,list[i].innerList, list[i].innerListAmount));
+				GMenu *inner_menu=gtk_menu_new_from_list(app,list[i].innerList, list[i].innerListAmount);
+				
+				g_menu_item_set_submenu(G_MENU_ITEM(items),G_MENU_MODEL(inner_menu));
 			}
 			
-			g_menu_append_item(G_MENU(returnMenu), items[i]);
+			g_menu_append_item(G_MENU(returnMenu), items);
 		}
 	}
 	

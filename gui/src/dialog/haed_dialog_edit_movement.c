@@ -30,7 +30,7 @@ static void ModifySpeed(GtkWidget *widget,gpointer data)
 	1=accel
 	2=deaccel
 	*/
-	switch((long int)data)
+	switch((int)(intptr_t)data)
 	{
 		case 0:
 		/*
@@ -100,6 +100,7 @@ static void _haed_dialog_edit_movement_all_directions_responce(GtkDialog *dialog
 void haed_dialog_edit_movement_all_directions(EksParent *tempAOGUI)
 {
 	tempAOGUI_SEND=tempAOGUI;
+	b_tm("AO=%p",tempAOGUI);
 	
 	GtkWidget *AllDirectionsNotebook;
 	GtkWidget *SetDirectionsGird;
@@ -148,7 +149,6 @@ void haed_dialog_edit_movement_all_directions(EksParent *tempAOGUI)
 	
 			SetAccelSpinButton = gtk_spin_button_new_with_range(0,100,1);
 				g_signal_connect (SetAccelSpinButton, "value-changed", G_CALLBACK (ModifySpeed), (void*)1);
-				
 				
 				haed_object_get_double(tempAOGUI,"acceleration")==0?gtk_spin_button_set_value(GTK_SPIN_BUTTON(SetAccelSpinButton),50):gtk_spin_button_set_value(GTK_SPIN_BUTTON(SetAccelSpinButton),haed_object_get_double(tempAOGUI,"acceleration"));
 				

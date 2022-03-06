@@ -40,7 +40,7 @@ void haed_set_level_editor_mode(GtkWidget *widget,gpointer   data);
 void haed_set_event_editor_mode(GtkWidget *widget,gpointer   data);
 void haed_update_event_editor_grid(GtkWidget *widget,gpointer data);
 int create_popup_menu(GtkWidget *menu,GdkEvent *event);
-void haed_select_movement_active_object_button(GtkWidget *widget,gpointer data);
+void haed_select_movement_active_object_button(GSimpleAction *simple,GVariant *parameter, gpointer user_data);
 void haed_select_player_active_object_button(GtkWidget *widget,gpointer data);
 void haed_level_editor_active_object_remove_from_draw_area(GtkWidget *widget,gpointer data);
 void haed_level_editor_active_object_popup_menu(GtkWidget *widget,GdkEvent *event, gpointer data);

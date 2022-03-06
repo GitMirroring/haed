@@ -18,41 +18,32 @@
 #include "includes.h"
 
 //==========================SELECT MOVEMENT TYPE=======================
-static GtkWidget *SelectMovementDialogWindow;
-static int SelectMovementReturn;
 
 static void SelectMovementActiveOBject_SELECT(GtkWidget *widget,gpointer data)
 {
-	//if(data!=NULL)
-	//{
-		gtk_dialog_response(GTK_DIALOG(SelectMovementDialogWindow),1);
-		
-		SelectMovementReturn=(long int)data;
-	/*}
-	else
-	{
-		printf("ERROR (SelectMovementActiveOBject_SELECT)! Could not retrieve object!\n");
-	}*/
+	GtkWidget *dialog=g_object_get_data(widget,"dialog");
+
+	gtk_dialog_response(GTK_DIALOG(dialog),(intptr_t)data);
 }
 
 static void _haed_dialog_select_movement_active_object_responce(GtkDialog *dialog,int response_id, gpointer user_data)
 {
-	int (*user_function)(int)=user_data;
+	int (*user_function)(int,void*)=user_data;
+	void *u_data=g_object_get_data(dialog,"ud");
 
-	if(response_id==1)
+	if(user_function)
 	{
-		user_function(SelectMovementReturn);
+		user_function(response_id,u_data);
 	}
 	else
 	{
-		printf("ERROR (SelectMovementActiveOBject): Could not get object!\n");
-		user_function(0);
+		b_tm("User function not defined!");
 	}
 	
 	gtk_window_destroy(GTK_WINDOW(dialog));
 }
 
-void haed_dialog_select_movement_active_object(int (*user_function)(int))
+void haed_dialog_select_movement_active_object(int (*user_function)(int, void *user_data), void *user_data)
 {
 	GtkWidget *dialogBox;
 	GtkWidget *MovAllButton;
@@ -60,8 +51,9 @@ void haed_dialog_select_movement_active_object(int (*user_function)(int))
 	GtkWidget *StopButton;
 	
 	//define the window
-	SelectMovementDialogWindow=gtk_dialog_new();
-	g_signal_connect(SelectMovementDialogWindow, "response",G_CALLBACK (_haed_dialog_select_movement_active_object_responce), NULL);
+	GtkWidget *SelectMovementDialogWindow=gtk_dialog_new();
+	g_object_set_data(SelectMovementDialogWindow,"ud",user_data);
+	g_signal_connect(SelectMovementDialogWindow, "response",G_CALLBACK (_haed_dialog_select_movement_active_object_responce), user_function);
 	g_signal_connect (SelectMovementDialogWindow, "destroy",G_CALLBACK (gtk_window_destroy), NULL); //will destroy when its box is destroyed
 	gtk_dialog_add_button(GTK_DIALOG(SelectMovementDialogWindow),_("Cancel"),GTK_RESPONSE_NO);
 	
@@ -69,12 +61,14 @@ void haed_dialog_select_movement_active_object(int (*user_function)(int))
 	
 	//containments
 	MovAllButton=gtk_button_new();
-		g_signal_connect (MovAllButton, "clicked",G_CALLBACK (SelectMovementActiveOBject_SELECT), (void*)1); //1=all directions
+		g_object_set_data(MovAllButton,"dialog",SelectMovementDialogWindow);
+		g_signal_connect (MovAllButton, "clicked",G_CALLBACK (SelectMovementActiveOBject_SELECT), (void*)HAED_MOVEMENT_TYPE_ALL_DIRECTIONS);
 		gtk_button_set_child(GTK_BUTTON(MovAllButton),gtk_image_new_from_file("./images/level_editor/all_directions.png"));
 	gtk_box_append(GTK_BOX(dialogBox),MovAllButton);
 	
 	StopButton=gtk_button_new();
-		g_signal_connect (StopButton, "clicked",G_CALLBACK (SelectMovementActiveOBject_SELECT), (void*)0); //0=stop
+		g_object_set_data(StopButton,"dialog",SelectMovementDialogWindow);
+		g_signal_connect (StopButton, "clicked",G_CALLBACK (SelectMovementActiveOBject_SELECT), (void*)HAED_MOVEMENT_TYPE_STOPPED);
 		gtk_button_set_child(GTK_BUTTON(StopButton),gtk_image_new_from_file("./images/level_editor/stop.png"));
 	gtk_box_append(GTK_BOX(dialogBox),StopButton);
 	

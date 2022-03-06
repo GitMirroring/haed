@@ -100,20 +100,20 @@ void haed_level_editor_update(void)
 	}
 }
 
-static EksParent *_haed_select_movement_active_object_button_thisObj=NULL;
-
-static int _haed_select_movement_active_object_button_on_complete(int movementType)
+static int _haed_select_movement_active_object_button_on_complete(int movementType, void *user_data)
 {
 	//printf("%d \n",movementType);
 	
 	//thisObj->movType=movementType;
 	
+	EksParent *this_obj=user_data;
+	
 	switch(movementType)
 	{
 		//STOPPED
-		case 0:
+		case HAED_MOVEMENT_TYPE_STOPPED:
 			printf("Movement set to stopped\n");
-			haed_object_set_string(_haed_select_movement_active_object_button_thisObj,"mov","none",0);
+			haed_object_set_string(this_obj,"mov","none",0);
 			//objectInnerSettings->player=0;
 			//free(objectInnerSettings->speed);
 			//free(objectInnerSettings->acceleration);
@@ -122,17 +122,17 @@ static int _haed_select_movement_active_object_button_on_complete(int movementTy
 			//objectInnerSettings->acceleration=NULL;
 			//objectInnerSettings->deacceleration=NULL;
 			
-			haed_object_set_int(_haed_select_movement_active_object_button_thisObj,"player",0,1);
-			haed_object_set_double(_haed_select_movement_active_object_button_thisObj,"speed",0,1);
-			haed_object_set_double(_haed_select_movement_active_object_button_thisObj,"acceleration",0,1);
-			haed_object_set_double(_haed_select_movement_active_object_button_thisObj,"deacceleration",0,1);
+			haed_object_set_int(this_obj,"player",0,1);
+			haed_object_set_double(this_obj,"speed",0,1);
+			haed_object_set_double(this_obj,"acceleration",0,1);
+			haed_object_set_double(this_obj,"deacceleration",0,1);
 			
 		break;
 		//ALL DIRECTIONS
-		case 1:
-			haed_object_set_string(_haed_select_movement_active_object_button_thisObj,"mov","all_directions",0);
-			haed_object_set_int(_haed_select_movement_active_object_button_thisObj,"player",1,0);
-			haed_dialog_edit_movement_all_directions(_haed_select_movement_active_object_button_thisObj);
+		case HAED_MOVEMENT_TYPE_ALL_DIRECTIONS:
+			haed_object_set_string(this_obj,"mov","all_directions",0);
+			haed_object_set_int(this_obj,"player",1,0);
+			haed_dialog_edit_movement_all_directions(this_obj);
 		break;
 	}
 	
@@ -141,11 +141,10 @@ static int _haed_select_movement_active_object_button_on_complete(int movementTy
 
 //===================EDIT ACTIVE OBJECT MENU=====================
 //SELECT MOVEMENT WINDOW
-void haed_select_movement_active_object_button(GtkWidget *widget,gpointer data)
+void haed_select_movement_active_object_button(GSimpleAction *simple,GVariant *parameter, gpointer user_data)
 {
-	_haed_select_movement_active_object_button_thisObj=data;
-	
-	haed_dialog_select_movement_active_object(_haed_select_movement_active_object_button_on_complete);
+	b_tm("GOTTT:: %p",user_data);
+	haed_dialog_select_movement_active_object(_haed_select_movement_active_object_button_on_complete,user_data);
 }
 
 void haed_object_modify_movement(GtkWidget *widget,gpointer data)

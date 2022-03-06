@@ -32,7 +32,7 @@ typedef struct GtkMenuListInner
 	item is with mnemonic
 	*/
 	const char *item;
-	void *function;
+	void (*function)(GSimpleAction *simple,GVariant *parameter, gpointer user_data);
 	void *data;
 	struct GtkMenuListInner *innerList;
 	int innerListAmount;
