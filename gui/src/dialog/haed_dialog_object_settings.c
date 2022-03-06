@@ -115,14 +115,14 @@ static void _haed_object_settings_window_responce(GtkDialog *dialog,int response
 	gtk_window_destroy(GTK_WINDOW(dialog));
 }
 
-void haed_object_settings_window(GtkWidget *widget,gpointer data)
+void haed_object_settings_window(GSimpleAction *simple,GVariant *parameter, gpointer user_data)
 {
 	GtkWidget *thisNotebook;
 	
 	GtkWidget *setImageAndName;
 	GtkWidget *setObjectInformation;
 	
-	thisObj=data;
+	thisObj=user_data;
 	
 	GdkPixbuf *objimagebuff=eks_parent_custom_get(thisObj,HAED_OBJECT_IMAGEBUFF);
 	
@@ -143,7 +143,7 @@ void haed_object_settings_window(GtkWidget *widget,gpointer data)
 	
 			setNameEntryField = gtk_entry_new();
 				//gtk_entry_set_max_length(GTK_ENTRY(setNameEntryField),50);
-				g_signal_connect (setNameEntryField, "changed", G_CALLBACK (haed_object_change_in_name_entry), data);
+				g_signal_connect (setNameEntryField, "changed", G_CALLBACK (haed_object_change_in_name_entry), user_data);
 /*				g_signal_connect (setNameEntryField, "preedit-changed", G_CALLBACK (haed_object_change_in_name_entry_test), data);*/
 				GtkEntryBuffer *entry_buf=gtk_entry_get_buffer(GTK_ENTRY(setNameEntryField));
 				gtk_entry_buffer_set_text(entry_buf,thisObj->name,-1);
@@ -152,7 +152,7 @@ void haed_object_settings_window(GtkWidget *widget,gpointer data)
 			gtk_box_append(GTK_BOX(setImageAndName),setNameEntryField);
 			
 			GtkWidget *setImageButton=gtk_button_new();
-				g_signal_connect (setImageButton, "clicked",G_CALLBACK(haed_object_settings_edit_object_image), data); //1=all directions
+				g_signal_connect (setImageButton, "clicked",G_CALLBACK(haed_object_settings_edit_object_image), user_data); //1=all directions
 				
 				GtkWidget *tempImage=gtk_image_new();
 				gtk_image_set_from_pixbuf(GTK_IMAGE(tempImage),gdk_pixbuf_scale_simple(objimagebuff,100,100,GDK_INTERP_NEAREST));

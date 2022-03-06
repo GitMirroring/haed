@@ -19,4 +19,4 @@
 
 #include "includes.h"
 
-void haed_object_settings_window(GtkWidget *widget,gpointer data);
+void haed_object_settings_window(GSimpleAction *simple,GVariant *parameter, gpointer user_data);
