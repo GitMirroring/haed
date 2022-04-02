@@ -883,7 +883,6 @@ void haed_trigger_actions_add_internal(GtkWidget *widget,gpointer user_data)
 		0 on success
 */
 /// TODO GTK4
-#if 0
 GMenu *haed_triggers_create_popup_from_eks_description(EksParent *object, GtkWidget *parent, GdkEvent *event, int status, void (*funct)(GtkWidget *widget,gpointer user_data))
 {
 	GMenu *popup_menu=g_menu_new();
@@ -896,7 +895,7 @@ GMenu *haed_triggers_create_popup_from_eks_description(EksParent *object, GtkWid
 			g_autofree char *desc=NULL;
 			g_autofree char *code=NULL;
 			intptr_t refers=-1;
-			GtkWidget *menu_item=gtk_menu_item_new_with_label(conf_child->name); ///TODO GTK4 see topmenu.c
+			GMenuItem *menu_item=g_menu_item_new(conf_child->name,NULL); ///TODO GTK4 see topmenu.c
 			//printf("NAMI %s\n",conf_child->name);
 			
 			eks_parent_foreach_child_start(conf_child,conf_child_search)
@@ -935,18 +934,20 @@ GMenu *haed_triggers_create_popup_from_eks_description(EksParent *object, GtkWid
 					send_data[0]=g_steal_pointer(&desc);
 					send_data[1]=g_steal_pointer(&code);
 					send_data[2]=(void*)refers;
-					g_signal_connect(menu_item, "activate",G_CALLBACK(funct),send_data);
+					//g_signal_connect(menu_item, "activate",G_CALLBACK(funct),send_data);
+					g_autofree char *detailed_action=g_menu_create_function_return_detailed_action(GLOBAL_APP,funct,send_data);
+					g_menu_item_set_detailed_action(menu_item,detailed_action);
 					g_signal_connect(menu_item, "destroy",G_CALLBACK(haed_triggers_change_object_destroy),send_data);
 				}
 			}
 			else if(conf_child->firstChild)
 			{
-				GtkWidget *submenu=haed_triggers_create_popup_from_eks_description(conf_child,popup_menu,event,status,funct);
+				GMenu *submenu=haed_triggers_create_popup_from_eks_description(conf_child,popup_menu,event,status,funct);
 				printf("FFOUND2:: %p\n",submenu);
-				gtk_menu_item_set_submenu(GTK_MENU_ITEM(menu_item),submenu);
+				g_menu_item_set_submenu(G_MENU_ITEM(menu_item),G_MENU_MODEL(submenu));
 			}
 			
-			gtk_menu_shell_append(GTK_MENU_SHELL(popup_menu), menu_item);
+			g_menu_append_item(G_MENU(popup_menu), menu_item);
 		}
 	}eks_parent_foreach_child_end(object,conf_child);
 
@@ -955,9 +956,8 @@ GMenu *haed_triggers_create_popup_from_eks_description(EksParent *object, GtkWid
 		if(status==1)
 		{
 			//delete
-			GMenuItem *menu_item=g_menu_item_new_with_label("Remove action",NULL);
-			g_signal_connect(menu_item, "activate",G_CALLBACK(haed_triggers_remove_action),NULL);
-			gtk_menu_shell_append(GTK_MENU_SHELL(popup_menu), menu_item);
+			GMenuItem *menu_item=g_menu_new_with_function(GLOBAL_APP,"Remove action",haed_triggers_remove_action,NULL);
+			g_menu_append_item(G_MENU(popup_menu), menu_item);
 		}
 	
 		gtk_widget_show(popup_menu);
@@ -967,10 +967,4 @@ GMenu *haed_triggers_create_popup_from_eks_description(EksParent *object, GtkWid
 	}
 	
 	return popup_menu;
-}
-#endif
-
-GMenu *haed_triggers_create_popup_from_eks_description(EksParent *object, GtkWidget *parent, GdkEvent *event, int status, void (*funct)(GtkWidget *widget,gpointer user_data))
-{
-	return NULL;
 }

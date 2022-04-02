@@ -39,6 +39,8 @@ typedef struct GtkMenuListInner
 	
 }GtkMenuListInner;
 
+char *g_menu_create_function_return_detailed_action(GtkApplication *app, void (*function)(GSimpleAction *simple,GVariant *parameter, gpointer user_data), void *function_user_data);
+GMenuItem *g_menu_new_with_function(GtkApplication *app, const char *content, void (*function)(GSimpleAction *simple,GVariant *parameter, gpointer user_data), void *function_user_data);
 GMenu *gtk_menu_new_from_list(GtkApplication *app, GtkMenuListInner *list,int size);
 
 #endif

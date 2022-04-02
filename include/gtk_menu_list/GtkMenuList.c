@@ -29,6 +29,34 @@
 
 _Atomic static int _func_id=0;
 
+char *g_menu_create_function_return_detailed_action(GtkApplication *app, void (*function)(GSimpleAction *simple,GVariant *parameter, gpointer user_data), void *function_user_data)
+{
+	char *item_function=NULL;
+	//if there is a function
+	if(function)
+	{
+		g_autofree char *action_name=NULL;
+	
+		asprintf(&action_name,"__a_%d",_func_id);
+		asprintf(&item_function,"app.%s",action_name);
+		GSimpleAction *action = g_simple_action_new(action_name, NULL );
+		g_action_map_add_action( G_ACTION_MAP( app ), G_ACTION( action ) );
+		
+		_func_id++;
+		
+		g_signal_connect(action, "activate",G_CALLBACK(function),function_user_data);
+	}
+	
+	return item_function;
+}
+
+GMenuItem *g_menu_new_with_function(GtkApplication *app, const char *content, void (*function)(GSimpleAction *simple,GVariant *parameter, gpointer user_data), void *function_user_data)
+{
+	g_autofree char *item_function=g_menu_create_function_return_detailed_action(app,function,function_user_data);
+	
+	return g_menu_item_new(content,item_function);
+}
+
 GMenu *gtk_menu_new_from_list(GtkApplication *app, GtkMenuListInner *list,int size)
 {
 	GMenu *returnMenu=g_menu_new();
@@ -37,22 +65,23 @@ GMenu *gtk_menu_new_from_list(GtkApplication *app, GtkMenuListInner *list,int si
 	{
 		if(list[i].item!=NULL)
 		{
-			g_autofree char *action_name=NULL;
-			g_autofree char *item_function=NULL;
-			//if there is a function
-			if(list[i].function!=NULL)
-			{
-				asprintf(&action_name,"__a_%d",_func_id);
-				asprintf(&item_function,"app.%s",action_name);
-				GSimpleAction *action = g_simple_action_new (action_name, NULL );
-				g_action_map_add_action ( G_ACTION_MAP ( app ), G_ACTION ( action ) );
-				
-				_func_id++;
-				
-				g_signal_connect(action, "activate",G_CALLBACK (list[i].function),list[i].data);
-			}
-			
-			GMenuItem *items=g_menu_item_new(list[i].item,item_function);
+/*			g_autofree char *action_name=NULL;*/
+/*			g_autofree char *item_function=NULL;*/
+/*			//if there is a function*/
+/*			if(list[i].function!=NULL)*/
+/*			{*/
+/*				asprintf(&action_name,"__a_%d",_func_id);*/
+/*				asprintf(&item_function,"app.%s",action_name);*/
+/*				GSimpleAction *action = g_simple_action_new (action_name, NULL );*/
+/*				g_action_map_add_action ( G_ACTION_MAP ( app ), G_ACTION ( action ) );*/
+/*				*/
+/*				_func_id++;*/
+/*				*/
+/*				g_signal_connect(action, "activate",G_CALLBACK (list[i].function),list[i].data);*/
+/*			}*/
+/*			*/
+/*			GMenuItem *items=g_menu_item_new(list[i].item,item_function);*/
+			GMenuItem *items=g_menu_new_with_function(app,list[i].item,list[i].function,list[i].data);
 			
 			if(list[i].innerList!=NULL)
 			{
