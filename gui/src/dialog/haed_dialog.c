@@ -17,6 +17,12 @@
 */
 #include "includes.h"
 
+void haed_destroy_window_only_set_child(GtkWidget *widget, gpointer data)
+{
+	gtk_window_set_child(GTK_WINDOW(widget),(GtkWidget*)NULL);
+	gtk_window_destroy(GTK_WINDOW(widget));
+}
+
 //VARIOUS FUNCTIONS
 void haed_destroy_window_only(GtkWidget *widget, gpointer data)
 {

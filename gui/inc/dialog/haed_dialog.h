@@ -18,7 +18,7 @@
 #pragma once
 
 #include "includes.h"
-
+void haed_destroy_window_only_set_child(GtkWidget *widget, gpointer data);
 void haed_destroy_window_only(GtkWidget *widget, gpointer data);
 
 void gtk_dialog_set_responce_widget_apply(GtkWidget *widget,gpointer data);

@@ -50,7 +50,7 @@ void trigger_conditions_on_click(GtkWidget *widget,GdkEvent *event, gpointer use
 	@param data
 		also irrelevant
 */
-void haed_triggers_remove_action(GtkWidget *widget,gpointer data)
+void haed_triggers_remove_action(GSimpleAction *simpleaction, GVariant *variant, gpointer data)
 {
 	b_debug_message("REMOVING ACTION");
 	

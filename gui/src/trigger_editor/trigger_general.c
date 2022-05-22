@@ -218,6 +218,7 @@ static void haed_eks_set_triggers_from_parent(EksParent *program)
 
 /**
 	This function is supposed to initiate the entire GLOBAL_HAED_TRIGGER_GRID.
+	@TODO
 */
 static void haed_triggers_visual_init(void)
 {
@@ -317,7 +318,7 @@ void haed_triggers_visual_update(void)
 /*	haed_triggers_visual_reset();*/
 /*}*/
 
-void haed_triggers_remove_condition_press(GtkWidget *widget, gpointer data)
+void haed_triggers_remove_condition_press(GSimpleAction *simple_action, GVariant *variant, gpointer data)
 {
 	//GtkWidget *tempWidget=GLOBAL_HAED_INFORMATION.triggerEditorCurrentButton;
 	//EksParent *tempObject=g_object_get_data(G_OBJECT(GLOBAL_HAED_INFORMATION.triggerEditorCurrentButton),"haed_object");
@@ -883,7 +884,7 @@ void haed_trigger_actions_add_internal(GtkWidget *widget,gpointer user_data)
 		0 on success
 */
 /// TODO GTK4
-GMenu *haed_triggers_create_popup_from_eks_description(EksParent *object, GtkWidget *parent, GdkEvent *event, int status, void (*funct)(GtkWidget *widget,gpointer user_data))
+GMenu *haed_triggers_create_popup_from_eks_description(EksParent *object, GMenu *parent, GdkEvent *event, int status, void (*funct)(GSimpleAction *simple_action,GVariant *variant,gpointer user_data))
 {
 	GMenu *popup_menu=g_menu_new();
 	
@@ -959,11 +960,13 @@ GMenu *haed_triggers_create_popup_from_eks_description(EksParent *object, GtkWid
 			GMenuItem *menu_item=g_menu_new_with_function(GLOBAL_APP,"Remove action",haed_triggers_remove_action,NULL);
 			g_menu_append_item(G_MENU(popup_menu), menu_item);
 		}
+		
+		GtkWidget *popup_menu_widget=gtk_popover_menu_new_from_model(G_MENU_MODEL(popup_menu));
 	
-		gtk_widget_show(popup_menu);
+		gtk_widget_show(popup_menu_widget);
 		
 		//show the menu
-		create_popup_menu(popup_menu,event);
+		create_popup_menu(popup_menu_widget,event);
 	}
 	
 	return popup_menu;

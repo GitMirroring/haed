@@ -23,9 +23,10 @@ void haed_dialog_new_condition(GtkWidget *widget,gpointer data)
 	GLOBAL_CONDITIONS_WINDOW = gtk_window_new ();
 	gtk_window_set_title(GTK_WINDOW(GLOBAL_CONDITIONS_WINDOW), "New Condition");
 	gtk_window_set_default_size(GTK_WINDOW(GLOBAL_CONDITIONS_WINDOW), 300, 200);
-	g_signal_connect (GTK_WIDGET (GLOBAL_CONDITIONS_WINDOW), "destroy",G_CALLBACK (haed_destroy_window_only), GLOBAL_MAIN_CONDITIONS_BOX);
+	g_signal_connect (GTK_WIDGET (GLOBAL_CONDITIONS_WINDOW), "destroy",G_CALLBACK (haed_destroy_window_only_set_child), GLOBAL_MAIN_CONDITIONS_BOX);
 
-	gtk_box_append (GTK_BOX (GLOBAL_CONDITIONS_WINDOW),GLOBAL_MAIN_CONDITIONS_BOX);
+/*	gtk_box_append (GTK_BOX (GLOBAL_CONDITIONS_WINDOW),GLOBAL_MAIN_CONDITIONS_BOX);*/
+	gtk_window_set_child(GTK_WINDOW(GLOBAL_CONDITIONS_WINDOW),GLOBAL_MAIN_CONDITIONS_BOX);
 	
 	gtk_widget_show(GLOBAL_CONDITIONS_WINDOW);
 }

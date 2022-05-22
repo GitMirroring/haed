@@ -23,7 +23,7 @@
 #include "includes.h"
 
 void trigger_conditions_on_click(GtkWidget *widget,GdkEvent *event, gpointer user_data);
-void haed_triggers_remove_action(GtkWidget *widget,gpointer data);
+void haed_triggers_remove_action(GSimpleAction *simpleaction, GVariant *variant, gpointer data);
 void haed_trigger_action_on_click(GtkWidget *widget,GdkEvent *event, gpointer user_data);
 
 #endif

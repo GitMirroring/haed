@@ -18,7 +18,7 @@
 #pragma once
 
 void haed_triggers_visual_update(void);
-void haed_triggers_remove_condition_press(GtkWidget *widget,gpointer data);
+void haed_triggers_remove_condition_press(GSimpleAction *simple_action, GVariant *variant,gpointer data);
 void haed_triggers_insert_button_press(GtkWidget *widget,GdkEvent *event,gpointer data);
 void haed_triggers_insert_row(GtkWidget *triggerGrid,EksParent *conditionIn);
 EksParent *haed_triggerparent_add_condition(int level,char *conditionString);
@@ -28,5 +28,5 @@ void haed_triggers_create_popup_from_menu_list(GtkMenuListInner *theList,size_t 
 int haed_triggers_populate_code(const char *input,const char *desc,intptr_t refers,EksParent *refered_object,size_t *result_len,char **result);
 void haed_trigger_conditions_add_internal(GtkWidget *widget,gpointer user_data);
 void haed_trigger_actions_add_internal(GtkWidget *widget,gpointer user_data);
-GMenu *haed_triggers_create_popup_from_eks_description(EksParent *object, GtkWidget *parent, GdkEvent *event, int status, void (*funct)(GtkWidget *widget,gpointer user_data));
+GMenu *haed_triggers_create_popup_from_eks_description(EksParent *object, GMenu *parent, GdkEvent *event, int status, void (*funct)(GSimpleAction *simple_action,GVariant *variant,gpointer user_data));
 
