@@ -884,7 +884,7 @@ void haed_trigger_actions_add_internal(GtkWidget *widget,gpointer user_data)
 		0 on success
 */
 /// TODO GTK4
-GMenu *haed_triggers_create_popup_from_eks_description(EksParent *object, GMenu *parent, GdkEvent *event, int status, void (*funct)(GSimpleAction *simple_action,GVariant *variant,gpointer user_data))
+GMenu *haed_triggers_create_popup_from_eks_description(GtkWidget *source, EksParent *object, GMenu *parent, GdkEvent *event, int status, void (*funct)(GSimpleAction *simple_action,GVariant *variant,gpointer user_data))
 {
 	GMenu *popup_menu=g_menu_new();
 	
@@ -897,7 +897,7 @@ GMenu *haed_triggers_create_popup_from_eks_description(EksParent *object, GMenu 
 			g_autofree char *code=NULL;
 			intptr_t refers=-1;
 			GMenuItem *menu_item=g_menu_item_new(conf_child->name,NULL); ///TODO GTK4 see topmenu.c
-			//printf("NAMI %s\n",conf_child->name);
+			b_tm("NAMI %s\n",conf_child->name);
 			
 			eks_parent_foreach_child_start(conf_child,conf_child_search)
 			{
@@ -938,12 +938,13 @@ GMenu *haed_triggers_create_popup_from_eks_description(EksParent *object, GMenu 
 					//g_signal_connect(menu_item, "activate",G_CALLBACK(funct),send_data);
 					g_autofree char *detailed_action=g_menu_create_function_return_detailed_action(GLOBAL_APP,funct,send_data);
 					g_menu_item_set_detailed_action(menu_item,detailed_action);
-					g_signal_connect(menu_item, "destroy",G_CALLBACK(haed_triggers_change_object_destroy),send_data);
+					b_tm("append function: %s\n",detailed_action);
+/*					g_signal_connect(menu_item, "destroy",G_CALLBACK(haed_triggers_change_object_destroy),send_data);*/
 				}
 			}
 			else if(conf_child->firstChild)
 			{
-				GMenu *submenu=haed_triggers_create_popup_from_eks_description(conf_child,popup_menu,event,status,funct);
+				GMenu *submenu=haed_triggers_create_popup_from_eks_description(source,conf_child,popup_menu,event,status,funct);
 				printf("FFOUND2:: %p\n",submenu);
 				g_menu_item_set_submenu(G_MENU_ITEM(menu_item),G_MENU_MODEL(submenu));
 			}
@@ -962,11 +963,15 @@ GMenu *haed_triggers_create_popup_from_eks_description(EksParent *object, GMenu 
 		}
 		
 		GtkWidget *popup_menu_widget=gtk_popover_menu_new_from_model(G_MENU_MODEL(popup_menu));
-	
-		gtk_widget_show(popup_menu_widget);
 		
-		//show the menu
-		create_popup_menu(popup_menu_widget,event);
+		if(popup_menu_widget)
+		{
+			gtk_box_append(GTK_BOX(gtk_widget_get_parent(source)), popup_menu_widget);
+			//show the menu
+			create_popup_menu(popup_menu_widget,event);
+			
+			gtk_widget_show(popup_menu_widget);
+		}
 	}
 	
 	return popup_menu;

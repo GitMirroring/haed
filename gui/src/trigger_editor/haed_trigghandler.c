@@ -94,7 +94,8 @@ static gboolean _bind_button_press_event_func(GtkEventControllerLegacy *controll
 	GdkModifierType event_state=gdk_event_get_modifier_state(event);
 	GdkEventType event_type=gdk_event_get_event_type(event);
 	
-	if(event_type==GDK_BUTTON_PRESS && event_state&GDK_BUTTON1_MASK)
+/*	if(event_type==GDK_BUTTON_PRESS && event_state&GDK_BUTTON1_MASK)*/
+	if(event_state&GDK_BUTTON1_MASK)
 	{
 		if(func)
 		{

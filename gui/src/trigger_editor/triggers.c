@@ -39,7 +39,7 @@ void trigger_conditions_on_click(GtkWidget *widget,GdkEvent *event, gpointer use
 
 	GLOBAL_HAED_TEMP_HAEDOBJECT=(EksParent*)g_object_get_data(G_OBJECT(widget),"object_struct");
 
-	haed_triggers_create_popup_from_eks_description(conf_object_parent,NULL,event,0,haed_trigger_conditions_add_internal);
+	haed_triggers_create_popup_from_eks_description(widget,conf_object_parent,NULL,event,0,haed_trigger_conditions_add_internal);
 }
 
 /**
@@ -201,5 +201,5 @@ void haed_trigger_action_on_click(GtkWidget *widget,GdkEvent *event, gpointer us
 		status=1;
 	}
 	
-	haed_triggers_create_popup_from_eks_description(conf_object_parent,NULL,event,status,haed_trigger_actions_add_internal);	
+	haed_triggers_create_popup_from_eks_description(widget,conf_object_parent,NULL,event,status,haed_trigger_actions_add_internal);	
 }

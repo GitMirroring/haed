@@ -54,12 +54,12 @@ int create_popup_menu(GtkWidget *menu,GdkEvent *event)
 	GdkEventType event_type=gdk_event_get_event_type(event);
 
 	//if(event_type == GDK_BUTTON_PRESS && event_state&GDK_BUTTON2_MASK)
-	if(event_state&GDK_BUTTON3_MASK)
+/*	if(event_state&GDK_BUTTON3_MASK)*/
 	{
 		b_tm("make popup %p",menu);
 /*		guint32 event_time=gdk_event_get_time(event);*/
 		double wx, wy;
-		gtk_widget_translate_coordinates(GLOBAL_MAIN_LEVEL_EDITOR_INNER_BOX, gtk_widget_get_root(GLOBAL_MAIN_LEVEL_EDITOR_INNER_BOX), 0, 0, &wx, &wy);
+		gtk_widget_translate_coordinates(menu, gtk_widget_get_root(menu), 0, 0, &wx, &wy);
 		gdouble pos_x,pos_y;
 		gdk_event_get_position(event,&pos_x,&pos_y);
 		pos_x=pos_x-wx;
