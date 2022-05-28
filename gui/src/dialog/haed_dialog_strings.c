@@ -175,6 +175,7 @@ const char *haed_dialog_enter_code(GtkWidget *parent)
 
 ////////////////////////////////////////////////////////////////////////////////////
 
+static GtkWidget *EntryField2=NULL;
 
 static void _haed_window_compare_field_responce(GtkDialog *dialog,int response_id, gpointer user_data)
 {
@@ -183,7 +184,7 @@ static void _haed_window_compare_field_responce(GtkDialog *dialog,int response_i
 
 	if(response_id==GTK_RESPONSE_YES)
 	{
-		GtkEntryBuffer *entry_buf=gtk_entry_get_buffer(GTK_ENTRY(EntryField));
+		GtkEntryBuffer *entry_buf=gtk_entry_get_buffer(GTK_ENTRY(EntryField2));
 		const char *buf_text=gtk_entry_buffer_get_text(entry_buf);
 		char *ReturnString=g_strdup(buf_text);
 		//tempAOGUI_SEND=NULL;
@@ -218,7 +219,6 @@ void haed_window_compare_field_dialog(char **operator, int user_function(const c
 	GtkWidget *TypeWindow;
 	GtkWidget *dialog_grid;
 	
-	GtkWidget *EntryField;
 	GtkWidget *SetSpeedInfo;
 	
 	//1=active object
@@ -240,9 +240,9 @@ void haed_window_compare_field_dialog(char **operator, int user_function(const c
 		SetSpeedInfo=gtk_label_new("Type something");
 		gtk_box_append(GTK_BOX(dialog_grid),SetSpeedInfo);
 
-		EntryField = gtk_entry_new();
+		EntryField2 = gtk_entry_new();
 
-		gtk_box_append(GTK_BOX(dialog_grid),EntryField);
+		gtk_box_append(GTK_BOX(dialog_grid),EntryField2);
 		
 		operation_selection_dropdown=gtk_combo_box_text_new();
 			for(int i=0;i<GLOBAL_COMPARE_FUNCTIONS_LEN;i++)

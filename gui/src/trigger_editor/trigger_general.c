@@ -388,7 +388,7 @@ static void haed_triggers_change_object(GtkWidget *widget, gpointer data)
 	intptr_t index=(intptr_t)g_object_get_data(G_OBJECT(widget),"button_index");
 	EksParent *condition_in=g_object_get_data(G_OBJECT(widget),"condition_in");
 	
-	int _i1(EksParent *new_selected_object)
+	int _i1(EksParent *new_selected_object, void *user_data)
 	{
 		g_autofree char *obj_name=eks_parent_get_string(new_selected_object);
 		
@@ -407,7 +407,7 @@ static void haed_triggers_change_object(GtkWidget *widget, gpointer data)
 		
 		return 0;
 	}
-	haed_dialog_get_object_from_selection(_i1);
+	haed_dialog_get_object_from_selection_dialog(_i1,NULL);
 }
 
 static void haed_triggers_change_object_destroy(GtkWidget *widget, gpointer data)
@@ -677,7 +677,7 @@ static int _haed_triggers_populate_code_internal(const char *input, LexcaStrType
 		else
 		{
 			//@@TODO
-			EksParent *other_object=NULL;haed_dialog_get_object_from_selection(NULL);
+			EksParent *other_object=haed_dialog_get_object_from_selection(NULL);
 			g_autofree char *obj_name=eks_parent_get_string(other_object);
 			
 			if(obj_name)

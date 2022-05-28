@@ -15,6 +15,10 @@
 	You should have received a copy of the GNU General Public License
 	along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
+
+#ifndef HAED_DIALOG_GET_OBJECT
+#define HAED_DIALOG_GET_OBJECT
+
 #pragma once
 
 #include "includes.h"
@@ -22,4 +26,14 @@
 //dont remove, used when creating an object!
 void haed_get_object_from_selection_object_select(GtkWidget *widget,gpointer data);
 
-void haed_dialog_get_object_from_selection(int (*user_function)(EksParent *));
+/**
+	For use in main thread
+*/
+void haed_dialog_get_object_from_selection_dialog(int (*user_function)(EksParent *, void *user_data), void *user_data);
+
+/**
+	For use in other thread
+*/
+EksParent *haed_dialog_get_object_from_selection(GtkWidget *parent);
+
+#endif
