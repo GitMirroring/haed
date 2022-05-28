@@ -74,6 +74,7 @@ PKG_CONFIG = gtk4
 CFLAGS = -std=gnu11 -g -fPIC -Wall -D_GNU_SOURCE
 CFLAGS += $(addprefix -I,$(INCLUDES))
 CFLAGS += $(shell pkg-config --cflags $(PKG_CONFIG))
+CFLAGS += -MMD -MP
 
 LDFALGS = -L../include/lexca/src -L../include/gtk_menu_list -L../include/blibc/src
 LDFLAGS += -lm -lzip -leksparent
@@ -96,7 +97,7 @@ endif
 #OUT GLOBALS
 #######################################################
 
-OBJS := $(addprefix $(OUTDIR),$(patsubst %.s,%.o,$(patsubst %.c,%.o,$(SRCS))))
+OBJS := $(addprefix $(OUTDIR),$(patsubst %,%.o,$(SRCS)))
 
 OBJ_DIRS := $(sort $(dir $(OBJS)))
 
@@ -114,7 +115,7 @@ $(OUTDIR) $(OBJ_DIRS):
 $(NAME): $(OBJS)
 	$(CC) -o $@ $^ $(LDFLAGS)
 	
-$(OUTDIR)%.o: %.c | $(OUTDIR) $(OBJ_DIRS)
+$(OUTDIR)%.c.o: %.c | $(OUTDIR) $(OBJ_DIRS)
 	$(CC) $(CFLAGS) -c -o $@ $< $(EXTRAS)
 	#;echo "compiling ... $<"
 

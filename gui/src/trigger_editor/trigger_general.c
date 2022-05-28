@@ -17,6 +17,19 @@
 */
 #include "includes.h"
 
+typedef struct Haed_triggers_create_popup_from_eks_description_send_data
+{
+	char *desc;
+	char *code;
+	intptr_t refers;
+	
+	GtkWidget *widget;
+	EksParent *object;
+	
+	size_t ret_len;
+	char *ret;
+}Haed_triggers_create_popup_from_eks_description_send_data;
+
 static void haed_object_set_trigger_icons(EksParent *thisObject)
 {
 	GdkPixbuf *imagebuff=eks_parent_custom_get(thisObject,HAED_OBJECT_IMAGEBUFF);
@@ -636,7 +649,7 @@ void haed_triggers_create_popup_from_menu_list(GtkMenuListInner *theList,size_t 
 }
 
 /// TODO GTK4 fix so it becomes non-blocking
-static int haed_triggers_populate_code_internal(const char *input, LexcaStrType type, size_t index, void *user_data)
+static int _haed_triggers_populate_code_internal(const char *input, LexcaStrType type, size_t index, void *user_data)
 {
 	void **real_user_data=user_data;
 	
@@ -663,6 +676,7 @@ static int haed_triggers_populate_code_internal(const char *input, LexcaStrType 
 		}
 		else
 		{
+			//@@TODO
 			EksParent *other_object=NULL;haed_dialog_get_object_from_selection(NULL);
 			g_autofree char *obj_name=eks_parent_get_string(other_object);
 			
@@ -682,7 +696,7 @@ static int haed_triggers_populate_code_internal(const char *input, LexcaStrType 
 	{
 		char *operator=NULL;
 	
-		char *other_string=NULL;haed_window_compare_field(&operator,NULL);
+		char *other_string=haed_window_compare_field(NULL,&operator);
 		
 		b_tm("recieved:: %s %s",operator,other_string);
 		
@@ -697,8 +711,8 @@ static int haed_triggers_populate_code_internal(const char *input, LexcaStrType 
 	}
 	else if(strcmp(input,"__COORD")==0)
 	{
-		char *other_string1=NULL;haed_dialog_enter_code(NULL);
-		char *other_string2=NULL;haed_dialog_enter_code(NULL);
+		char *other_string1=haed_dialog_enter_code(NULL);
+		char *other_string2=haed_dialog_enter_code(NULL);
 		
 		if(other_string1 && other_string2)
 		{
@@ -711,7 +725,7 @@ static int haed_triggers_populate_code_internal(const char *input, LexcaStrType 
 	}
 	else if(strcmp(input,"__COORD_X")==0 || strcmp(input,"__COORD_Y")==0)
 	{
-		char *other_string=NULL;haed_dialog_enter_code(NULL);
+		char *other_string=haed_dialog_enter_code(NULL);
 		
 		if(other_string)
 		{
@@ -725,10 +739,10 @@ static int haed_triggers_populate_code_internal(const char *input, LexcaStrType 
 	///TODO needs better
 	else if(strcmp(input,"__AREA")==0)
 	{
-		char *other_string1=NULL;haed_dialog_enter_code(NULL);
-		char *other_string2=NULL;haed_dialog_enter_code(NULL);
-		char *other_string3=NULL;haed_dialog_enter_code(NULL);
-		char *other_string4=NULL;haed_dialog_enter_code(NULL);
+		char *other_string1=haed_dialog_enter_code(NULL);
+		char *other_string2=haed_dialog_enter_code(NULL);
+		char *other_string3=haed_dialog_enter_code(NULL);
+		char *other_string4=haed_dialog_enter_code(NULL);
 		
 		if(other_string1 && other_string2 && other_string3 && other_string4)
 		{
@@ -741,6 +755,7 @@ static int haed_triggers_populate_code_internal(const char *input, LexcaStrType 
 	}
 	else if(strcmp(input,"__LEVEL")==0)
 	{
+		///@@TODO
 		char *other_string=NULL;haed_pick_level_dialog(NULL);
 		
 		if(other_string)
@@ -755,7 +770,7 @@ static int haed_triggers_populate_code_internal(const char *input, LexcaStrType 
 	///TODO needs better
 	else if(strcmp(input,"__DIRECTION")==0)
 	{
-		char *other_string=NULL;haed_dialog_enter_code(NULL);
+		char *other_string=haed_dialog_enter_code(NULL);
 		
 		if(other_string)
 		{
@@ -769,7 +784,7 @@ static int haed_triggers_populate_code_internal(const char *input, LexcaStrType 
 	///TODO needs better
 	else if(strcmp(input,"__EDGE_AREA")==0)
 	{
-		char *other_string=NULL;haed_dialog_enter_code(NULL);
+		char *other_string=haed_dialog_enter_code(NULL);
 		
 		if(other_string)
 		{
@@ -783,7 +798,7 @@ static int haed_triggers_populate_code_internal(const char *input, LexcaStrType 
 	///TODO needs better
 	else if(strcmp(input,"__CALCULATION")==0)
 	{
-		char *other_string=NULL;haed_dialog_enter_code(NULL);
+		char *other_string=haed_dialog_enter_code(NULL);
 		
 		if(other_string)
 		{
@@ -817,7 +832,7 @@ int haed_triggers_populate_code(const char *input, const char *desc, intptr_t re
 		
 		void *data[]={dump_fp,(void*)refers,refered_object,&ref_counter};
 
-		lexca_for_each(input, haed_triggers_populate_code_internal,data);
+		lexca_for_each(input, _haed_triggers_populate_code_internal,data);
 		
 		fflush(dump_fp);
 		fclose(dump_fp);
@@ -830,45 +845,106 @@ int haed_triggers_populate_code(const char *input, const char *desc, intptr_t re
 	return 0;
 }
 
-void haed_trigger_conditions_add_internal(GtkWidget *widget,gpointer user_data)
+/** haed_trigger_conditions_add_internal **/
+
+static gboolean _haed_trigger_conditions_add_internal_idle_signal(gpointer user_data)
 {
-	char *returned_condition=NULL;
-	size_t returned_condition_len=0;
+	Haed_triggers_create_popup_from_eks_description_send_data *recv_data=user_data;
 
-	void **recv_data=user_data;
-
-	EksParent *temp_object=GLOBAL_HAED_TEMP_HAEDOBJECT;
-	
-	haed_triggers_populate_code(recv_data[1],recv_data[0],(intptr_t)recv_data[2],temp_object,&returned_condition_len,&returned_condition);
-	
-	EksParent *condition=haed_triggerparent_add_condition(0,returned_condition);
+	EksParent *condition=haed_triggerparent_add_condition(0,recv_data->ret);
 	//haed_dialog_new_conditionAdd(condition);
 	
 	haed_triggers_insert_row(GLOBAL_HAED_TRIGGER_GRID,condition);
 	//see popup windows
 	gtk_window_destroy(GTK_WINDOW(GLOBAL_CONDITIONS_WINDOW));
+	
+	return FALSE;
 }
 
-void haed_trigger_actions_add_internal(GtkWidget *widget,gpointer user_data)
+/**
+	This can use thread functions
+*/
+static void *_haed_trigger_conditions_add_internal_tread(void *user_data)
+{
+	char *returned_condition=NULL;
+	size_t returned_condition_len=0;
+
+	Haed_triggers_create_popup_from_eks_description_send_data *recv_data=user_data;
+
+	haed_triggers_populate_code(recv_data->code,recv_data->desc,recv_data->refers,recv_data->object,&returned_condition_len,&returned_condition);
+	
+	recv_data->ret=returned_condition;
+	recv_data->ret_len=returned_condition_len;
+	
+	g_idle_add(_haed_trigger_conditions_add_internal_idle_signal,recv_data);
+	
+	return NULL;
+}
+
+void haed_trigger_conditions_add_internal(GSimpleAction *simple_action,GVariant *variant,gpointer user_data)
+{
+	Haed_triggers_create_popup_from_eks_description_send_data *recv_data=user_data;
+
+	EksParent *temp_object=GLOBAL_HAED_TEMP_HAEDOBJECT;
+	
+	recv_data->object=temp_object;
+	
+	pthread_t pid;
+	pthread_create(&pid,NULL,_haed_trigger_conditions_add_internal_tread,recv_data);
+	pthread_detach(pid);
+}
+
+/** haed_trigger_actions_add_internal **/
+
+static gboolean _haed_trigger_actions_add_internal_idle_signal(gpointer user_data)
+{
+	char *action_text=NULL;
+	Haed_triggers_create_popup_from_eks_description_send_data *recv_data=user_data;
+	
+	EksParent *temp_condition=g_object_get_data(G_OBJECT(recv_data->widget),"haed_condition");
+	
+	//åäöpyfgcrl
+	if((action_text=haed_triggerparent_add_action(temp_condition,recv_data->ret)))
+	{
+		haed_triggers_add_visual_for_action(recv_data->widget,action_text);
+	}
+	
+	return FALSE;
+}
+
+/**
+	This can use thread functions
+*/
+static void *_haed_trigger_actions_add_internal_tread(void *user_data)
 {
 	char *returned_action=NULL;
 	size_t returned_action_len=0;
 
-	void **recv_data=user_data;
+	Haed_triggers_create_popup_from_eks_description_send_data *recv_data=user_data;
+
+	EksParent *temp_object=g_object_get_data(G_OBJECT(recv_data->widget),"haed_object");
 	
-	char *action_text;
+	haed_triggers_populate_code(recv_data->code,recv_data->desc,recv_data->refers,temp_object,&returned_action_len,&returned_action);
+	
+	recv_data->ret=returned_action;
+	recv_data->ret_len=returned_action_len;
+	
+	g_idle_add(_haed_trigger_actions_add_internal_idle_signal,recv_data);
+	
+	return NULL;
+}
+
+void haed_trigger_actions_add_internal(GSimpleAction *simple_action,GVariant *variant,gpointer user_data)
+{
+	Haed_triggers_create_popup_from_eks_description_send_data *recv_data=user_data;
 	
 	GtkWidget *temp_widget=GLOBAL_HAED_INFORMATION.triggerEditorCurrentButton;
-	EksParent *temp_object=g_object_get_data(G_OBJECT(temp_widget),"haed_object");
-	EksParent *temp_condition=g_object_get_data(G_OBJECT(temp_widget),"haed_condition");
 	
-	haed_triggers_populate_code(recv_data[1],recv_data[0],(intptr_t)recv_data[2],temp_object,&returned_action_len,&returned_action);
+	recv_data->widget=temp_widget;
 	
-	//åäöpyfgcrl
-	if((action_text=haed_triggerparent_add_action(temp_condition,returned_action)))
-	{
-		haed_triggers_add_visual_for_action(temp_widget,action_text);
-	}
+	pthread_t pid;
+	pthread_create(&pid,NULL,_haed_trigger_actions_add_internal_tread,recv_data);
+	pthread_detach(pid);
 }
 
 /**
@@ -931,13 +1007,16 @@ GMenu *haed_triggers_create_popup_from_eks_description(GtkWidget *source, EksPar
 			{
 				if(code)
 				{
-					void **send_data=malloc(sizeof(void*)*3);
-					send_data[0]=g_steal_pointer(&desc);
-					send_data[1]=g_steal_pointer(&code);
-					send_data[2]=(void*)refers;
+					Haed_triggers_create_popup_from_eks_description_send_data *send_data=malloc(sizeof(Haed_triggers_create_popup_from_eks_description_send_data));
+					send_data->desc=g_steal_pointer(&desc);
+					send_data->code=g_steal_pointer(&code);
+					send_data->refers=refers;
 					//g_signal_connect(menu_item, "activate",G_CALLBACK(funct),send_data);
 					g_autofree char *detailed_action=g_menu_create_function_return_detailed_action(GLOBAL_APP,funct,send_data);
+/*					g_autofree char *detailed_action2=NULL;*/
+/*					asprintf(&detailed_action2,"win.%s",detailed_action);*/
 					g_menu_item_set_detailed_action(menu_item,detailed_action);
+/*					menu_item=g_menu_new_with_function(GLOBAL_APP,conf_child->name,funct,send_data);*/
 					b_tm("append function: %s\n",detailed_action);
 /*					g_signal_connect(menu_item, "destroy",G_CALLBACK(haed_triggers_change_object_destroy),send_data);*/
 				}
@@ -966,7 +1045,16 @@ GMenu *haed_triggers_create_popup_from_eks_description(GtkWidget *source, EksPar
 		
 		if(popup_menu_widget)
 		{
-			gtk_box_append(GTK_BOX(gtk_widget_get_parent(source)), popup_menu_widget);
+			if(funct==haed_trigger_actions_add_internal)
+			{
+/*				gtk_grid_attach(GTK_GRID(gtk_widget_get_parent(source)), popup_menu_widget,0,0,0,0);*/
+/*				gtk_grid_insert_next_to(GTK_GRID(gtk_widget_get_parent(source)),source,)*/
+				gtk_box_append(GTK_BOX(gtk_widget_get_parent(gtk_widget_get_parent(source))), popup_menu_widget);
+			}
+			else
+			{
+				gtk_box_append(GTK_BOX(gtk_widget_get_parent(source)), popup_menu_widget);
+			}
 			//show the menu
 			create_popup_menu(popup_menu_widget,event);
 			

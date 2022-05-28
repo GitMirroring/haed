@@ -17,6 +17,19 @@
 */
 #include "includes.h"
 
+typedef struct Haed_window_compare_field_data
+{
+	pthread_mutex_t *mut;
+	pthread_cond_t *cond;
+	
+	GtkWidget *parent;
+	
+	//implementation dependent
+	const char *ret;
+	
+	char **operator;
+}Haed_window_compare_field_data;
+
 static GtkWidget *operation_selection_dropdown=NULL;
 static GtkWidget *EntryField=NULL;
 static char **_operator=NULL;
@@ -43,25 +56,26 @@ static const Compare_dialog GLOBAL_COMPARE_FUNCTIONS[]=
 
 static void _haed_dialog_enter_code_responce(GtkDialog *dialog,int response_id, gpointer user_data)
 {
-	int (*user_function)(const char*)=user_data;
+	int (*user_function)(const char*,void*)=user_data;
+	void *user_function_user_data=g_object_get_data(G_OBJECT(dialog),"_dialog_user_data");
 
 	if(response_id==GTK_RESPONSE_YES)
 	{
 		GtkEntryBuffer *entry_buf=gtk_entry_get_buffer(GTK_ENTRY(EntryField));
 		const char *buf_text=gtk_entry_buffer_get_text(entry_buf);
 		char *ReturnString=g_strdup(buf_text);
-		user_function(ReturnString);
+		user_function(ReturnString,user_function_user_data);
 	}
 	else
 	{
 		b_error_message("Could not get object!\n");
-		user_function(NULL);
+		user_function(NULL,user_function_user_data);
 	}
 	
 	gtk_window_destroy(GTK_WINDOW(dialog));
 }
 
-void haed_dialog_enter_code(int user_function(const char*))
+void haed_dialog_enter_code_dialog(int user_function(const char*, void *user_data), void *user_data)
 {
 	//tempAOGUI_SEND=tempAOGUI;
 	
@@ -78,6 +92,7 @@ void haed_dialog_enter_code(int user_function(const char*))
 	TypeWindow = gtk_dialog_new();
 	//gtk_window_set_title(GTK_WINDOW(TypeWindow), "Edit Movement (All Directions)");
 	//gtk_window_set_default_size(GTK_WINDOW(TypeWindow), 300, 200);
+	g_object_set_data(G_OBJECT(TypeWindow),"_dialog_user_data",user_data);
 	g_signal_connect(TypeWindow, "response",G_CALLBACK (_haed_dialog_enter_code_responce), user_function);
 	g_signal_connect (GTK_WIDGET (TypeWindow), "destroy",G_CALLBACK (gtk_window_destroy), NULL);
 	
@@ -108,9 +123,63 @@ void haed_dialog_enter_code(int user_function(const char*))
 	gtk_widget_show(TypeWindow);
 }
 
+int _haed_dialog_enter_code_user_response(const char *result, void *user_data)
+{
+	Haed_window_compare_field_data *conv=user_data;
+	
+	pthread_mutex_t *mut=conv->mut;
+	pthread_cond_t *cond=conv->cond;
+	
+	pthread_mutex_lock(mut);
+	
+	conv->ret=result;
+	
+	pthread_cond_signal(cond);
+	
+	pthread_mutex_unlock(mut);
+	
+	return 0;
+}
+
+static gboolean _haed_dialog_enter_code_trigger_funct(gpointer user_data)
+{
+	Haed_window_compare_field_data *conv=user_data;
+
+/*	fprintf(stdout,"%s:%d trigg [%d] %d\n",__FILE__,__LINE__,pthread_self(),*data);*/
+	haed_dialog_enter_code_dialog(_haed_dialog_enter_code_user_response,conv);
+	
+	return FALSE;
+}
+
+/**
+	For use in thread
+*/
+const char *haed_dialog_enter_code(GtkWidget *parent)
+{
+	pthread_mutex_t mut;
+	pthread_cond_t cond;
+	
+	pthread_mutex_init(&mut, NULL);
+	pthread_cond_init(&cond,NULL);
+	
+/*	void *sendarr[]={parent,&mut,&cond,&ret};*/
+	Haed_window_compare_field_data sendarr={.mut=&mut,.cond=&cond,.parent=parent,.ret=NULL};
+	g_idle_add(_haed_dialog_enter_code_trigger_funct,&sendarr);
+	
+	pthread_mutex_lock(&mut);
+	pthread_cond_wait(&cond, &mut);
+	pthread_mutex_unlock(&mut);
+	
+	return sendarr.ret;
+}
+
+////////////////////////////////////////////////////////////////////////////////////
+
+
 static void _haed_window_compare_field_responce(GtkDialog *dialog,int response_id, gpointer user_data)
 {
-	int (*user_function)(const char*)=user_data;
+	int (*user_function)(const char*, void*)=user_data;
+	void *user_function_user_data=g_object_get_data(G_OBJECT(dialog),"_dialog_user_data");
 
 	if(response_id==GTK_RESPONSE_YES)
 	{
@@ -133,18 +202,18 @@ static void _haed_window_compare_field_responce(GtkDialog *dialog,int response_i
 			}
 		}
 		
-		user_function(ReturnString);
+		user_function(ReturnString,user_function_user_data);
 	}
 	else
 	{
 		b_error_message("Could not get object!\n");
-		user_function(NULL);
+		user_function(NULL,user_function_user_data);
 	}
 	
 	gtk_window_destroy(GTK_WINDOW(dialog));
 }
 
-void haed_window_compare_field(char **operator, int user_function(const char*))
+void haed_window_compare_field_dialog(char **operator, int user_function(const char*, void *user_data), void *user_data)
 {
 	GtkWidget *TypeWindow;
 	GtkWidget *dialog_grid;
@@ -158,6 +227,7 @@ void haed_window_compare_field(char **operator, int user_function(const char*))
 	_operator=operator;
 	
 	TypeWindow = gtk_dialog_new();
+	g_object_set_data(G_OBJECT(TypeWindow),"_dialog_user_data",user_data);
 	g_signal_connect(TypeWindow, "response",G_CALLBACK (_haed_window_compare_field_responce), user_function);
 	g_signal_connect (GTK_WIDGET (TypeWindow), "destroy",G_CALLBACK (gtk_window_destroy), NULL);
 	
@@ -207,3 +277,56 @@ void haed_window_compare_field(char **operator, int user_function(const char*))
 	
 	gtk_widget_show(TypeWindow);
 }
+
+///// @WORK
+
+int _haed_window_compare_field_user_response(const char *result, void *user_data)
+{
+	Haed_window_compare_field_data *conv=user_data;
+	
+	pthread_mutex_t *mut=conv->mut;
+	pthread_cond_t *cond=conv->cond;
+	
+	pthread_mutex_lock(mut);
+	
+	conv->ret=result;
+	
+	pthread_cond_signal(cond);
+	
+	pthread_mutex_unlock(mut);
+	
+	return 0;
+}
+
+static gboolean _haed_window_compare_field_trigger_funct(gpointer user_data)
+{
+	Haed_window_compare_field_data *conv=user_data;
+
+/*	fprintf(stdout,"%s:%d trigg [%d] %d\n",__FILE__,__LINE__,pthread_self(),*data);*/
+	haed_window_compare_field_dialog(conv->operator,_haed_window_compare_field_user_response,conv);
+	
+	return FALSE;
+}
+
+/**
+	For use in thread
+*/
+const char *haed_window_compare_field(GtkWidget *parent,char **operator)
+{
+	pthread_mutex_t mut;
+	pthread_cond_t cond;
+	
+	pthread_mutex_init(&mut, NULL);
+	pthread_cond_init(&cond,NULL);
+	
+/*	void *sendarr[]={parent,&mut,&cond,&ret};*/
+	Haed_window_compare_field_data sendarr={.mut=&mut,.cond=&cond,.parent=parent,.ret=NULL,.operator=operator};
+	g_idle_add(_haed_window_compare_field_trigger_funct,&sendarr);
+	
+	pthread_mutex_lock(&mut);
+	pthread_cond_wait(&cond, &mut);
+	pthread_mutex_unlock(&mut);
+	
+	return sendarr.ret;
+}
+

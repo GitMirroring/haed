@@ -26,7 +26,7 @@ char *haed_triggerparent_add_action(EksParent *conditionEksParent,char *actionSt
 void haed_triggers_add_visual_for_action(GtkWidget *widget,const char *actionText);
 void haed_triggers_create_popup_from_menu_list(GtkMenuListInner *theList,size_t listSize,GdkEvent *event);
 int haed_triggers_populate_code(const char *input,const char *desc,intptr_t refers,EksParent *refered_object,size_t *result_len,char **result);
-void haed_trigger_conditions_add_internal(GtkWidget *widget,gpointer user_data);
-void haed_trigger_actions_add_internal(GtkWidget *widget,gpointer user_data);
+void haed_trigger_conditions_add_internal(GSimpleAction *simple_action,GVariant *variant,gpointer user_data);
+void haed_trigger_actions_add_internal(GSimpleAction *simple_action,GVariant *variant,gpointer user_data);
 GMenu *haed_triggers_create_popup_from_eks_description(GtkWidget *source, EksParent *object, GMenu *parent, GdkEvent *event, int status, void (*funct)(GSimpleAction *simple_action,GVariant *variant,gpointer user_data));
 

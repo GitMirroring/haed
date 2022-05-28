@@ -15,6 +15,10 @@
 	You should have received a copy of the GNU General Public License
 	along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
+
+#ifndef HAED_DIALOG_STRINGS
+#define HAED_DIALOG_STRINGS
+
 #pragma once
 
 #include "includes.h"
@@ -23,8 +27,26 @@
 	Header for the selection windows
 */
 
-char *haed_compare_dialog(void);
+/*char *haed_compare_dialog(void);*/
 
-void haed_dialog_enter_code(int user_function(const char*));
+/**
+	For use in main thread
+*/
+void haed_dialog_enter_code_dialog(int user_function(const char*, void *user_data), void *user_data);
 
-void haed_window_compare_field(char **operator, int user_function(const char*));
+/**
+	For use in other thread
+*/
+const char *haed_dialog_enter_code(GtkWidget *parent);
+
+/**
+	For use in main thread
+*/
+void haed_window_compare_field_dialog(char **operator, int user_function(const char*, void *user_data), void *user_data);
+
+/**
+	For use in other thread
+*/
+const char *haed_window_compare_field(GtkWidget *parent,char **operator);
+
+#endif
