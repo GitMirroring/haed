@@ -290,17 +290,32 @@ static void haed_triggers_visual_destroy(void)
 	//Define the box for the conditionswindow
 	if(GLOBAL_MAIN_CONDITIONS_BOX)
 	{
-		gtk_window_destroy(GTK_WINDOW(GLOBAL_MAIN_CONDITIONS_BOX));
+/*		gtk_window_destroy(GTK_WINDOW(GLOBAL_MAIN_CONDITIONS_BOX));*/
+/*		g_object_unref(GLOBAL_MAIN_CONDITIONS_BOX);*/
+/*		gtk_widget_destroy(GLOBAL_MAIN_CONDITIONS_BOX);*/
+/*		gtk_container_remove(gtk_widget_get_parent(GLOBAL_MAIN_CONDITIONS_BOX),GLOBAL_MAIN_CONDITIONS_BOX);*/
+		g_object_run_dispose(GLOBAL_MAIN_CONDITIONS_BOX);
+/*		GLOBAL_MAIN_CONDITIONS_BOX=NULL;*/
 	}
 	
 	if(GLOBAL_MAIN_GET_OBJECT_BOX)
 	{
-		gtk_window_destroy(GTK_WINDOW(GLOBAL_MAIN_GET_OBJECT_BOX));
+/*		gtk_window_destroy(GTK_WINDOW(GLOBAL_MAIN_GET_OBJECT_BOX));*/
+/*		g_object_unref(GLOBAL_MAIN_GET_OBJECT_BOX);*/
+/*		gtk_widget_destroy(GLOBAL_MAIN_GET_OBJECT_BOX);*/
+/*		gtk_container_remove(gtk_widget_get_parent(GLOBAL_MAIN_GET_OBJECT_BOX),GLOBAL_MAIN_GET_OBJECT_BOX);*/
+		g_object_run_dispose(GLOBAL_MAIN_GET_OBJECT_BOX);
+/*		GLOBAL_MAIN_GET_OBJECT_BOX=NULL;*/
 	}
 
 	if(GLOBAL_HAED_TRIGGER_GRID)
 	{
-		gtk_window_destroy(GTK_WINDOW(GLOBAL_HAED_TRIGGER_GRID));
+/*		gtk_window_destroy(GTK_WINDOW(GLOBAL_HAED_TRIGGER_GRID));*/
+/*		g_object_unref(GLOBAL_HAED_TRIGGER_GRID);*/
+/*		gtk_widget_destroy(GLOBAL_HAED_TRIGGER_GRID);*/
+/*		gtk_container_remove(gtk_widget_get_parent(GLOBAL_HAED_TRIGGER_GRID),GLOBAL_HAED_TRIGGER_GRID);*/
+		g_object_run_dispose(GLOBAL_HAED_TRIGGER_GRID);
+/*		GLOBAL_HAED_TRIGGER_GRID=NULL;*/
 	}
 	//maybe something more?
 }

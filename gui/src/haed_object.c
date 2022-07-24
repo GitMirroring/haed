@@ -158,7 +158,8 @@ void haed_object_list_visual_reset(void)
 {
 	if(GLOBAL_MAIN_LEVEL_EDITOR_LIST_OBJECTS)
 	{
-		gtk_window_destroy(GTK_WINDOW(GLOBAL_MAIN_LEVEL_EDITOR_LIST_OBJECTS));
+/*		gtk_window_destroy(GTK_WINDOW(GLOBAL_MAIN_LEVEL_EDITOR_LIST_OBJECTS));*/
+		g_object_run_dispose(GLOBAL_MAIN_LEVEL_EDITOR_LIST_OBJECTS);
 	}
 	
 	haed_object_list_visual_init();
